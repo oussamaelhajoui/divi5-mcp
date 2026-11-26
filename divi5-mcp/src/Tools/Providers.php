@@ -84,4 +84,44 @@ final class Providers
         }
         return $out;
     }
+
+    /**
+     * The third-party plugins the providers work with, from each provider's optional static supportedPlugins().
+     * A failing provider is skipped, malformed rows are dropped, a slug listed twice keeps its first row; sorted by name.
+     *
+     * @param string[] $providers
+     * @return array<int, array{name: string, slug: string, tested: string, summary: string, verified: bool}>
+     */
+    public static function collectSupportedPlugins(array $providers): array
+    {
+        $rows = [];
+        foreach ($providers as $class) {
+            try {
+                $list = method_exists($class, 'supportedPlugins') ? $class::supportedPlugins() : [];
+            } catch (\Throwable $e) {
+                continue;
+            }
+            foreach (is_array($list) ? $list : [] as $row) {
+                if (!is_array($row) || !is_string($row['name'] ?? null) || !is_string($row['slug'] ?? null) || !is_string($row['summary'] ?? null)) {
+                    continue;
+                }
+                $slug = strtolower(trim($row['slug']));
+                if ($slug === '' || trim($row['name']) === '' || isset($rows[$slug]) || !preg_match('/^[a-z0-9][a-z0-9._-]*$/', $slug)) {
+                    continue;
+                }
+                $rows[$slug] = [
+                    'name' => trim($row['name']),
+                    'slug' => $slug,
+                    'tested' => is_string($row['tested'] ?? null) ? trim($row['tested']) : '',
+                    'summary' => trim($row['summary']),
+                    'verified' => !array_key_exists('verified', $row) || (bool) $row['verified'],
+                ];
+            }
+        }
+        $rows = array_values($rows);
+        usort($rows, static function (array $a, array $b): int {
+            return strcasecmp($a['name'], $b['name']);
+        });
+        return $rows;
+    }
 }

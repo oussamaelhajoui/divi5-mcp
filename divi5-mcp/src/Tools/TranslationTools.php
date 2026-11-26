@@ -19,6 +19,16 @@ final class TranslationTools extends AbstractToolProvider
         return ['translations' => true];
     }
 
+    public static function supportedPlugins(): array
+    {
+        return [[
+            'name' => 'TranslatePress',
+            'slug' => 'translatepress-multilingual',
+            'tested' => '3.4.1',
+            'summary' => 'Sets up languages and the language switcher, lists the texts of a page with their translations, writes and restores translations.',
+        ]];
+    }
+
     public static function available(): bool
     {
         return TranslationService::active();

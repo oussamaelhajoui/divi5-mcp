@@ -2,6 +2,8 @@
 namespace Divi5Mcp\Wp;
 
 use Divi5Mcp\Admin\ReleaseInfo;
+use Divi5Mcp\Admin\SupportedPlugins;
+use Divi5Mcp\Tools\Providers;
 
 /**
  * Updates through WordPress's own updater: the plugin fetches a small release file, WordPress then shows
@@ -150,7 +152,11 @@ final class Updater
             'download_link' => $info['download_url'],
             'requires' => '6.5',
             'requires_php' => '7.4',
-            'sections' => ['changelog' => nl2br(esc_html($info['changelog'] !== '' ? $info['changelog'] : 'No notes for this release.'))],
+            'sections' => [
+                'description' => '<p>Lets AI assistants such as Claude Code and Codex build and manage a Divi 5 site through the Model Context Protocol: pages, design, Theme Builder, media, SEO, speed, translations and the settings of the plugins listed under "Supported plugins". Tools are grouped; dangerous groups are off by default and every dangerous change needs a preview and a confirmation.</p>',
+                'supported_plugins' => self::supportedPluginsHtml(false),
+                'changelog' => nl2br(esc_html($info['changelog'] !== '' ? $info['changelog'] : 'No notes for this release.')),
+            ],
         ];
     }
 
@@ -245,6 +251,25 @@ final class Updater
             echo '</form>';
         }
         echo '<p class="description">New versions also appear under <a href="' . esc_url(admin_url('plugins.php')) . '">Plugins</a>, like any other plugin update. To install them automatically, choose "Enable auto-updates" for Divi 5 MCP there. Every download is compared with the checksum of the release before it is installed. Reconnect the AI client after an update: it caches the list of tools.</p>';
+    }
+
+    /** The table of supported third-party plugins; $onThisSite adds whether each one is active here. Never throws. */
+    public static function supportedPluginsHtml(bool $onThisSite): string
+    {
+        try {
+            $rows = Providers::collectSupportedPlugins(Providers::all());
+            $active = null;
+            if ($onThisSite) {
+                $files = (array) get_option('active_plugins', []);
+                if (is_multisite()) {
+                    $files = array_merge($files, array_keys((array) get_site_option('active_sitewide_plugins', [])));
+                }
+                $active = SupportedPlugins::activeSlugs($files);
+            }
+            return SupportedPlugins::html($rows, $active);
+        } catch (\Throwable $e) {
+            return '<p>The list of supported plugins could not be built.</p>';
+        }
     }
 
     /**

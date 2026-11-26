@@ -114,6 +114,10 @@ final class AdminPage
         }
         echo '</tbody></table>';
 
+        echo '<h2>Supported plugins</h2>';
+        echo '<p>Besides Divi itself, the AI can read and change the settings of these plugins. A plugin that is not active is simply reported as such by its tools.</p>';
+        echo Updater::supportedPluginsHtml(true); // escaped in SupportedPlugins::html()
+
         self::renderLog();
         echo '</div>';
     }

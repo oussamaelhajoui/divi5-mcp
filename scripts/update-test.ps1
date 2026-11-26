@@ -45,7 +45,8 @@ add_filter('http_request_host_is_external', function ($external, $host) { return
 <?php
 require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
 $info = plugins_api('plugin_information', ['slug' => 'divi5-mcp']);
-echo is_wp_error($info) ? 'error' : $info->version . '|' . wp_strip_all_tags($info->sections['changelog']);
+echo is_wp_error($info) ? 'error' : $info->version . '|' . wp_strip_all_tags($info->sections['changelog'])
+    . '|supported:' . (strpos((string) ($info->sections['supported_plugins'] ?? ''), 'TranslatePress') !== false ? 'yes' : 'no');
 '@, $utf8)
 [IO.File]::WriteAllText("$t\zips\auto-update.php", @'
 <?php
@@ -144,7 +145,7 @@ try {
     Assert-That ($list -match "divi5-mcp,$([regex]::Escape($installed)),available,$([regex]::Escape($v1))") "WordPress offers the update to $v1" $list
 
     $info = Invoke-Wp eval-file /zips/details.php
-    Assert-That ($info -match "$([regex]::Escape($v1))\|Test update $([regex]::Escape($v1))") 'the details window shows the version and the changelog' $info
+    Assert-That ($info -match "$([regex]::Escape($v1))\|Test update $([regex]::Escape($v1))\|supported:yes") 'the details window shows the version, the changelog and the supported plugins' $info
 
     $screen = Invoke-Wp eval-file /zips/screen.php
     Assert-That (($screen -match "Installed version: $([regex]::Escape($installed))") -and ($screen -match "Latest version: $([regex]::Escape($v1))") -and ($screen -match 'button:yes') -and ($screen -match 'row:Check for updates')) 'the settings page shows both versions, an update button and the check link' $screen

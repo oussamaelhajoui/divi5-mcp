@@ -21,6 +21,24 @@ final class SiteGroundTools extends AbstractToolProvider
         return [self::GROUP => true, 'cache' => true];
     }
 
+    public static function supportedPlugins(): array
+    {
+        return [
+            [
+                'name' => 'SiteGround Speed Optimizer',
+                'slug' => 'sg-cachepress',
+                'tested' => '7.8.6',
+                'summary' => 'Reads and changes caching, front-end and media settings with profiles tuned for Divi 5, purges the cache, restores earlier settings.',
+            ],
+            [
+                'name' => 'SiteGround Security Optimizer',
+                'slug' => 'sg-security',
+                'tested' => '1.7.1',
+                'summary' => 'Reads and changes the site-security settings and restores them; login security stays with the site owner.',
+            ],
+        ];
+    }
+
     public static function register(ToolRegistry $registry): void
     {
         $hash = ['type' => 'string', 'description' => 'state_hash from your latest get_speed_settings call (required unless dry_run).'];
