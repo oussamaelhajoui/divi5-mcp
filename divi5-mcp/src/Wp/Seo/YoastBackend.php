@@ -89,6 +89,8 @@ final class YoastBackend extends MetaBackend
         $title = $get('title');
         $description = $get('metadesc');
         $noindex = $get('meta-robots-noindex');
+        // "0" follows the post type: noindex then says what Yoast really outputs for this page.
+        $typeNoindex = \WPSEO_Options::get('noindex-' . $post->post_type, false) === true;
         $score = (int) $get('linkdex');
         $skip = [];
         foreach (array_merge(array_values(self::META), self::VOLATILE) as $key) {
@@ -113,7 +115,7 @@ final class YoastBackend extends MetaBackend
                 'og_image_url' => $get('opengraph-image'),
                 'twitter_title' => $get('twitter-title'),
                 'twitter_description' => $get('twitter-description'),
-                'noindex' => $noindex === '1',
+                'noindex' => $noindex === '1' || ($noindex !== '2' && $typeNoindex),
                 'nofollow' => $get('meta-robots-nofollow') === '1',
                 'robots_use_site_default' => $noindex !== '1' && $noindex !== '2',
                 'plugin_seo_score' => $score > 0 ? $score : null,
@@ -247,6 +249,10 @@ final class YoastBackend extends MetaBackend
             'chains' => $chains,
             'note' => 'Values with %%variables%% (for example %%sitename%%) are Yoast SEO replacement variables and are shown as stored. organization_name and organization_logo are used when Yoast SEO > Settings > Site representation is set to Organization (see get_seo_settings: company_or_person). Every other Yoast SEO setting: get_seo_settings.',
         ];
+        // Yoast leaves the whole Organization node (name, logo, social profiles) out of the schema without a name and a logo.
+        if (self::option('company_or_person') === 'company' && (self::option('company_name') === '' || (int) \WPSEO_Options::get('company_logo_id', 0) < 1)) {
+            $out['warnings'] = ['Yoast SEO only outputs the Organization schema (name, logo and social profiles) when both the organization name and the organization logo are set: call set_site_seo with organization_name and organization_logo_id.'];
+        }
         if ($front['mode'] !== 'page') {
             $out['home_title'] = self::option('title-home-wpseo');
             $out['home_description'] = self::option('metadesc-home-wpseo');

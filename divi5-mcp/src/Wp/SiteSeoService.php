@@ -56,7 +56,7 @@ final class SiteSeoService
                 $chains['home_title'] = $chains['home_description'] = 'unreadable';
             }
         }
-        return [
+        $out = [
             'aioseo_active' => $backend->id() === SeoPluginChoice::AIOSEO,
             'seo_plugin' => SeoPlugins::field(),
             'front_page' => $front,
@@ -71,6 +71,10 @@ final class SiteSeoService
             'chains' => (object) $chains,
             'note' => isset($site['note']) ? (string) $site['note'] : '',
         ];
+        if (isset($site['warnings']) && is_array($site['warnings']) && $site['warnings'] !== []) {
+            $out['warnings'] = array_values($site['warnings']);
+        }
+        return $out;
     }
 
     /**
@@ -314,6 +318,9 @@ final class SiteSeoService
             $add('front_description_set', $d !== '' ? 'pass' : 'warn', $d !== '' ? 'The front page has a meta description.' : 'The front page has no meta description of its own.', $d !== '' ? '' : 'Call set_site_seo with home_description (120-160 characters).');
             $img = isset($site['default_social_image_url']) ? (string) $site['default_social_image_url'] : '';
             $add('social_image_set', $img !== '' ? 'pass' : 'warn', $img !== '' ? 'A default social share image is set.' : 'No default social share image is set.', $img !== '' ? '' : 'Call set_site_seo with default_social_image_id (see import_media).');
+            foreach (isset($site['warnings']) ? $site['warnings'] : [] as $warning) {
+                $add('organization_schema', 'warn', (string) $warning, 'Call set_site_seo with organization_name and organization_logo_id (import_media for the logo).');
+            }
             $sm = isset($site['sitemap_enabled']) ? $site['sitemap_enabled'] : null;
             $add('sitemap_enabled', $sm === null ? 'skipped' : ($sm ? 'pass' : 'fail'), $sm === null ? 'The sitemap setting could not be read.' : ($sm ? 'The XML sitemap is enabled.' : 'The XML sitemap is switched off.'), $sm === false ? $screens['sitemap_fix'] : '');
         }

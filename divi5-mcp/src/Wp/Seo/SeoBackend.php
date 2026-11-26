@@ -73,7 +73,8 @@ interface SeoBackend
      * @param array{mode: string, post_id: int} $front
      * @return array<string, mixed> home_title, home_description, organization_name, organization_logo_url,
      *         social_profiles (friendly => URL), default_social_image_url, sitemap_enabled (?bool), chains
-     *         (field => where it is stored / whether it could be read), note
+     *         (field => where it is stored / whether it could be read), note, and optionally warnings (list of
+     *         sentences about a setup that keeps the plugin from outputting these values)
      */
     public function siteRead(array $front): array;
 
