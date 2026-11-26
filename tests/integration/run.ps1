@@ -37,6 +37,9 @@ $timer = [System.Diagnostics.Stopwatch]::StartNew()
 $exitCode = 2
 $aioseo = if ($WithoutAioseo) { '0' } else { '1' }
 $trp = if ($WithoutTranslatePress) { '0' } else { '1' }
+# IT_SITEGROUND=0 skips the SiteGround phase; IT_PHASES names the phases/*.sh to run (space separated; "none" skips them).
+$siteground = if ($env:IT_SITEGROUND) { $env:IT_SITEGROUND } else { '1' }
+$phases = if ($env:IT_PHASES) { $env:IT_PHASES } else { '' }
 
 if ($PluginDir -ne '') {
     $env:DIVI5_PLUGIN_DIR = (Resolve-Path -LiteralPath $PluginDir).Path -replace '\\', '/'
@@ -66,10 +69,10 @@ try {
     else {
         # Install, fixtures and the scenarios all run inside one wordpress:cli container (see in-container.sh).
         if ($Filter -ne '') {
-            Invoke-Compose --profile cli run --rm -T -e "IT_AIOSEO=$aioseo" -e "IT_TRP=$trp" cli sh /it/in-container.sh $Filter
+            Invoke-Compose --profile cli run --rm -T -e "IT_AIOSEO=$aioseo" -e "IT_TRP=$trp" -e "IT_SITEGROUND=$siteground" -e "IT_PHASES=$phases" cli sh /it/in-container.sh $Filter
         }
         else {
-            Invoke-Compose --profile cli run --rm -T -e "IT_AIOSEO=$aioseo" -e "IT_TRP=$trp" cli sh /it/in-container.sh
+            Invoke-Compose --profile cli run --rm -T -e "IT_AIOSEO=$aioseo" -e "IT_TRP=$trp" -e "IT_SITEGROUND=$siteground" -e "IT_PHASES=$phases" cli sh /it/in-container.sh
         }
         $code = $LASTEXITCODE
         if ($code -eq 0) { $exitCode = 0 } elseif ($code -eq 1) { $exitCode = 1 } else { $exitCode = 2 }

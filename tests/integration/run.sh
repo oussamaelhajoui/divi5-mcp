@@ -40,7 +40,7 @@ command -v docker >/dev/null 2>&1 || { echo "[it] docker was not found on PATH."
 docker compose -p "$PROJECT" --profile cli down -v --remove-orphans >/dev/null 2>&1
 echo "[it] starting the stack (database + WordPress)"
 if docker compose -p "$PROJECT" up -d --wait; then
-  docker compose -p "$PROJECT" --profile cli run --rm -T -e IT_AIOSEO="${IT_AIOSEO:-1}" -e IT_TRP="${IT_TRP:-1}" cli sh /it/in-container.sh $FILTER
+  docker compose -p "$PROJECT" --profile cli run --rm -T -e IT_AIOSEO="${IT_AIOSEO:-1}" -e IT_TRP="${IT_TRP:-1}" -e IT_SITEGROUND="${IT_SITEGROUND:-1}" -e IT_PHASES="${IT_PHASES:-}" cli sh /it/in-container.sh $FILTER
   RC=$?
   case "$RC" in 0) CODE=0 ;; 1) CODE=1 ;; *) CODE=2 ;; esac
 else

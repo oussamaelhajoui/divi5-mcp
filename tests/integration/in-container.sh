@@ -66,6 +66,17 @@ fi
 
 # Phase siteground: the real SiteGround plugins (phase-siteground.sh).
 if [ "${IT_SITEGROUND:-1}" != "0" ] && [ "$RC" -le 1 ]; then . /it/phase-siteground.sh; fi
+# Further phases with real plugins: every phases/*.sh is sourced in name order, like phase-siteground.sh (it installs
+# its plugins, runs its scenarios with IT_PHASE=<name>, raises RC and deactivates its plugins again). IT_PHASES limits
+# the run to the named phases (space separated, file names without .sh); IT_PHASES=none skips them all.
+for PHASE_FILE in /it/phases/*.sh; do
+  [ -f "$PHASE_FILE" ] || continue
+  PHASE_NAME=$(basename "$PHASE_FILE" .sh)
+  if [ -n "${IT_PHASES:-}" ]; then
+    case " $IT_PHASES " in *" $PHASE_NAME "*) ;; *) continue ;; esac
+  fi
+  if [ "$RC" -le 1 ]; then . "$PHASE_FILE"; fi
+done
 # The copy must be back to the source after scenario 26 (the host folder itself is mounted read-only).
 if ! diff -r -q /plugin-src wp-content/plugins/divi5-mcp >/dev/null 2>&1; then
   echo "[it] FAILED: wp-content/plugins/divi5-mcp differs from the plugin source after the run:"
