@@ -11,6 +11,7 @@ use Divi5Mcp\Seo\PageType;
 use Divi5Mcp\Layout\Layout;
 use Divi5Mcp\Wp\Settings;
 use Divi5Mcp\Wp\PageStore;
+use Divi5Mcp\Wp\Seo\SeoPlugins;
 use Divi5Mcp\Wp\SeoStore;
 use Divi5Mcp\Wp\SiteProfile;
 
@@ -173,15 +174,19 @@ final class SeoTools extends AbstractToolProvider
             'score_note' => 'mcp_seo_score is this plugin\'s own 0-100 score. It is not the All in One SEO TruSEO score. ' . AuditResult::AIOSEO_SCORE_SENTENCE,
             'words' => $facts->wordCount,
             'page_type_used' => $pageType,
+            'seo_plugin' => SeoPlugins::field() + ['plugin_seo_score' => isset($seo['plugin_seo_score']) ? $seo['plugin_seo_score'] : null],
             'aioseo' => [
-                'active' => !empty($seo['available']),
+                'active' => !empty($seo['available']) && SeoStore::version() !== null,
                 'version' => SeoStore::version(),
                 'aioseo_truseo_score' => isset($seo['aioseo_truseo_score']) ? $seo['aioseo_truseo_score'] : null,
                 'note' => SeoStore::SCORE_NOTE,
             ],
         ];
         if (isset($seo['error'])) {
-            $out['aioseo']['error'] = (string) $seo['error'];
+            $out['seo_plugin']['error'] = (string) $seo['error'];
+            if (SeoStore::version() !== null) {
+                $out['aioseo']['error'] = (string) $seo['error'];
+            }
         }
         try {
             // advisory, not part of the score: missing or invalid per-page structured data (set_structured_data)

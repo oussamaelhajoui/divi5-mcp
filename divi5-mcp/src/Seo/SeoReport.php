@@ -46,21 +46,22 @@ final class SeoReport
      * @param string[] $warnings warnings gathered while saving
      * @param string[] $notes
      * @param array<string, mixed> $fields record after everything
+     * @param string $plugin name of the SEO plugin that stores the record
      * @return array<string, mixed>
      */
-    public static function result(int $postId, array $outcome, array $otherColumns, bool $created, bool $robotsSideEffect, array $warnings, array $notes, array $fields): array
+    public static function result(int $postId, array $outcome, array $otherColumns, bool $created, bool $robotsSideEffect, array $warnings, array $notes, array $fields, string $plugin = 'All in One SEO'): array
     {
         if ($robotsSideEffect && !in_array('robots_use_site_default', $outcome['side_effects_not_stored'], true)) {
             $notes[] = self::NOTE_ROBOTS_DEFAULT;
         }
         if ($created) {
-            $notes[] = self::NOTE_CREATED;
+            $notes[] = str_replace('All in One SEO', $plugin, self::NOTE_CREATED);
         }
         $unrestoredNames = array_map(static function (array $f): string {
             return $f['field'];
         }, $outcome['unrestored_fields']);
         if (count($outcome['restored_fields']) > 0) {
-            $warnings[] = 'All in One SEO changed field(s) that were not part of this change and they were put back: ' . implode(', ', $outcome['restored_fields']) . '.';
+            $warnings[] = $plugin . ' changed field(s) that were not part of this change and they were put back: ' . implode(', ', $outcome['restored_fields']) . '.';
         }
         if (count($unrestoredNames) > 0) {
             $warnings[] = 'Field(s) that were not part of this change now differ from before and could not be put back: ' . implode(', ', $unrestoredNames) . ' (see unrestored_fields). Check them with get_seo.';
@@ -69,7 +70,7 @@ final class SeoReport
             $warnings[] = '"Use site default robots" could not be switched off, so the noindex/nofollow choice may not take effect.';
         }
         if (count($otherColumns) > 0) {
-            $warnings[] = 'Other All in One SEO columns changed during the save (' . implode(', ', $otherColumns) . '). They are not readable through this tool and were not restored; check the page in the All in One SEO editor.';
+            $warnings[] = 'Other ' . $plugin . ' columns changed during the save (' . implode(', ', $otherColumns) . '). They are not readable through this tool and were not restored; check the page in the ' . $plugin . ' editor.';
         }
         return [
             'post_id' => $postId,
@@ -85,7 +86,7 @@ final class SeoReport
             'warnings' => array_values($warnings),
             'notes' => array_values($notes),
             'fields' => count($fields) > 0 ? $fields : new \stdClass(),
-            'summary' => self::summary($outcome, $otherColumns),
+            'summary' => self::summary($outcome, $otherColumns, $plugin),
         ];
     }
 
@@ -126,7 +127,7 @@ final class SeoReport
      * @param array<string, mixed> $outcome SeoRecord::outcome()
      * @param string[] $otherColumns
      */
-    public static function summary(array $outcome, array $otherColumns): string
+    public static function summary(array $outcome, array $otherColumns, string $plugin = 'All in One SEO'): string
     {
         $stored = count($outcome['stored_fields']);
         $unchanged = $outcome['unchanged_fields'];
@@ -145,7 +146,7 @@ final class SeoReport
             }
         }
         foreach ($notStored as $f) {
-            $parts[] = sprintf('"%s" was not stored (%s)', $f['field'], self::reason($f));
+            $parts[] = sprintf('"%s" was not stored (%s)', $f['field'], self::reason($f, $plugin));
         }
         if (in_array('robots_use_site_default', $outcome['side_effects_not_stored'], true)) {
             $parts[] = '"use site default robots" could not be switched off, so noindex/nofollow may not take effect';
@@ -160,16 +161,16 @@ final class SeoReport
             $parts[] = self::names($names) . ' changed unexpectedly and could not be put back';
         }
         if (count($otherColumns) > 0) {
-            $parts[] = 'other All in One SEO columns changed (' . implode(', ', $otherColumns) . ')';
+            $parts[] = 'other ' . $plugin . ' columns changed (' . implode(', ', $otherColumns) . ')';
         }
         return implode('; ', $parts) . '.';
     }
 
     /** @param array<string, mixed> $f a not_stored_fields entry */
-    private static function reason(array $f): string
+    private static function reason(array $f, string $plugin): string
     {
         if ($f['hint'] === SeoValue::HINT_DEFAULT_FORMAT) {
-            return sprintf('All in One SEO keeps a %s equal to its default format empty, or rejected the text', str_replace('_', ' ', $f['field']));
+            return sprintf('%s keeps a %s equal to its default format empty, or rejected the text', $plugin, str_replace('_', ' ', $f['field']));
         }
         return 'the stored value differs from what was sent';
     }

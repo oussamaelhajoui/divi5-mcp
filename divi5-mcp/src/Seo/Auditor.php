@@ -4,10 +4,13 @@ namespace Divi5Mcp\Seo;
 /**
  * Runs the SEO checks on a page. Pure PHP.
  *
- * $seo keys (all optional): available (bool, false = All in One SEO missing,
- * title and description checks are skipped), title, description (stored
- * values), effective_title, effective_description (what AIOSEO would output
- * when the stored value is empty, null when unknown), keyphrase.
+ * $seo keys (all optional): available (bool, false = no supported SEO plugin
+ * is active or its data could not be read; title and description checks are
+ * skipped), plugin (name of the active SEO plugin, default All in One SEO),
+ * title, description (stored values), effective_title, effective_description
+ * (what the plugin outputs when the stored value is empty or uses template
+ * variables, null when unknown), keyphrase, additional_keyphrases,
+ * additional_unsupported (reason, when the plugin has no additional keyphrases).
  * $profile keys: primary_keyword, location.
  *
  * Matching of the keyphrase is case-insensitive and Unicode-aware, ignores
@@ -57,6 +60,10 @@ final class Auditor
     private $keyphraseCount = null;
     /** @var float|null */
     private $keyphraseDensity = null;
+    /** @var string name of the SEO plugin that holds the title, description and keyphrases */
+    private $plugin = 'All in One SEO';
+    /** @var string why the SEO fields cannot be checked (used when they are not available) */
+    private $missing = SeoPluginChoice::MISSING_SHORT;
 
     /**
      * @param array<string, mixed> $seo
@@ -98,6 +105,10 @@ final class Auditor
     private function run(PageFacts $facts, array $seo, array $profile, string $pageType): void
     {
         $available = !array_key_exists('available', $seo) || (bool) $seo['available'];
+        $named = isset($seo['plugin']) && is_string($seo['plugin']) && $seo['plugin'] !== '';
+        $this->plugin = $named ? $seo['plugin'] : 'All in One SEO';
+        // Why the SEO fields cannot be checked: no plugin at all, or the active plugin's data was unreadable.
+        $this->missing = $named ? 'The ' . $this->plugin . ' data of this page could not be read' : SeoPluginChoice::MISSING_SHORT;
         $keyphrase = self::text($seo, 'keyphrase');
         $title = $available ? $this->effective($seo, 'title') : null;
         $description = $available ? $this->effective($seo, 'description') : null;
@@ -277,18 +288,18 @@ final class Auditor
     private function titleChecks(bool $available, array $seo, ?string $title): void
     {
         if (!$available) {
-            $this->skip('seo_title_present', 'basics', 'All in One SEO is not active, so the SEO title cannot be checked.');
-            $this->skip('seo_title_length', 'basics', 'All in One SEO is not active, so the SEO title cannot be checked.');
+            $this->skip('seo_title_present', 'basics', $this->missing . ', so the SEO title cannot be checked.');
+            $this->skip('seo_title_length', 'basics', $this->missing . ', so the SEO title cannot be checked.');
             return;
         }
         $stored = self::text($seo, 'title');
         if ($stored === '') {
-            $this->add('seo_title_present', 'basics', AuditResult::FAIL, 'No SEO title is stored; the default format of All in One SEO is used.', 'Use set_seo with title: 30-60 characters, with the focus keyphrase near the start.');
+            $this->add('seo_title_present', 'basics', AuditResult::FAIL, 'No SEO title is stored; the default format of ' . $this->plugin . ' is used.', 'Use set_seo with title: 30-60 characters, with the focus keyphrase near the start.');
         } else {
             $this->add('seo_title_present', 'basics', AuditResult::PASS, 'An SEO title is set.', '');
         }
         if ($title === null) {
-            $this->skip('seo_title_length', 'basics', $stored === '' ? 'No stored SEO title and the default title is unknown.' : 'The SEO title contains smart tags, so its final length is unknown.');
+            $this->skip('seo_title_length', 'basics', $stored === '' ? 'No stored SEO title and the default title is unknown.' : 'The SEO title contains template variables that could not be resolved, so its final length is unknown.');
             return;
         }
         $this->length('seo_title_length', 'SEO title', $title, self::TITLE_MIN, self::TITLE_MAX, 'set_seo with title');
@@ -298,8 +309,8 @@ final class Auditor
     private function descriptionChecks(bool $available, array $seo, ?string $description): void
     {
         if (!$available) {
-            $this->skip('meta_description_present', 'basics', 'All in One SEO is not active, so the meta description cannot be checked.');
-            $this->skip('meta_description_length', 'basics', 'All in One SEO is not active, so the meta description cannot be checked.');
+            $this->skip('meta_description_present', 'basics', $this->missing . ', so the meta description cannot be checked.');
+            $this->skip('meta_description_length', 'basics', $this->missing . ', so the meta description cannot be checked.');
             return;
         }
         $stored = self::text($seo, 'description');
@@ -468,7 +479,7 @@ final class Auditor
     {
         $ids = ['keyphrase_in_title', 'keyphrase_in_slug', 'keyphrase_in_description', 'keyphrase_in_intro', 'keyphrase_in_subheading', 'keyphrase_in_image_alt', 'keyphrase_density', 'keyphrase_overuse_in_headings'];
         if (!$available) {
-            $this->add('keyphrase_set', 'keywords', AuditResult::FAIL, 'The focus keyphrase is stored in All in One SEO, which is not active on this site.', 'Install and activate All in One SEO, then use set_seo with focus_keyphrase.');
+            $this->add('keyphrase_set', 'keywords', AuditResult::FAIL, 'The focus keyphrase is stored in the SEO plugin: ' . $this->missing . '.', 'Install and activate All in One SEO, Yoast SEO or Rank Math, then use set_seo with focus_keyphrase.');
         } elseif ($keyphrase === '') {
             $this->add('keyphrase_set', 'keywords', AuditResult::FAIL, 'No focus keyphrase is set.', 'Use set_seo with focus_keyphrase: the one search phrase this page should rank for (see get_site_profile for the primary keyword).');
         } else {
@@ -588,8 +599,13 @@ final class Auditor
     private function additionalKeyphrases(PageFacts $facts, array $seo, bool $available): void
     {
         if (!$available) {
-            $this->skip('additional_keyphrases_set', 'keywords', 'All in One SEO is not active, so additional keyphrases cannot be read.');
-            $this->skip('additional_keyphrases_used', 'keywords', 'All in One SEO is not active, so additional keyphrases cannot be read.');
+            $this->skip('additional_keyphrases_set', 'keywords', $this->missing . ', so additional keyphrases cannot be read.');
+            $this->skip('additional_keyphrases_used', 'keywords', $this->missing . ', so additional keyphrases cannot be read.');
+            return;
+        }
+        if (isset($seo['additional_unsupported']) && is_string($seo['additional_unsupported']) && $seo['additional_unsupported'] !== '') {
+            $this->skip('additional_keyphrases_set', 'keywords', $seo['additional_unsupported']);
+            $this->skip('additional_keyphrases_used', 'keywords', $seo['additional_unsupported']);
             return;
         }
         $phrases = [];

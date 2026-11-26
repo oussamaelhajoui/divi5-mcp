@@ -5,21 +5,20 @@ use Divi5Mcp\Layout\Layout;
 use Divi5Mcp\Layout\TextExtractor;
 use Divi5Mcp\Mcp\ToolException;
 use Divi5Mcp\Seo\LocalBusinessSchema;
+use Divi5Mcp\Seo\SeoPluginChoice;
 use Divi5Mcp\Seo\Snapshots;
+use Divi5Mcp\Wp\Seo\AioseoBackend;
+use Divi5Mcp\Wp\Seo\SeoPlugins;
 
-/** Site-wide All in One SEO settings (get/set/restore) and the site-wide audit. */
+/**
+ * Site-wide SEO settings of the active SEO plugin (get/set/restore) and the site-wide audit. What is read and
+ * written is the same for All in One SEO, Yoast SEO and Rank Math; where it is stored is up to the plugin's backend.
+ */
 final class SiteSeoService
 {
     const HISTORY = 'divi5_mcp_site_seo_history';
-    const SCHEMA = ['searchAppearance', 'global', 'schema'];
-    const PROFILES = ['social', 'profiles', 'urls'];
-    /** friendly key => AIOSEO option name under social->profiles->urls */
-    const SOCIAL = [
-        'facebook' => 'facebookPageUrl', 'twitter' => 'twitterUrl', 'instagram' => 'instagramUrl', 'tiktok' => 'tiktokUrl',
-        'pinterest' => 'pinterestUrl', 'youtube' => 'youtubeUrl', 'linkedin' => 'linkedinUrl', 'tumblr' => 'tumblrUrl',
-        'yelp' => 'yelpPageUrl', 'soundcloud' => 'soundCloudUrl', 'wikipedia' => 'wikipediaUrl', 'myspace' => 'myspaceUrl',
-        'google_places' => 'googlePlacesUrl', 'wordpress' => 'wordPressUrl', 'bluesky' => 'blueskyUrl', 'threads' => 'threadsUrl',
-    ];
+    /** Social profile keys of All in One SEO; the other plugins have their own list (SeoBackend::socialKeys()). */
+    const SOCIAL = AioseoBackend::SOCIAL;
     const FIELDS = ['home_title', 'home_description', 'organization_name', 'organization_logo_id', 'social_profiles', 'default_social_image_id'];
 
     /** @return array{mode: string, post_id: int} */
@@ -32,18 +31,20 @@ final class SiteSeoService
     /** @return array<string, mixed> */
     public static function get(): array
     {
-        if (!AioseoOptions::available()) {
-            return ['aioseo_active' => false, 'note' => SeoStore::MISSING];
+        $backend = SeoPlugins::backend();
+        if ($backend === null) {
+            return ['aioseo_active' => false, 'seo_plugin' => SeoPlugins::field(), 'note' => SeoStore::MISSING];
         }
         $front = self::front();
-        $chains = [];
-        $read = static function (string $field, array $path) use (&$chains) {
-            $r = AioseoOptions::read($path);
-            $chains[$field] = $r['ok'] ? 'readable' : 'unreadable (chain ' . implode('->', $path) . ' not found: unverified for this plugin version)';
-            return $r['ok'] && is_scalar($r['value']) ? (string) $r['value'] : null;
-        };
-        $title = null;
-        $description = null;
+        try {
+            $site = $backend->siteRead($front);
+        } catch (\Throwable $e) {
+            error_log('divi5-mcp SiteSeoService read: ' . get_class($e));
+            throw new ToolException('The site-wide settings of ' . SeoPlugins::name() . ' could not be read.');
+        }
+        $chains = isset($site['chains']) && is_array($site['chains']) ? $site['chains'] : [];
+        $title = isset($site['home_title']) ? $site['home_title'] : null;
+        $description = isset($site['home_description']) ? $site['home_description'] : null;
         if ($front['mode'] === 'page') {
             try {
                 $f = SeoStore::get($front['post_id']);
@@ -51,32 +52,24 @@ final class SiteSeoService
                 $description = (string) $f['description'];
                 $chains['home_title'] = $chains['home_description'] = 'per-post data of the front page';
             } catch (\Throwable $e) {
+                $title = $description = null;
                 $chains['home_title'] = $chains['home_description'] = 'unreadable';
             }
-        } else {
-            $title = $read('home_title', ['searchAppearance', 'global', 'siteTitle']);
-            $description = $read('home_description', ['searchAppearance', 'global', 'metaDescription']);
         }
-        $social = [];
-        foreach (self::SOCIAL as $friendly => $name) {
-            $v = $read('social_profiles.' . $friendly, array_merge(self::PROFILES, [$name]));
-            if ($v !== null && $v !== '') {
-                $social[$friendly] = $v;
-            }
-        }
-        $sitemap = AioseoOptions::read(['sitemap', 'general', 'enable']);
         return [
-            'aioseo_active' => true,
+            'aioseo_active' => $backend->id() === SeoPluginChoice::AIOSEO,
+            'seo_plugin' => SeoPlugins::field(),
             'front_page' => $front,
             'home_title' => $title,
             'home_description' => $description,
-            'organization_name' => $read('organization_name', array_merge(self::SCHEMA, ['organizationName'])),
-            'organization_logo_url' => $read('organization_logo', array_merge(self::SCHEMA, ['organizationLogo'])),
-            'social_profiles' => (object) $social,
-            'default_social_image_url' => $read('default_social_image', ['social', 'facebook', 'general', 'defaultImagePosts']),
-            'sitemap_enabled' => $sitemap['ok'] ? (bool) filter_var($sitemap['value'], FILTER_VALIDATE_BOOLEAN) : null,
+            'organization_name' => isset($site['organization_name']) ? $site['organization_name'] : null,
+            'organization_logo_url' => isset($site['organization_logo_url']) ? $site['organization_logo_url'] : null,
+            'social_profiles' => (object) (isset($site['social_profiles']) && is_array($site['social_profiles']) ? $site['social_profiles'] : []),
+            'social_profile_keys' => $backend->socialKeys(),
+            'default_social_image_url' => isset($site['default_social_image_url']) ? $site['default_social_image_url'] : null,
+            'sitemap_enabled' => isset($site['sitemap_enabled']) ? $site['sitemap_enabled'] : null,
             'chains' => (object) $chains,
-            'note' => 'Values of "#smart_tags" (for example #site_title) are All in One SEO placeholders and are shown as stored.',
+            'note' => isset($site['note']) ? (string) $site['note'] : '',
         ];
     }
 
@@ -86,20 +79,19 @@ final class SiteSeoService
      */
     public static function set(array $args): array
     {
-        if (!AioseoOptions::available()) {
-            throw new ToolException(SeoStore::MISSING);
-        }
-        $values = self::normalize($args);
+        $backend = SeoPlugins::requireBackend();
+        $values = self::normalize($args, $backend->socialKeys());
         return self::apply($values, true);
     }
 
     /**
      * @param array<string, mixed> $args
+     * @param string[] $socialKeys social profile keys of the active plugin
      * @return array<string, mixed> internal keys: home_title, home_description, organization_name, organization_logo_url,
      *         default_social_image_url, social_profiles (friendly => url)
      * @throws ToolException
      */
-    private static function normalize(array $args): array
+    private static function normalize(array $args, array $socialKeys): array
     {
         $out = [];
         foreach (['home_title' => 200, 'home_description' => 500, 'organization_name' => 120] as $f => $max) {
@@ -134,12 +126,12 @@ final class SiteSeoService
         if (array_key_exists('social_profiles', $args) && $args['social_profiles'] !== null) {
             $sp = is_object($args['social_profiles']) ? get_object_vars($args['social_profiles']) : $args['social_profiles'];
             if (!is_array($sp)) {
-                throw new ToolException('"social_profiles" must be an object such as {"facebook": "https://facebook.com/page"}. Keys: ' . implode(', ', array_keys(self::SOCIAL)) . '.');
+                throw new ToolException('"social_profiles" must be an object such as {"facebook": "https://facebook.com/page"}. Keys: ' . implode(', ', $socialKeys) . '.');
             }
             $map = [];
             foreach ($sp as $k => $url) {
-                if (!isset(self::SOCIAL[(string) $k])) {
-                    throw new ToolException(sprintf('Unknown social profile "%s". Keys: %s.', (string) $k, implode(', ', array_keys(self::SOCIAL))));
+                if (!in_array((string) $k, $socialKeys, true)) {
+                    throw new ToolException(sprintf('Unknown social profile "%s". Keys: %s.', (string) $k, implode(', ', $socialKeys)));
                 }
                 $u = is_string($url) ? trim($url) : '';
                 if ($u !== '' && (preg_match('#^https?://#i', $u) !== 1 || filter_var($u, FILTER_VALIDATE_URL) === false)) {
@@ -161,6 +153,8 @@ final class SiteSeoService
      */
     private static function apply(array $values, bool $snapshot): array
     {
+        $backend = SeoPlugins::requireBackend();
+        $plugin = SeoPlugins::name();
         $front = self::front();
         // state before, for the touched fields only
         $before = [];
@@ -177,42 +171,7 @@ final class SiteSeoService
                 }
                 $before[$k] = $b;
             } else {
-                $map = ['organization_logo_url' => 'organization_logo_url', 'default_social_image_url' => 'default_social_image_url'];
-                $field = isset($map[$k]) ? $map[$k] : $k;
-                $before[$k] = isset($current[$field]) && is_string($current[$field]) ? $current[$field] : null;
-            }
-        }
-
-        $saved = [];
-        $verified = [];
-        $notVerified = [];
-        $chainWrites = []; // field => [path, value]
-        foreach ($values as $k => $v) {
-            switch ($k) {
-                case 'organization_name':
-                    $chainWrites[$k] = [[array_merge(self::SCHEMA, ['organizationName']), $v]];
-                    break;
-                case 'organization_logo_url':
-                    $chainWrites[$k] = [[array_merge(self::SCHEMA, ['organizationLogo']), $v]];
-                    break;
-                case 'default_social_image_url':
-                    $chainWrites[$k] = [
-                        [['social', 'facebook', 'general', 'defaultImagePosts'], $v],
-                        [['social', 'twitter', 'general', 'defaultImagePosts'], $v],
-                        [['social', 'facebook', 'general', 'defaultImageSourcePosts'], $v === '' ? 'default' : 'custom'],
-                    ];
-                    break;
-                case 'social_profiles':
-                    foreach ($v as $friendly => $url) {
-                        $chainWrites['social_profiles.' . $friendly] = [[array_merge(self::PROFILES, [self::SOCIAL[$friendly]]), $url]];
-                    }
-                    break;
-                case 'home_title':
-                case 'home_description':
-                    if ($front['mode'] === 'posts') {
-                        $chainWrites[$k] = [[['searchAppearance', 'global', $k === 'home_title' ? 'siteTitle' : 'metaDescription'], $v]];
-                    }
-                    break;
+                $before[$k] = isset($current[$k]) && is_string($current[$k]) ? $current[$k] : null;
             }
         }
 
@@ -225,40 +184,16 @@ final class SiteSeoService
             $snapshotIndex = 0;
         }
 
-        $pre = [];
-        foreach ($chainWrites as $field => $writes) {
-            $ok = true;
-            foreach ($writes as $w) {
-                $ok = AioseoOptions::assign($w[0], $w[1]) && $ok;
-            }
-            $pre[$field] = $ok;
+        try {
+            $written = $backend->siteWrite($values, $front);
+        } catch (\Throwable $e) {
+            error_log('divi5-mcp SiteSeoService write: ' . get_class($e));
+            $written = ['saved' => [], 'verified' => [], 'not_verified' => [['field' => 'all', 'hint' => $plugin . ' raised an error while saving (' . get_class($e) . '); call get_site_seo to see what is stored.']]];
         }
-        $savedOk = count($chainWrites) > 0 ? AioseoOptions::save() : true;
-        foreach ($chainWrites as $field => $writes) {
-            $primary = $writes[0];
-            $stored = AioseoOptions::stored($primary[0]);
-            if (!$pre[$field] || !$savedOk) {
-                $notVerified[] = ['field' => $field, 'hint' => 'The All in One SEO option chain ' . implode('->', $primary[0]) . ' could not be written on this plugin version. Set it in the All in One SEO settings.'];
-            } elseif ($stored['ok'] && (string) $stored['value'] === (string) $primary[1]) {
-                $saved[] = $field;
-                // The other chains written for this field (for example the Twitter default image) are read back too.
-                $unconfirmed = [];
-                foreach (array_slice($writes, 1) as $extra) {
-                    $got = AioseoOptions::stored($extra[0]);
-                    if (!$got['ok'] || (string) $got['value'] !== (string) $extra[1]) {
-                        $unconfirmed[] = implode('->', $extra[0]);
-                    }
-                }
-                if (count($unconfirmed) === 0) {
-                    $verified[] = $field;
-                } else {
-                    $notVerified[] = ['field' => $field, 'hint' => 'The main option was confirmed, but these related options could not be confirmed after saving: ' . implode(', ', $unconfirmed) . '. Check them in the All in One SEO settings.'];
-                }
-            } else {
-                $saved[] = $field;
-                $notVerified[] = ['field' => $field, 'hint' => 'Written through ' . implode('->', $primary[0]) . ' but the stored value could not be confirmed (' . ($stored['ok'] ? 'it differs' : 'the stored option has a different structure') . '). Check it in the All in One SEO settings.'];
-            }
-        }
+        $saved = $written['saved'];
+        $verified = $written['verified'];
+        $notVerified = $written['not_verified'];
+
         $postResult = null;
         if ($front['mode'] === 'page') {
             $args = [];
@@ -274,7 +209,7 @@ final class SiteSeoService
                     $postResult = null;
                     foreach (['home_title' => 'title', 'home_description' => 'description'] as $k => $field) {
                         if (array_key_exists($k, $values)) {
-                            $notVerified[] = ['field' => $k, 'hint' => 'Saving the front page ' . $field . ' through All in One SEO failed (' . get_class($e) . '); check it with get_site_seo or set_seo on the front page (post ' . $front['post_id'] . ').'];
+                            $notVerified[] = ['field' => $k, 'hint' => 'Saving the front page ' . $field . ' through ' . $plugin . ' failed (' . get_class($e) . '); check it with get_site_seo or set_seo on the front page (post ' . $front['post_id'] . ').'];
                         }
                     }
                 }
@@ -287,7 +222,7 @@ final class SiteSeoService
                                 $verified[] = $k;
                             }
                         } else {
-                            $notVerified[] = ['field' => $k, 'hint' => 'All in One SEO did not store the front page ' . $field . '; see set_seo on the front page (post ' . $front['post_id'] . ').'];
+                            $notVerified[] = ['field' => $k, 'hint' => $plugin . ' did not store the front page ' . $field . '; see set_seo on the front page (post ' . $front['post_id'] . ').'];
                         }
                     }
                 }
@@ -303,16 +238,14 @@ final class SiteSeoService
             'not_verified' => $notVerified,
             'snapshot_index' => $snapshotIndex,
             'fields' => self::get(),
-            'note' => 'Verified = the stored All in One SEO option holds the value after saving. Not verified fields were attempted through an unconfirmed option chain. Undo with restore_site_seo {index: 0}.',
+            'note' => 'Verified = the stored ' . $plugin . ' option holds the value after saving. Not verified fields could not be confirmed after saving; read their hint. Undo with restore_site_seo {index: 0}.',
         ];
     }
 
     /** @return array<string, mixed> */
     public static function restore(int $index): array
     {
-        if (!AioseoOptions::available()) {
-            throw new ToolException(SeoStore::MISSING);
-        }
+        $backend = SeoPlugins::requireBackend();
         try {
             $entry = Snapshots::entry(Snapshots::normalize(get_option(self::HISTORY, [])), $index);
         } catch (\InvalidArgumentException $e) {
@@ -320,6 +253,13 @@ final class SiteSeoService
         }
         // Fields that were unreadable when the snapshot was taken hold null: they are skipped, not cleared.
         $data = Snapshots::dropUnreadable($entry['data']);
+        // A snapshot taken with another SEO plugin can name social profiles this plugin does not have.
+        if (isset($data['social_profiles']) && is_array($data['social_profiles'])) {
+            $data['social_profiles'] = array_intersect_key($data['social_profiles'], array_flip($backend->socialKeys()));
+            if ($data['social_profiles'] === []) {
+                unset($data['social_profiles']);
+            }
+        }
         if (count($data) === 0) {
             throw new ToolException(sprintf('History entry %d holds no readable values to restore (the option chains could not be read when it was taken).', $index));
         }
@@ -349,12 +289,25 @@ final class SiteSeoService
         }
         $add('nap_consistency', ...self::nap($profile, $configured));
 
-        $site = AioseoOptions::available() ? self::get() : null;
-        if ($site === null) {
+        $backend = SeoPlugins::backend();
+        $detected = SeoPlugins::detect();
+        if ($detected['conflict']) {
+            $add('single_seo_plugin', 'fail', (string) $detected['warning'], 'Deactivate all but one SEO plugin (deactivate_plugin, or wp-admin > Plugins).');
+        }
+        $site = null;
+        if ($backend !== null) {
+            try {
+                $site = self::get();
+            } catch (\Throwable $e) {
+                $site = null;
+            }
+        }
+        if ($backend === null || $site === null) {
             foreach (['front_title_set', 'front_description_set', 'social_image_set', 'sitemap_enabled'] as $id) {
-                $add($id, 'skipped', 'All in One SEO is not active.', 'Install and activate All in One SEO.');
+                $add($id, 'skipped', $backend === null ? SeoPluginChoice::MISSING_SHORT . '.' : 'The site-wide settings of ' . $detected['name'] . ' could not be read.', $backend === null ? 'Install and activate All in One SEO, Yoast SEO or Rank Math.' : 'Check the settings in wp-admin (' . $backend->screens()['settings_screen'] . ').');
             }
         } else {
+            $screens = $backend->screens();
             $t = isset($site['home_title']) ? (string) $site['home_title'] : '';
             $d = isset($site['home_description']) ? (string) $site['home_description'] : '';
             $add('front_title_set', $t !== '' ? 'pass' : 'warn', $t !== '' ? 'The front page has an SEO title.' : 'The front page has no SEO title of its own.', $t !== '' ? '' : 'Call set_site_seo with home_title (30-60 characters).');
@@ -362,7 +315,7 @@ final class SiteSeoService
             $img = isset($site['default_social_image_url']) ? (string) $site['default_social_image_url'] : '';
             $add('social_image_set', $img !== '' ? 'pass' : 'warn', $img !== '' ? 'A default social share image is set.' : 'No default social share image is set.', $img !== '' ? '' : 'Call set_site_seo with default_social_image_id (see import_media).');
             $sm = isset($site['sitemap_enabled']) ? $site['sitemap_enabled'] : null;
-            $add('sitemap_enabled', $sm === null ? 'skipped' : ($sm ? 'pass' : 'fail'), $sm === null ? 'The sitemap setting could not be read (unverified option chain).' : ($sm ? 'The XML sitemap is enabled.' : 'The XML sitemap is switched off.'), $sm === false ? 'Switch on the XML sitemap in the All in One SEO settings (this plugin does not change it).' : '');
+            $add('sitemap_enabled', $sm === null ? 'skipped' : ($sm ? 'pass' : 'fail'), $sm === null ? 'The sitemap setting could not be read.' : ($sm ? 'The XML sitemap is enabled.' : 'The XML sitemap is switched off.'), $sm === false ? $screens['sitemap_fix'] : '');
         }
         $public = (int) get_option('blog_public', 1) === 1;
         $add('indexing_allowed', $public ? 'pass' : 'fail', $public ? 'Search engines may index the site.' : 'Settings > Reading blocks search engines (blog_public = 0).', $public ? '' : 'Untick "Discourage search engines" in WordPress Settings > Reading (this plugin does not change it).');
@@ -372,7 +325,7 @@ final class SiteSeoService
         foreach ($checks as $c) {
             $counts[$c['status']]++;
         }
-        return ['checks' => $checks, 'counts' => $counts, 'summary' => sprintf('%d pass, %d warn, %d fail, %d skipped.', $counts['pass'], $counts['warn'], $counts['fail'], $counts['skipped'])];
+        return ['seo_plugin' => SeoPlugins::field(), 'checks' => $checks, 'counts' => $counts, 'summary' => sprintf('%d pass, %d warn, %d fail, %d skipped.', $counts['pass'], $counts['warn'], $counts['fail'], $counts['skipped'])];
     }
 
     /**

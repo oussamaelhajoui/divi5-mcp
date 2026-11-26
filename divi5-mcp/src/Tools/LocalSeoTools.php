@@ -5,9 +5,8 @@ use Divi5Mcp\Mcp\Tool;
 use Divi5Mcp\Mcp\ToolException;
 use Divi5Mcp\Mcp\ToolRegistry;
 use Divi5Mcp\Seo\LocalBusinessSchema;
-use Divi5Mcp\Wp\AioseoOptions;
 use Divi5Mcp\Wp\LocalBusinessStore;
-use Divi5Mcp\Wp\SeoStore;
+use Divi5Mcp\Wp\Seo\SeoPlugins;
 use Divi5Mcp\Wp\Settings;
 use Divi5Mcp\Wp\SiteSeoService;
 
@@ -149,9 +148,7 @@ final class LocalSeoTools extends AbstractToolProvider
 
     public static function getSite(array $args): array
     {
-        if (!AioseoOptions::available()) {
-            throw new ToolException(SeoStore::MISSING);
-        }
+        SeoPlugins::requireBackend();
         return SiteSeoService::get();
     }
 
