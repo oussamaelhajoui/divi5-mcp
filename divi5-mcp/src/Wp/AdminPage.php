@@ -55,6 +55,7 @@ final class AdminPage
 
         echo '<div class="wrap"><h1>Divi 5 MCP</h1>';
         self::notices();
+        Updater::render();
 
         echo '<h2>Connect an AI client</h2>';
         echo '<p>Endpoint: <code>' . esc_html($endpoint) . '</code></p>';
@@ -112,7 +113,6 @@ final class AdminPage
             echo '<tr><th>' . esc_html($label) . '</th><td>' . esc_html($value) . '</td></tr>';
         }
         echo '</tbody></table>';
-        Updater::render();
 
         self::renderLog();
         echo '</div>';

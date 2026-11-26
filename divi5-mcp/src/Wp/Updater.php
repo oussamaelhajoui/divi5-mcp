@@ -24,6 +24,7 @@ final class Updater
         add_filter('plugins_api', [self::class, 'details'], 10, 3);
         add_filter('upgrader_pre_download', [self::class, 'verifiedDownload'], 10, 4);
         add_action('admin_post_' . self::ACTION, [self::class, 'checkNow']);
+        add_filter('plugin_action_links_' . self::basename(), [self::class, 'rowLinks']);
     }
 
     public static function basename(): string
@@ -179,31 +180,60 @@ final class Updater
         exit;
     }
 
-    /** The "Updates" block of the settings page. */
+    /** The "Version and updates" block at the top of the settings page. */
     public static function render(): void
     {
-        echo '<h2>Updates</h2>';
+        echo '<h2>Version and updates</h2>';
+        echo '<p>Installed version: <strong>' . esc_html(DIVI5_MCP_VERSION) . '</strong>. ';
         if (self::url() === '') {
-            echo '<p>Update checks are switched off (<code>DIVI5_MCP_UPDATE_URL</code> in wp-config.php).</p>';
+            echo 'Update checks are switched off (<code>DIVI5_MCP_UPDATE_URL</code> in wp-config.php). Install a new version by uploading its zip under Plugins.</p>';
             return;
         }
-        $cached = get_transient(self::TRANSIENT);
-        $info = is_array($cached) && is_array($cached['info'] ?? null) ? $cached['info'] : null;
-        if ($info !== null && ReleaseInfo::isNewer(DIVI5_MCP_VERSION, $info)) {
-            echo '<p><strong>Version ' . esc_html($info['version']) . ' is available.</strong> Install it under <a href="' . esc_url(admin_url('plugins.php')) . '">Plugins</a>.</p>';
-        } elseif ($info !== null) {
-            echo '<p>This is the latest version (' . esc_html(DIVI5_MCP_VERSION) . ').</p>';
-        } else {
-            echo '<p>No release information yet.</p>';
+        try {
+            $info = self::remote();
+        } catch (\Throwable $e) {
+            $info = null;
         }
-        echo '<p>New versions appear under Plugins like any other plugin update. To install them automatically, choose "Enable auto-updates" for Divi 5 MCP there. Every download is compared with the checksum of the release before it is installed. Reconnect the AI client after an update: it caches the list of tools.</p>';
-        if (current_user_can('update_plugins')) {
-            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        $canUpdate = current_user_can('update_plugins');
+        if ($info === null) {
+            echo 'The release information could not be read; try again later.</p>';
+        } elseif (ReleaseInfo::isNewer(DIVI5_MCP_VERSION, $info)) {
+            echo 'Latest version: <strong>' . esc_html($info['version']) . '</strong>.</p>';
+            if ($info['changelog'] !== '') {
+                echo '<p>' . nl2br(esc_html($info['changelog'])) . '</p>';
+            }
+            if ($canUpdate) {
+                $file = self::basename();
+                $href = wp_nonce_url(self_admin_url('update.php?action=upgrade-plugin&plugin=' . rawurlencode($file)), 'upgrade-plugin_' . $file);
+                echo '<p><a class="button button-primary" href="' . esc_url($href) . '">Update to ' . esc_html($info['version']) . ' now</a></p>';
+            }
+        } else {
+            echo 'This is the latest version.</p>';
+        }
+        if ($canUpdate) {
+            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="margin:8px 0">';
             echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '">';
             wp_nonce_field(self::ACTION);
             submit_button('Check for updates now', 'secondary', 'submit', false);
             echo '</form>';
         }
+        echo '<p class="description">New versions also appear under <a href="' . esc_url(admin_url('plugins.php')) . '">Plugins</a>, like any other plugin update. To install them automatically, choose "Enable auto-updates" for Divi 5 MCP there. Every download is compared with the checksum of the release before it is installed. Reconnect the AI client after an update: it caches the list of tools.</p>';
+    }
+
+    /**
+     * "Check for updates" next to Deactivate in the Plugins list.
+     *
+     * @param mixed $links
+     * @return mixed
+     */
+    public static function rowLinks($links)
+    {
+        if (!is_array($links) || self::url() === '' || !current_user_can('update_plugins')) {
+            return $links;
+        }
+        $href = wp_nonce_url(admin_url('admin-post.php?action=' . self::ACTION), self::ACTION);
+        $links[] = '<a href="' . esc_url($href) . '">Check for updates</a>';
+        return $links;
     }
 
     public static function notice(): void

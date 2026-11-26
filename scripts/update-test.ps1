@@ -68,6 +68,17 @@ echo '; disabled: ' . var_export($updater->is_disabled(), true) . '; should upda
 $updater->run();
 '@, $utf8)
 
+[IO.File]::WriteAllText("$t\zips\screen.php", @'
+<?php
+// The update block of the settings page and the link in the Plugins list, as an administrator sees them.
+wp_set_current_user(1);
+ob_start();
+Divi5Mcp\Wp\Updater::render();
+$block = (string) ob_get_clean();
+$links = apply_filters('plugin_action_links_' . Divi5Mcp\Wp\Updater::basename(), []);
+echo wp_strip_all_tags($block) . '|button:' . (strpos($block, 'action=upgrade-plugin') !== false ? 'yes' : 'no') . '|row:' . wp_strip_all_tags(implode(' ', $links));
+'@, $utf8)
+
 $net = 'divi5mcp-update-test'
 $names = 'divi5mcp-ut-db', 'divi5mcp-ut-wp', 'divi5mcp-ut-up'
 function Remove-Stack {
@@ -117,6 +128,9 @@ try {
     $info = Invoke-Wp eval-file /zips/details.php
     Assert-That ($info -match "$([regex]::Escape($v1))\|Test update $([regex]::Escape($v1))") 'the details window shows the version and the changelog' $info
 
+    $screen = Invoke-Wp eval-file /zips/screen.php
+    Assert-That (($screen -match "Installed version: $([regex]::Escape($installed))") -and ($screen -match "Latest version: $([regex]::Escape($v1))") -and ($screen -match 'button:yes') -and ($screen -match 'row:Check for updates')) 'the settings page shows both versions, an update button and the check link' $screen
+
     Publish-Version $v1 ('0' * 64)
     Clear-Cache
     $o = Invoke-Wp plugin update divi5-mcp
@@ -130,6 +144,9 @@ try {
     Assert-That $activeOk 'the plugin is still active after the update' $active
     $list = Invoke-Wp plugin list --name=divi5-mcp '--fields=name,version,update' --format=csv
     Assert-That ($list -match "divi5-mcp,$([regex]::Escape($v1)),none") 'no update is offered when the site is current' $list
+
+    $screen = Invoke-Wp eval-file /zips/screen.php
+    Assert-That (($screen -match 'This is the latest version') -and ($screen -match 'button:no')) 'the settings page says the site is current after the update' $screen
 
     $v2 = Get-Next 2
     Publish-Version $v2
