@@ -32,7 +32,7 @@ param(
 
 $ErrorActionPreference = 'Continue'
 Set-Location -LiteralPath $PSScriptRoot
-$project = 'divi5mcp-it'
+$project = if ($env:IT_PROJECT) { $env:IT_PROJECT } else { 'divi5mcp-it' }
 $timer = [System.Diagnostics.Stopwatch]::StartNew()
 $exitCode = 2
 $aioseo = if ($WithoutAioseo) { '0' } else { '1' }

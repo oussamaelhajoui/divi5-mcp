@@ -3,7 +3,7 @@
 #   ./run.sh [--keep] [--filter TEXT] [--no-aioseo] [--no-trp] [--plugin-dir DIR]
 # Exit code 0 = all scenarios passed, 1 = a scenario failed, 2 = the stack could not be started.
 cd "$(dirname "$0")" || exit 2
-PROJECT=divi5mcp-it
+PROJECT="${IT_PROJECT:-divi5mcp-it}"
 KEEP=0
 FILTER=""
 export MSYS_NO_PATHCONV=1   # Git Bash on Windows must not rewrite /it/... paths

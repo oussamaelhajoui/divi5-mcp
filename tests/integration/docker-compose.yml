@@ -1,6 +1,5 @@
 # Throw-away WordPress stack for the scripted integration test (see the README in the repository root).
 # Always used with: docker compose -p divi5mcp-it ...
-name: divi5mcp-it
 
 x-wp-env: &wp-env
   WORDPRESS_DB_HOST: db
@@ -51,7 +50,7 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "8089:80"
+      - "${IT_PORT:-8089}:80"
     environment:
       <<: *wp-env
     volumes: *wp-volumes
