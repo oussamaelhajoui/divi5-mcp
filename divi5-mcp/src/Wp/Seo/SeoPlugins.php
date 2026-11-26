@@ -19,6 +19,12 @@ final class SeoPlugins
             if (AioseoBackend::available()) {
                 $out[SeoPluginChoice::AIOSEO] = ['version' => AioseoBackend::version(), 'premium' => AioseoBackend::isPro()];
             }
+            if (defined('WPSEO_VERSION') && class_exists('WPSEO_Options') && class_exists('WPSEO_Meta')) {
+                $out[SeoPluginChoice::YOAST] = [
+                    'version' => self::constant('WPSEO_VERSION'),
+                    'premium' => defined('WPSEO_PREMIUM_FILE') || defined('WPSEO_PREMIUM_VERSION'),
+                ];
+            }
         } catch (\Throwable $e) {
             return $out;
         }
@@ -42,6 +48,8 @@ final class SeoPlugins
         switch (self::detect()['id']) {
             case SeoPluginChoice::AIOSEO:
                 return new AioseoBackend();
+            case SeoPluginChoice::YOAST:
+                return new YoastBackend();
         }
         return null;
     }
