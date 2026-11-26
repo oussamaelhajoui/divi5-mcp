@@ -703,7 +703,8 @@ scenario('admin.settings_page', function () {
     };
     try {
         $fresh = it_http('GET', $page, null, [$cookie]);
-        ok(preg_match('/name="_wpnonce" value="([0-9a-f]+)"/', $fresh->raw, $m) === 1, 'the form carries a nonce');
+        // The page holds several forms (update check, groups, PageSpeed key): take the nonce of the groups form.
+        ok(preg_match('/value="divi5_mcp_save_groups">.*?name="_wpnonce" value="([0-9a-f]+)"/s', $fresh->raw, $m) === 1, 'the groups form carries a nonce');
         $nonce = $m[1];
 
         $ok = $post(['action' => 'divi5_mcp_save_groups', '_wpnonce' => $nonce, 'groups' => $on + ['plugins' => '1'], 'understood' => ['plugins' => '1']]);
