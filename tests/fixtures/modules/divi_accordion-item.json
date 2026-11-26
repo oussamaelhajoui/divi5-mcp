@@ -1,0 +1,143 @@
+{
+ "_synthetic": "Synthetic fixture: hand-made in the shape of the exploration files (name, title, category, attributes, settings, default_attrs). Not exported from a live site.",
+ "name": "divi/accordion-item",
+ "title": "Accordion Item",
+ "category": "child-module",
+ "attributes": {
+  "module": {
+   "type": "object",
+   "selector": "{{selector}}",
+   "settings": {
+    "meta": {
+     "meta": {
+      "label": "Admin Label",
+      "attrName": "module.meta",
+      "subName": "adminLabel"
+     }
+    },
+    "advanced": {
+     "text": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Text Color",
+       "attrName": "module.advanced.text"
+      }
+     }
+    },
+    "decoration": {
+     "spacing": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Spacing",
+       "attrName": "module.decoration.spacing"
+      }
+     },
+     "background": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Background",
+       "attrName": "module.decoration.background"
+      }
+     }
+    }
+   }
+  },
+  "title": {
+   "type": "object",
+   "selector": "{{selector}} .et_pb_title",
+   "supportsCustomAttributes": true,
+   "tagName": "h5",
+   "inlineEditor": "plainText",
+   "allowHtml": true,
+   "elementType": "headingLink",
+   "settings": {
+    "innerContent": [],
+    "decoration": {
+     "font": {
+      "component": {
+       "props": {
+        "dynamicSubgroupHost": true
+       }
+      }
+     }
+    }
+   }
+  },
+  "content": {
+   "type": "object",
+   "selector": "{{selector}} .et_pb_content",
+   "elementType": "content",
+   "settings": {
+    "innerContent": {
+     "item": {
+      "groupSlug": "contentText",
+      "category": "basic_option",
+      "features": {
+       "dynamicContent": {
+        "type": "text"
+       }
+      }
+     }
+    },
+    "decoration": {
+     "bodyFont": {
+      "component": {
+       "props": {
+        "dynamicSubgroupHost": true
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "settings": {
+  "api_version": 1,
+  "name": "divi/accordion-item",
+  "title": "Accordion Item",
+  "category": "child-module",
+  "parent": null,
+  "ancestor": null,
+  "description": "One collapsible panel of an accordion: a title that is always visible and content that opens below it.",
+  "keywords": [
+   "panel",
+   "question",
+   "answer"
+  ],
+  "textdomain": "et_builder_5",
+  "childrenName": [],
+  "titles": "Accordion Items",
+  "settings": {}
+ },
+ "default_attrs": {
+  "module": {
+   "meta": {
+    "adminLabel": {
+     "desktop": {
+      "value": "Accordion Item"
+     }
+    }
+   },
+   "advanced": {
+    "open": {
+     "desktop": {
+      "value": "off"
+     }
+    }
+   }
+  },
+  "title": {
+   "decoration": {
+    "font": {
+     "font": {
+      "desktop": {
+       "value": {
+        "headingLevel": "h5"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

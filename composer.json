@@ -1,0 +1,14 @@
+{
+    "name": "local/divi5-mcp",
+    "description": "MCP server for Divi 5 as a WordPress plugin",
+    "type": "project",
+    "require-dev": {
+        "phpunit/phpunit": "^9.6"
+    },
+    "autoload": {
+        "psr-4": { "Divi5Mcp\\": "divi5-mcp/src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Divi5Mcp\\Tests\\": "tests/" }
+    }
+}

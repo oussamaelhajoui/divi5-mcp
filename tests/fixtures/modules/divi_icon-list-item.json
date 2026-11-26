@@ -1,0 +1,146 @@
+{
+ "_synthetic": "Synthetic fixture: hand-made in the shape of the exploration files (name, title, category, attributes, settings, default_attrs). Not exported from a live site.",
+ "name": "divi/icon-list-item",
+ "title": "Icon List Item",
+ "category": "child-module",
+ "attributes": {
+  "module": {
+   "type": "object",
+   "selector": "{{selector}}",
+   "settings": {
+    "meta": {
+     "meta": {
+      "label": "Admin Label",
+      "attrName": "module.meta",
+      "subName": "adminLabel"
+     }
+    },
+    "advanced": {
+     "text": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Text Color",
+       "attrName": "module.advanced.text"
+      }
+     }
+    },
+    "decoration": {
+     "spacing": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Spacing",
+       "attrName": "module.decoration.spacing"
+      }
+     },
+     "background": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Background",
+       "attrName": "module.decoration.background"
+      }
+     }
+    }
+   }
+  },
+  "title": {
+   "type": "object",
+   "selector": "{{selector}} .et_pb_title",
+   "supportsCustomAttributes": true,
+   "tagName": "span",
+   "inlineEditor": "plainText",
+   "allowHtml": true,
+   "elementType": "headingLink",
+   "settings": {
+    "innerContent": {
+     "item": {
+      "groupSlug": "contentText",
+      "priority": 5,
+      "render": true,
+      "attrName": "title.innerContent",
+      "label": "Title",
+      "description": "Input the title here.",
+      "category": "basic_option",
+      "features": {
+       "dynamicContent": {
+        "type": "text"
+       },
+       "sticky": false,
+       "preset": "content"
+      },
+      "component": {
+       "name": "divi/text",
+       "type": "field"
+      }
+     }
+    },
+    "decoration": {
+     "font": {
+      "component": {
+       "props": {
+        "dynamicSubgroupHost": true
+       }
+      }
+     }
+    }
+   }
+  },
+  "icon": {
+   "type": "object",
+   "settings": {
+    "innerContent": {
+     "groupType": "group-items",
+     "items": {
+      "icon": {
+       "label": "Icon",
+       "subName": "icon",
+       "component": {
+        "type": "field",
+        "name": "divi/icon-picker"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "settings": {
+  "api_version": 1,
+  "name": "divi/icon-list-item",
+  "title": "Icon List Item",
+  "category": "child-module",
+  "parent": null,
+  "ancestor": null,
+  "description": "One entry of an icon list: an icon and a line of text.",
+  "keywords": [
+   "list item",
+   "step",
+   "bullet"
+  ],
+  "textdomain": "et_builder_5",
+  "childrenName": [],
+  "titles": "Icon List Items",
+  "settings": {}
+ },
+ "default_attrs": {
+  "module": {
+   "meta": {
+    "adminLabel": {
+     "desktop": {
+      "value": "Icon List Item"
+     }
+    }
+   }
+  },
+  "icon": {
+   "innerContent": {
+    "desktop": {
+     "value": {
+      "unicode": "&#x4e;",
+      "type": "divi",
+      "weight": "400"
+     }
+    }
+   }
+  }
+ }
+}

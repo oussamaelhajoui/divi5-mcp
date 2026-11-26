@@ -1,0 +1,47 @@
+{
+  "id": "http://localhost:8089/",
+  "analysisUTCTimestamp": "2026-11-21T10:00:00.000Z",
+  "loadingExperience": {"overall_category": "AVERAGE", "metrics": {}},
+  "lighthouseResult": {
+    "finalUrl": "http://localhost:8089/",
+    "runWarnings": [],
+    "configSettings": {"formFactor": "mobile"},
+    "categories": {
+      "performance": {
+        "id": "performance",
+        "score": 0.62,
+        "auditRefs": [
+          {"id": "first-contentful-paint", "weight": 10, "group": "metrics"},
+          {"id": "largest-contentful-paint", "weight": 25, "group": "metrics"},
+          {"id": "total-blocking-time", "weight": 30, "group": "metrics"},
+          {"id": "cumulative-layout-shift", "weight": 25, "group": "metrics"},
+          {"id": "speed-index", "weight": 10, "group": "metrics"},
+          {"id": "render-blocking-resources", "weight": 0, "group": "load-opportunities"},
+          {"id": "uses-optimized-images", "weight": 0, "group": "load-opportunities"},
+          {"id": "modern-image-formats", "weight": 0, "group": "load-opportunities"},
+          {"id": "unused-javascript", "weight": 0, "group": "load-opportunities"},
+          {"id": "dom-size", "weight": 0, "group": "diagnostics"},
+          {"id": "unsized-images", "weight": 0, "group": "diagnostics"},
+          {"id": "third-party-summary", "weight": 0, "group": "diagnostics"},
+          {"id": "font-display", "weight": 0, "group": "diagnostics"},
+          {"id": "viewport", "weight": 0, "group": "best-practices"}
+        ]
+      }
+    },
+    "audits": {
+      "first-contentful-paint": {"id": "first-contentful-paint", "title": "First Contentful Paint", "score": 0.7, "scoreDisplayMode": "numeric", "numericValue": 2100.4, "numericUnit": "millisecond", "displayValue": "2.1 s"},
+      "largest-contentful-paint": {"id": "largest-contentful-paint", "title": "Largest Contentful Paint", "score": 0.4, "scoreDisplayMode": "numeric", "numericValue": 4300.2, "numericUnit": "millisecond", "displayValue": "4.3 s"},
+      "total-blocking-time": {"id": "total-blocking-time", "title": "Total Blocking Time", "score": 0.5, "scoreDisplayMode": "numeric", "numericValue": 410, "numericUnit": "millisecond", "displayValue": "410 ms"},
+      "cumulative-layout-shift": {"id": "cumulative-layout-shift", "title": "Cumulative Layout Shift", "score": 0.9, "scoreDisplayMode": "numeric", "numericValue": 0.0854, "numericUnit": "unitless", "displayValue": "0.085"},
+      "speed-index": {"id": "speed-index", "title": "Speed Index", "score": 0.6, "scoreDisplayMode": "numeric", "numericValue": 3500.7, "numericUnit": "millisecond", "displayValue": "3.5 s"},
+      "render-blocking-resources": {"id": "render-blocking-resources", "title": "Eliminate render-blocking resources", "score": 0.3, "scoreDisplayMode": "metricSavings", "displayValue": "Potential savings of 640 ms", "details": {"type": "opportunity", "overallSavingsMs": 640, "overallSavingsBytes": 0, "items": []}},
+      "uses-optimized-images": {"id": "uses-optimized-images", "title": "Efficiently encode images", "score": 0.4, "scoreDisplayMode": "metricSavings", "displayValue": "Potential savings of 176 KiB", "details": {"type": "opportunity", "overallSavingsMs": 300, "overallSavingsBytes": 180224, "items": []}},
+      "modern-image-formats": {"id": "modern-image-formats", "title": "Serve images in next-gen formats", "score": 0.2, "scoreDisplayMode": "metricSavings", "displayValue": "Potential savings of 410 KiB", "details": {"type": "opportunity", "overallSavingsMs": 910, "overallSavingsBytes": 419840, "items": []}},
+      "unused-javascript": {"id": "unused-javascript", "title": "Reduce unused JavaScript", "score": 1, "scoreDisplayMode": "metricSavings", "details": {"type": "opportunity", "overallSavingsMs": 0, "overallSavingsBytes": 0, "items": []}},
+      "dom-size": {"id": "dom-size", "title": "Avoid an excessive DOM size", "score": 0.5, "scoreDisplayMode": "metricSavings", "displayValue": "1,420 elements", "details": {"type": "table", "items": []}},
+      "unsized-images": {"id": "unsized-images", "title": "Image elements do not have explicit width and height", "score": 0, "scoreDisplayMode": "metricSavings", "details": {"type": "table", "items": []}},
+      "third-party-summary": {"id": "third-party-summary", "title": "Reduce the impact of third-party code", "score": 0.8, "scoreDisplayMode": "informative", "displayValue": "Third-party code blocked the main thread for 120 ms", "details": {"type": "table", "items": []}},
+      "font-display": {"id": "font-display", "title": "All text remains visible during webfont loads", "score": 1, "scoreDisplayMode": "metricSavings"}
+    }
+  }
+}

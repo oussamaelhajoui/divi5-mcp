@@ -1,0 +1,77 @@
+{
+ "_synthetic": "Synthetic fixture: hand-made in the shape of the exploration files (name, title, category, attributes, settings, default_attrs). Not exported from a live site.",
+ "name": "divi/timeline",
+ "title": "Timeline",
+ "category": "module",
+ "attributes": {
+  "module": {
+   "type": "object",
+   "selector": "{{selector}}",
+   "settings": {
+    "meta": {
+     "meta": {
+      "label": "Admin Label",
+      "attrName": "module.meta",
+      "subName": "adminLabel"
+     }
+    },
+    "advanced": {
+     "text": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Text Color",
+       "attrName": "module.advanced.text"
+      }
+     }
+    },
+    "decoration": {
+     "spacing": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Spacing",
+       "attrName": "module.decoration.spacing"
+      }
+     },
+     "background": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Background",
+       "attrName": "module.decoration.background"
+      }
+     }
+    }
+   }
+  }
+ },
+ "settings": {
+  "api_version": 1,
+  "name": "divi/timeline",
+  "title": "Timeline",
+  "category": "module",
+  "parent": null,
+  "ancestor": null,
+  "description": "Vertical line with dated or numbered events, for a history or a process.",
+  "keywords": [
+   "history",
+   "process",
+   "milestones"
+  ],
+  "textdomain": "et_builder_5",
+  "childrenName": [
+   "divi/timeline-item"
+  ],
+  "titles": "Timelines",
+  "settings": {}
+ },
+ "default_attrs": {
+  "module": {
+   "meta": {
+    "adminLabel": {
+     "desktop": {
+      "value": "Timeline"
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "_synthetic": "Synthetic fixture: hand-made in the shape of the exploration files (name, title, category, attributes, settings, default_attrs). Not exported from a live site.",
+ "name": "divi/gallery",
+ "title": "Gallery",
+ "category": "module",
+ "attributes": {
+  "module": {
+   "type": "object",
+   "selector": "{{selector}}",
+   "settings": {
+    "meta": {
+     "meta": {
+      "label": "Admin Label",
+      "attrName": "module.meta",
+      "subName": "adminLabel"
+     }
+    },
+    "advanced": {
+     "text": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Text Color",
+       "attrName": "module.advanced.text"
+      }
+     }
+    },
+    "decoration": {
+     "spacing": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Spacing",
+       "attrName": "module.decoration.spacing"
+      }
+     },
+     "background": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Background",
+       "attrName": "module.decoration.background"
+      }
+     }
+    }
+   }
+  },
+  "image": {
+   "type": "object",
+   "settings": {
+    "innerContent": {
+     "groupType": "group-item",
+     "item": {
+      "label": "Images",
+      "attrName": "image.innerContent",
+      "component": {
+       "type": "field",
+       "name": "divi/gallery-upload"
+      }
+     }
+    }
+   }
+  }
+ },
+ "settings": {
+  "api_version": 1,
+  "name": "divi/gallery",
+  "title": "Gallery",
+  "category": "module",
+  "parent": null,
+  "ancestor": null,
+  "description": "Grid of pictures that open in a lightbox.",
+  "keywords": [
+   "photos",
+   "portfolio",
+   "images grid"
+  ],
+  "textdomain": "et_builder_5",
+  "childrenName": [],
+  "titles": "Gallerys",
+  "settings": {}
+ },
+ "default_attrs": {
+  "module": {
+   "meta": {
+    "adminLabel": {
+     "desktop": {
+      "value": "Gallery"
+     }
+    }
+   }
+  }
+ }
+}

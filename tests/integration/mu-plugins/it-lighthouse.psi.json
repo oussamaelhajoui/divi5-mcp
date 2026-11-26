@@ -1,0 +1,107 @@
+{
+  "captchaResult": "CAPTCHA_NOT_NEEDED",
+  "kind": "pagespeedonline#result",
+  "id": "https://site.test/",
+  "loadingExperience": {
+    "id": "https://site.test/",
+    "metrics": {
+      "CUMULATIVE_LAYOUT_SHIFT_SCORE": {"percentile": 71, "category": "SLOW"},
+      "LARGEST_CONTENTFUL_PAINT_MS": {"percentile": 3400, "category": "AVERAGE"},
+      "INTERACTION_TO_NEXT_PAINT": {"percentile": 180, "category": "FAST"}
+    },
+    "overall_category": "SLOW"
+  },
+  "lighthouseResult": {
+    "requestedUrl": "https://site.test/",
+    "finalUrl": "https://site.test/",
+    "finalDisplayedUrl": "https://site.test/",
+    "lighthouseVersion": "12.2.1",
+    "configSettings": {"formFactor": "mobile"},
+    "runWarnings": [],
+    "categories": {
+      "performance": {"id": "performance", "score": 0.52, "auditRefs": [
+        {"id": "first-contentful-paint", "weight": 10, "group": "metrics"},
+        {"id": "largest-contentful-paint", "weight": 25, "group": "metrics"},
+        {"id": "cumulative-layout-shift", "weight": 25, "group": "metrics"},
+        {"id": "total-blocking-time", "weight": 30, "group": "metrics"},
+        {"id": "speed-index", "weight": 10, "group": "metrics"},
+        {"id": "render-blocking-resources", "weight": 0},
+        {"id": "unused-css-rules", "weight": 0},
+        {"id": "largest-contentful-paint-element", "weight": 0, "group": "diagnostics"},
+        {"id": "layout-shifts", "weight": 0, "group": "diagnostics"},
+        {"id": "long-tasks", "weight": 0, "group": "diagnostics"},
+        {"id": "third-party-summary", "weight": 0, "group": "diagnostics"},
+        {"id": "dom-size", "weight": 0, "group": "diagnostics"},
+        {"id": "network-requests", "weight": 0, "group": "hidden"}
+      ]},
+      "accessibility": {"id": "accessibility", "score": 0.81, "auditRefs": [
+        {"id": "image-alt", "weight": 10, "group": "a11y-names-labels"},
+        {"id": "meta-viewport", "weight": 10, "group": "a11y-best-practices"},
+        {"id": "color-contrast", "weight": 7, "group": "a11y-color-contrast"},
+        {"id": "html-has-lang", "weight": 7, "group": "a11y-language"}
+      ]},
+      "best-practices": {"id": "best-practices", "score": 0.78, "auditRefs": [
+        {"id": "errors-in-console", "weight": 1, "group": "best-practices-general"},
+        {"id": "image-aspect-ratio", "weight": 1, "group": "best-practices-ux"}
+      ]},
+      "seo": {"id": "seo", "score": 0.9, "auditRefs": [
+        {"id": "meta-description", "weight": 1, "group": "seo-content"},
+        {"id": "is-crawlable", "weight": 4.04, "group": "seo-crawl"}
+      ]}
+    },
+    "audits": {
+      "first-contentful-paint": {"id": "first-contentful-paint", "title": "First Contentful Paint", "score": 0.6, "scoreDisplayMode": "numeric", "numericValue": 2400.5, "displayValue": "2.4 s"},
+      "largest-contentful-paint": {"id": "largest-contentful-paint", "title": "Largest Contentful Paint", "score": 0.2, "scoreDisplayMode": "numeric", "numericValue": 5200.2, "displayValue": "5.2 s"},
+      "cumulative-layout-shift": {"id": "cumulative-layout-shift", "title": "Cumulative Layout Shift", "score": 0.01, "scoreDisplayMode": "numeric", "numericValue": 0.71734, "displayValue": "0.717"},
+      "total-blocking-time": {"id": "total-blocking-time", "title": "Total Blocking Time", "score": 0.7, "scoreDisplayMode": "numeric", "numericValue": 310, "displayValue": "310 ms"},
+      "speed-index": {"id": "speed-index", "title": "Speed Index", "score": 0.5, "scoreDisplayMode": "numeric", "numericValue": 4900, "displayValue": "4.9 s"},
+      "server-response-time": {"id": "server-response-time", "title": "Initial server response time was short", "score": 1, "scoreDisplayMode": "binary", "numericValue": 120},
+      "render-blocking-resources": {"id": "render-blocking-resources", "title": "Eliminate render-blocking resources", "score": 0.3, "scoreDisplayMode": "metricSavings", "displayValue": "Potential savings of 900 ms", "details": {"type": "opportunity", "overallSavingsMs": 900, "items": [
+        {"url": "https://site.test/wp-content/themes/Divi/style-static.min.css?ver=5.18.2", "totalBytes": 98000, "wastedMs": 600},
+        {"url": "https://fonts.googleapis.com/css?family=Inter:400,700&display=swap", "totalBytes": 1200, "wastedMs": 300}
+      ]}},
+      "unused-css-rules": {"id": "unused-css-rules", "title": "Reduce unused CSS", "score": 0.5, "scoreDisplayMode": "metricSavings", "displayValue": "Potential savings of 70 KiB", "details": {"type": "opportunity", "overallSavingsMs": 300, "overallSavingsBytes": 71680, "items": [
+        {"url": "https://site.test/wp-content/themes/Divi/style-static.min.css?ver=5.18.2", "totalBytes": 98000, "wastedBytes": 71680}
+      ]}},
+      "largest-contentful-paint-element": {"id": "largest-contentful-paint-element", "title": "Largest Contentful Paint element", "score": 0, "scoreDisplayMode": "metricSavings", "displayValue": "5,200 ms", "details": {"type": "list", "items": [
+        {"type": "table", "items": [{"node": {"type": "node", "selector": "div.et_pb_section_0 > div.et_pb_row > div.et_pb_column > div.et_pb_image > span > img", "snippet": "<img src=\"https://site.test/wp-content/uploads/hero.jpg\" alt=\"\">", "nodeLabel": "Hero"}}]},
+        {"type": "table", "items": [{"phase": "TTFB", "timing": 600}, {"phase": "Load Delay", "timing": 2100}, {"phase": "Load Time", "timing": 1800}, {"phase": "Render Delay", "timing": 700}]}
+      ]}},
+      "layout-shifts": {"id": "layout-shifts", "title": "Avoid large layout shifts", "score": 0, "scoreDisplayMode": "metricSavings", "displayValue": "2 layout shifts found", "details": {"type": "table", "items": [
+        {"node": {"selector": "div.et_pb_section_1", "snippet": "<div class=\"et_pb_section et_pb_section_1\">", "nodeLabel": "Diensten"}, "score": 0.12},
+        {"node": {"selector": "a.et_pb_button_0", "snippet": "<a class=\"et_pb_button et_pb_button_0\" href=\"/contact/\">", "nodeLabel": "Contact"}, "score": 0.59}
+      ]}},
+      "long-tasks": {"id": "long-tasks", "title": "Avoid long main-thread tasks", "score": 0, "scoreDisplayMode": "informative", "details": {"type": "table", "items": [
+        {"url": "https://www.googletagmanager.com/gtag/js?id=G-XXXX", "duration": 180, "startTime": 3100}
+      ]}},
+      "third-party-summary": {"id": "third-party-summary", "title": "Minimize third-party usage", "score": 0, "scoreDisplayMode": "informative", "details": {"type": "table", "items": [
+        {"entity": "Google Tag Manager", "transferSize": 98000, "blockingTime": 150, "mainThreadTime": 320},
+        {"entity": {"type": "link", "text": "Google Fonts", "url": "https://fonts.google.com/"}, "transferSize": 40000, "blockingTime": 0, "mainThreadTime": 0}
+      ]}},
+      "dom-size": {"id": "dom-size", "title": "Avoid an excessive DOM size", "score": 0.5, "scoreDisplayMode": "metricSavings", "displayValue": "1,412 elements"},
+      "network-requests": {"id": "network-requests", "title": "Network Requests", "score": 1, "scoreDisplayMode": "informative", "details": {"type": "table", "items": [
+        {"url": "https://site.test/", "resourceType": "Document", "statusCode": 200, "transferSize": 21000, "networkRequestTime": 0, "networkEndTime": 610, "priority": "VeryHigh", "finished": true},
+        {"url": "https://site.test/wp-content/themes/Divi/style-static.min.css?ver=5.18.2", "resourceType": "Stylesheet", "statusCode": 200, "transferSize": 98000, "networkRequestTime": 620, "networkEndTime": 1200, "priority": "VeryHigh", "finished": true},
+        {"url": "https://site.test/wp-content/uploads/hero.jpg", "resourceType": "Image", "statusCode": 200, "transferSize": 420000, "networkRequestTime": 2700, "networkEndTime": 4500, "priority": "Low", "finished": true},
+        {"url": "https://site.test/wp-content/uploads/missing.woff2", "resourceType": "Font", "statusCode": 404, "transferSize": 400, "networkRequestTime": 1300, "networkEndTime": 1350, "priority": "High", "finished": true},
+        {"url": "https://www.googletagmanager.com/gtag/js?id=G-XXXX", "resourceType": "Script", "statusCode": 200, "transferSize": 98000, "startTime": 900, "endTime": 1500, "priority": "Low", "finished": true}
+      ]}},
+      "image-alt": {"id": "image-alt", "title": "Image elements do not have [alt] attributes", "score": 0, "scoreDisplayMode": "binary", "details": {"type": "table", "items": [
+        {"node": {"selector": "div.et_pb_image_0 > span > img", "snippet": "<img src=\"https://site.test/wp-content/uploads/hero.jpg\">", "nodeLabel": "img"}}
+      ]}},
+      "meta-viewport": {"id": "meta-viewport", "title": "[user-scalable=\"no\"] is used in the <meta name=\"viewport\"> element", "score": 0, "scoreDisplayMode": "binary", "details": {"type": "table", "items": [
+        {"node": {"selector": "head > meta", "snippet": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0\">"}}
+      ]}},
+      "color-contrast": {"id": "color-contrast", "title": "Background and foreground colors do not have a sufficient contrast ratio.", "score": 1, "scoreDisplayMode": "binary"},
+      "html-has-lang": {"id": "html-has-lang", "title": "<html> element has a [lang] attribute", "score": null, "scoreDisplayMode": "notApplicable"},
+      "errors-in-console": {"id": "errors-in-console", "title": "Browser errors were logged to the console", "score": 0, "scoreDisplayMode": "binary", "details": {"type": "table", "items": [
+        {"source": "network", "description": "Failed to load resource: the server responded with a status of 404 ()", "sourceLocation": {"url": "https://site.test/wp-content/uploads/missing.woff2", "line": 0, "column": 0}},
+        {"source": "javascript", "description": "Uncaught TypeError: Cannot read properties of null (reading 'addEventListener')", "sourceLocation": {"url": "https://site.test/?x=1", "line": 41, "column": 12}}
+      ]}},
+      "inspector-issues": {"id": "inspector-issues", "title": "No issues in the Issues panel", "score": 1, "scoreDisplayMode": "binary", "details": {"type": "table", "items": []}},
+      "image-aspect-ratio": {"id": "image-aspect-ratio", "title": "Displays images with incorrect aspect ratio", "score": 0, "scoreDisplayMode": "binary", "details": {"type": "table", "items": [{"url": "https://site.test/wp-content/uploads/logo.png"}]}},
+      "meta-description": {"id": "meta-description", "title": "Document does not have a meta description", "score": 0, "scoreDisplayMode": "binary"},
+      "is-crawlable": {"id": "is-crawlable", "title": "Page isn't blocked from indexing", "score": 1, "scoreDisplayMode": "binary"}
+    }
+  }
+}

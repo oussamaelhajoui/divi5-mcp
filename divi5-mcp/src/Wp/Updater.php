@@ -1,0 +1,220 @@
+<?php
+namespace Divi5Mcp\Wp;
+
+use Divi5Mcp\Admin\ReleaseInfo;
+
+/**
+ * Updates through WordPress's own updater: the plugin fetches a small release file, WordPress then shows
+ * "update available" under Plugins (one click, or automatic once the owner enables auto-updates for this plugin
+ * there). The download is compared with the SHA-256 in the release file before anything is installed.
+ *
+ * The release file lives at UPDATE_URL. Define DIVI5_MCP_UPDATE_URL in wp-config.php to use another location, or
+ * define it as an empty string to switch update checks off.
+ */
+final class Updater
+{
+    const UPDATE_URL = 'https://github.com/oussamaelhajoui/divi5-mcp/releases/latest/download/divi5-mcp.json';
+    const TRANSIENT = 'divi5_mcp_release';
+    const SLUG = 'divi5-mcp';
+    const ACTION = 'divi5_mcp_check_update';
+
+    public static function register(): void
+    {
+        add_filter('pre_set_site_transient_update_plugins', [self::class, 'inject']);
+        add_filter('plugins_api', [self::class, 'details'], 10, 3);
+        add_filter('upgrader_pre_download', [self::class, 'verifiedDownload'], 10, 4);
+        add_action('admin_post_' . self::ACTION, [self::class, 'checkNow']);
+    }
+
+    public static function basename(): string
+    {
+        return plugin_basename(dirname(__DIR__, 2) . '/divi5-mcp.php');
+    }
+
+    /** '' when update checks are switched off or the configured location is not allowed. */
+    public static function url(): string
+    {
+        $url = defined('DIVI5_MCP_UPDATE_URL') ? (string) constant('DIVI5_MCP_UPDATE_URL') : self::UPDATE_URL;
+        return ReleaseInfo::urlAllowed($url) ? $url : '';
+    }
+
+    /**
+     * The latest release according to the release file, cached for 12 hours (1 hour after a failure).
+     *
+     * @return array{version:string,download_url:string,sha256:string,changelog:string}|null
+     */
+    public static function remote(bool $force = false): ?array
+    {
+        $url = self::url();
+        if ($url === '') {
+            return null;
+        }
+        if (!$force) {
+            $cached = get_transient(self::TRANSIENT);
+            if (is_array($cached) && ($cached['url'] ?? '') === $url && array_key_exists('info', $cached)) {
+                return is_array($cached['info']) ? $cached['info'] : null;
+            }
+        }
+        $response = wp_remote_get($url, ['timeout' => 10, 'headers' => ['Accept' => 'application/json']]);
+        $info = (!is_wp_error($response) && (int) wp_remote_retrieve_response_code($response) === 200)
+            ? ReleaseInfo::parse((string) wp_remote_retrieve_body($response))
+            : null;
+        set_transient(self::TRANSIENT, ['url' => $url, 'info' => $info], $info !== null ? 12 * HOUR_IN_SECONDS : HOUR_IN_SECONDS);
+        return $info;
+    }
+
+    /** @param mixed $transient */
+    public static function inject($transient)
+    {
+        if (!is_object($transient)) {
+            return $transient;
+        }
+        try {
+            $info = self::remote();
+        } catch (\Throwable $e) {
+            return $transient;
+        }
+        if ($info === null) {
+            return $transient;
+        }
+        $file = self::basename();
+        $item = (object) [
+            'id' => $file,
+            'slug' => self::SLUG,
+            'plugin' => $file,
+            'new_version' => $info['version'],
+            'url' => '',
+            'package' => $info['download_url'],
+            'requires_php' => '7.4',
+            'icons' => [],
+        ];
+        if (ReleaseInfo::isNewer(DIVI5_MCP_VERSION, $info)) {
+            $transient->response[$file] = $item;
+            unset($transient->no_update[$file]);
+        } else {
+            $transient->no_update[$file] = $item;
+            unset($transient->response[$file]);
+        }
+        return $transient;
+    }
+
+    /**
+     * The "View details" window of an available update.
+     *
+     * @param mixed $result
+     * @param mixed $action
+     * @param mixed $args
+     * @return mixed
+     */
+    public static function details($result, $action, $args)
+    {
+        if ($action !== 'plugin_information' || !is_object($args) || ($args->slug ?? '') !== self::SLUG) {
+            return $result;
+        }
+        $info = self::remote();
+        if ($info === null) {
+            return $result;
+        }
+        return (object) [
+            'name' => 'Divi 5 MCP',
+            'slug' => self::SLUG,
+            'version' => $info['version'],
+            'download_link' => $info['download_url'],
+            'requires' => '6.5',
+            'requires_php' => '7.4',
+            'sections' => ['changelog' => nl2br(esc_html($info['changelog'] !== '' ? $info['changelog'] : 'No notes for this release.'))],
+        ];
+    }
+
+    /**
+     * Downloads this plugin's update itself and compares its SHA-256 with the release file. On any doubt (no release
+     * file, another package than the release file names, a different checksum) nothing is installed.
+     *
+     * @param mixed $reply
+     * @param mixed $package
+     * @param mixed $upgrader
+     * @param mixed $hookExtra
+     * @return mixed
+     */
+    public static function verifiedDownload($reply, $package, $upgrader = null, $hookExtra = [])
+    {
+        if ($reply !== false || !is_string($package)) {
+            return $reply;
+        }
+        $info = self::remote();
+        $ours = is_array($hookExtra) && ($hookExtra['plugin'] ?? '') === self::basename();
+        if (!$ours && ($info === null || $package !== $info['download_url'])) {
+            return $reply; // another plugin's download
+        }
+        if ($info === null || $package !== $info['download_url']) {
+            return new \WP_Error('divi5_mcp_release', 'The Divi 5 MCP release information changed or could not be read. Check for updates again; nothing was installed.');
+        }
+        if (!function_exists('download_url')) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+        $file = download_url($package, 300);
+        if (is_wp_error($file)) {
+            return $file;
+        }
+        if (!hash_equals($info['sha256'], (string) hash_file('sha256', $file))) {
+            @unlink($file);
+            return new \WP_Error('divi5_mcp_checksum', 'The downloaded Divi 5 MCP update does not match the checksum of the release. Nothing was installed.');
+        }
+        return $file;
+    }
+
+    /** The "Check now" button on the settings page. */
+    public static function checkNow(): void
+    {
+        if (!current_user_can('update_plugins')) {
+            wp_die(esc_html__('You are not allowed to do this.'), '', ['response' => 403]);
+        }
+        check_admin_referer(self::ACTION);
+        delete_transient(self::TRANSIENT);
+        delete_site_transient('update_plugins');
+        $info = self::remote(true);
+        wp_update_plugins();
+        $state = $info === null ? 'failed' : (ReleaseInfo::isNewer(DIVI5_MCP_VERSION, $info) ? 'available' : 'current');
+        wp_safe_redirect(add_query_arg(['page' => AdminPage::SLUG, 'divi5_mcp_update' => $state], admin_url('options-general.php')));
+        exit;
+    }
+
+    /** The "Updates" block of the settings page. */
+    public static function render(): void
+    {
+        echo '<h2>Updates</h2>';
+        if (self::url() === '') {
+            echo '<p>Update checks are switched off (<code>DIVI5_MCP_UPDATE_URL</code> in wp-config.php).</p>';
+            return;
+        }
+        $cached = get_transient(self::TRANSIENT);
+        $info = is_array($cached) && is_array($cached['info'] ?? null) ? $cached['info'] : null;
+        if ($info !== null && ReleaseInfo::isNewer(DIVI5_MCP_VERSION, $info)) {
+            echo '<p><strong>Version ' . esc_html($info['version']) . ' is available.</strong> Install it under <a href="' . esc_url(admin_url('plugins.php')) . '">Plugins</a>.</p>';
+        } elseif ($info !== null) {
+            echo '<p>This is the latest version (' . esc_html(DIVI5_MCP_VERSION) . ').</p>';
+        } else {
+            echo '<p>No release information yet.</p>';
+        }
+        echo '<p>New versions appear under Plugins like any other plugin update. To install them automatically, choose "Enable auto-updates" for Divi 5 MCP there. Every download is compared with the checksum of the release before it is installed. Reconnect the AI client after an update: it caches the list of tools.</p>';
+        if (current_user_can('update_plugins')) {
+            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+            echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '">';
+            wp_nonce_field(self::ACTION);
+            submit_button('Check for updates now', 'secondary', 'submit', false);
+            echo '</form>';
+        }
+    }
+
+    public static function notice(): void
+    {
+        $state = isset($_GET['divi5_mcp_update']) && is_string($_GET['divi5_mcp_update']) ? sanitize_key(wp_unslash($_GET['divi5_mcp_update'])) : '';
+        if ($state === 'available') {
+            echo '<div class="notice notice-info"><p>A new version of Divi 5 MCP is available. Install it under Plugins.</p></div>';
+        } elseif ($state === 'current') {
+            echo '<div class="notice notice-success"><p>Divi 5 MCP is up to date.</p></div>';
+        } elseif ($state === 'failed') {
+            echo '<div class="notice notice-error"><p>The release information could not be read. Try again later.</p></div>';
+        }
+    }
+}

@@ -1,0 +1,141 @@
+{
+ "_synthetic": "Synthetic fixture: hand-made in the shape of the exploration files (name, title, category, attributes, settings, default_attrs). Not exported from a live site.",
+ "name": "divi/before-after-image",
+ "title": "Before / After Image",
+ "category": "module",
+ "attributes": {
+  "module": {
+   "type": "object",
+   "selector": "{{selector}}",
+   "settings": {
+    "meta": {
+     "meta": {
+      "label": "Admin Label",
+      "attrName": "module.meta",
+      "subName": "adminLabel"
+     }
+    },
+    "advanced": {
+     "text": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Text Color",
+       "attrName": "module.advanced.text"
+      }
+     }
+    },
+    "decoration": {
+     "spacing": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Spacing",
+       "attrName": "module.decoration.spacing"
+      }
+     },
+     "background": {
+      "groupType": "group-item",
+      "item": {
+       "label": "Background",
+       "attrName": "module.decoration.background"
+      }
+     }
+    }
+   }
+  },
+  "before": {
+   "type": "object",
+   "settings": {
+    "innerContent": {
+     "groupType": "group-items",
+     "items": {
+      "src": {
+       "label": "Before Image",
+       "subName": "src",
+       "category": "basic_option",
+       "features": {
+        "dynamicContent": {
+         "type": "image"
+        }
+       },
+       "render": true,
+       "component": {
+        "type": "field",
+        "name": "divi/upload",
+        "props": {
+         "syncImageData": {
+          "src": true,
+          "id": true,
+          "alt": true,
+          "titleText": true
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "after": {
+   "type": "object",
+   "settings": {
+    "innerContent": {
+     "groupType": "group-items",
+     "items": {
+      "src": {
+       "label": "After Image",
+       "subName": "src",
+       "category": "basic_option",
+       "features": {
+        "dynamicContent": {
+         "type": "image"
+        }
+       },
+       "render": true,
+       "component": {
+        "type": "field",
+        "name": "divi/upload",
+        "props": {
+         "syncImageData": {
+          "src": true,
+          "id": true,
+          "alt": true,
+          "titleText": true
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "settings": {
+  "api_version": 1,
+  "name": "divi/before-after-image",
+  "title": "Before / After Image",
+  "category": "module",
+  "parent": null,
+  "ancestor": null,
+  "description": "Two pictures of the same subject with a draggable divider to compare them.",
+  "keywords": [
+   "comparison",
+   "slider compare",
+   "renovation"
+  ],
+  "textdomain": "et_builder_5",
+  "childrenName": [],
+  "titles": "Before / After Images",
+  "settings": {}
+ },
+ "default_attrs": {
+  "module": {
+   "meta": {
+    "adminLabel": {
+     "desktop": {
+      "value": "Before After Image"
+     }
+    }
+   }
+  }
+ }
+}

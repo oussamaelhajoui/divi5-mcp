@@ -1,0 +1,78 @@
+# Throw-away WordPress stack for the scripted integration test (see the README in the repository root).
+# Always used with: docker compose -p divi5mcp-it ...
+name: divi5mcp-it
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_USER: wp
+  WORDPRESS_DB_PASSWORD: wp
+  WORDPRESS_DB_NAME: wp
+  # The official image defines WP_DEBUG from this variable (a define in CONFIG_EXTRA would come too late).
+  WORDPRESS_DEBUG: "1"
+  # wp-config.php evaluates this at run time in EVERY process (web, wp-cli, the runner), so all of them share it.
+  WORDPRESS_CONFIG_EXTRA: |
+    define('WP_ENVIRONMENT_TYPE', 'local');
+    define('WP_DEBUG_LOG', true);
+    define('WP_DEBUG_DISPLAY', false);
+    define('WP_POST_REVISIONS', true);
+    define('DISABLE_WP_CRON', true);
+    define('WP_TEMP_DIR', '/var/www/html/wp-content/it-tmp');
+
+x-wp-volumes: &wp-volumes
+  - wpdata:/var/www/html
+  # The plugin under test, read-only and OUTSIDE wp-content: in-container.sh copies it to wp-content/plugins/divi5-mcp
+  # inside the throw-away volume, so update_self (scenario 26) can rename that folder while the host tree is never
+  # written. The copy is compared with this source at the end of the run.
+  - ${DIVI5_PLUGIN_DIR:-../../divi5-mcp}:/plugin-src:ro
+  # Fake Divi (blocks, post types, version switch) plus test-only switches.
+  - ./mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: wp
+      MARIADB_USER: wp
+      MARIADB_PASSWORD: wp
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    # Throw-away data: trade durability for speed.
+    command: ["--innodb-flush-log-at-trx-commit=0", "--innodb-doublewrite=0", "--skip-log-bin"]
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+
+  wordpress:
+    image: wordpress:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8089:80"
+    environment:
+      <<: *wp-env
+    volumes: *wp-volumes
+
+  # Setup + runner live in this container: `docker compose run --rm cli sh /it/in-container.sh`
+  cli:
+    image: wordpress:cli
+    profiles: ["cli"]
+    user: "33:33"
+    depends_on:
+      - wordpress
+    environment:
+      <<: *wp-env
+      HOME: /tmp
+      WP_CLI_CACHE_DIR: /tmp/wpcli
+    volumes:
+      - wpdata:/var/www/html
+      - ${DIVI5_PLUGIN_DIR:-../../divi5-mcp}:/plugin-src:ro
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./:/it:ro
+
+volumes:
+  dbdata:
+  wpdata:
