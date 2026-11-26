@@ -20,7 +20,12 @@ final class Updater
 
     public static function register(): void
     {
-        add_filter('pre_set_site_transient_update_plugins', [self::class, 'inject']);
+        // Every WordPress update check (twice a day, "Check again", the button on the settings page) re-reads the
+        // release file...
+        add_filter('pre_set_site_transient_update_plugins', [self::class, 'injectFresh']);
+        // ...and in wp-admin the latest known release (at most an hour old) is also applied when the list is read,
+        // so a new version does not wait for the next check.
+        add_filter('site_transient_update_plugins', [self::class, 'injectOnRead']);
         add_filter('plugins_api', [self::class, 'details'], 10, 3);
         add_filter('upgrader_pre_download', [self::class, 'verifiedDownload'], 10, 4);
         add_action('admin_post_' . self::ACTION, [self::class, 'checkNow']);
@@ -39,8 +44,13 @@ final class Updater
         return ReleaseInfo::urlAllowed($url) ? $url : '';
     }
 
+    /** @var bool The release file is fetched at most once per request, however often WordPress asks. */
+    private static $fetched = false;
+
     /**
-     * The latest release according to the release file, cached for 12 hours (1 hour after a failure).
+     * The latest release according to the release file, cached for an hour (15 minutes after a failure). $force
+     * fetches it again. When a fetch fails, the last release that was read stays in use: a short outage of the
+     * release location never hides an update that was already known.
      *
      * @return array{version:string,download_url:string,sha256:string,changelog:string}|null
      */
@@ -50,28 +60,45 @@ final class Updater
         if ($url === '') {
             return null;
         }
-        if (!$force) {
-            $cached = get_transient(self::TRANSIENT);
-            if (is_array($cached) && ($cached['url'] ?? '') === $url && array_key_exists('info', $cached)) {
-                return is_array($cached['info']) ? $cached['info'] : null;
-            }
+        $cached = get_transient(self::TRANSIENT);
+        $known = is_array($cached) && ($cached['url'] ?? '') === $url && array_key_exists('info', $cached);
+        $previous = $known && is_array($cached['info']) ? $cached['info'] : null;
+        if ($known && (!$force || self::$fetched)) {
+            return $previous;
         }
-        $response = wp_remote_get($url, ['timeout' => 10, 'headers' => ['Accept' => 'application/json']]);
+        self::$fetched = true;
+        $response = wp_remote_get($url, ['timeout' => 8, 'headers' => ['Accept' => 'application/json']]);
         $info = (!is_wp_error($response) && (int) wp_remote_retrieve_response_code($response) === 200)
             ? ReleaseInfo::parse((string) wp_remote_retrieve_body($response))
             : null;
-        set_transient(self::TRANSIENT, ['url' => $url, 'info' => $info], $info !== null ? 12 * HOUR_IN_SECONDS : HOUR_IN_SECONDS);
+        if ($info === null) {
+            set_transient(self::TRANSIENT, ['url' => $url, 'info' => $previous], 15 * MINUTE_IN_SECONDS);
+            return $previous;
+        }
+        set_transient(self::TRANSIENT, ['url' => $url, 'info' => $info], HOUR_IN_SECONDS);
         return $info;
     }
 
     /** @param mixed $transient */
-    public static function inject($transient)
+    public static function injectFresh($transient)
+    {
+        return self::inject($transient, true);
+    }
+
+    /** @param mixed $transient */
+    public static function injectOnRead($transient)
+    {
+        return is_admin() ? self::inject($transient) : $transient;
+    }
+
+    /** @param mixed $transient */
+    public static function inject($transient, bool $force = false)
     {
         if (!is_object($transient)) {
             return $transient;
         }
         try {
-            $info = self::remote();
+            $info = self::remote($force);
         } catch (\Throwable $e) {
             return $transient;
         }

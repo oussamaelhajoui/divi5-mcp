@@ -79,6 +79,24 @@ $links = apply_filters('plugin_action_links_' . Divi5Mcp\Wp\Updater::basename(),
 echo wp_strip_all_tags($block) . '|button:' . (strpos($block, 'action=upgrade-plugin') !== false ? 'yes' : 'no') . '|row:' . wp_strip_all_tags(implode(' ', $links));
 '@, $utf8)
 
+[IO.File]::WriteAllText("$t\zips\stale.php", @'
+<?php
+// WordPress's own list of updates is up to 12 hours old; the plugin's release cache (1 hour) has just expired.
+require_once ABSPATH . 'wp-admin/includes/admin.php';
+set_current_screen('plugins');
+delete_transient('divi5_mcp_release');
+$file = Divi5Mcp\Wp\Updater::basename();
+$stored = get_site_option('_site_transient_update_plugins');
+$seen = get_site_transient('update_plugins');
+echo 'stored:' . ($stored->response[$file]->new_version ?? 'none') . '|seen:' . ($seen->response[$file]->new_version ?? 'none');
+'@, $utf8)
+[IO.File]::WriteAllText("$t\zips\outage.php", @'
+<?php
+// A forced check while the release location answers nonsense.
+$info = Divi5Mcp\Wp\Updater::remote(true);
+echo 'known:' . ($info['version'] ?? 'none');
+'@, $utf8)
+
 $net = 'divi5mcp-update-test'
 $names = 'divi5mcp-ut-db', 'divi5mcp-ut-wp', 'divi5mcp-ut-up'
 function Remove-Stack {
@@ -130,6 +148,15 @@ try {
 
     $screen = Invoke-Wp eval-file /zips/screen.php
     Assert-That (($screen -match "Installed version: $([regex]::Escape($installed))") -and ($screen -match "Latest version: $([regex]::Escape($v1))") -and ($screen -match 'button:yes') -and ($screen -match 'row:Check for updates')) 'the settings page shows both versions, an update button and the check link' $screen
+
+    $later = Get-Next 5
+    $good = Get-Content "$t\updates\divi5-mcp.json" -Raw
+    [IO.File]::WriteAllText("$t\updates\divi5-mcp.json", ($good -replace [regex]::Escape("`"$v1`""), "`"$later`""), $utf8)
+    $stale = Invoke-Wp eval-file /zips/stale.php
+    Assert-That ($stale -match "stored:$([regex]::Escape($v1))\|seen:$([regex]::Escape($later))") "a release newer than WordPress's stored list shows up in wp-admin without a new check" $stale
+    [IO.File]::WriteAllText("$t\updates\divi5-mcp.json", 'the release location is down', $utf8)
+    $outage = Invoke-Wp eval-file /zips/outage.php
+    Assert-That ($outage -match "known:$([regex]::Escape($later))") 'a failed check keeps the release that was already known' $outage
 
     Publish-Version $v1 ('0' * 64)
     Clear-Cache

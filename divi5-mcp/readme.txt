@@ -1,7 +1,7 @@
 === Divi 5 MCP ===
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 0.12.1
+Stable tag: 0.12.2
 License: GPL-2.0-or-later
 
 Lets AI assistants such as Claude Code and Codex build and manage a Divi 5 site through the Model Context Protocol.
@@ -14,6 +14,9 @@ dangerous change needs a preview and a confirmation. Settings, the connect comma
 Settings > Divi 5 MCP.
 
 == Changelog ==
+
+= 0.12.2 =
+A new version shows up within an hour instead of after up to twelve, and right away after "Check for updates". A short outage of the release location no longer hides an update that was already known.
 
 = 0.12.1 =
 Settings > Divi 5 MCP now opens with "Version and updates": the installed version, the latest version with its notes, a button to update right there and a button to check for updates. The Plugins list has a "Check for updates" link next to Deactivate.
