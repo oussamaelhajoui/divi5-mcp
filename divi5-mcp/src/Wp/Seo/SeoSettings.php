@@ -22,6 +22,35 @@ final class SeoSettings
         switch (SeoPlugins::detect()['id']) {
             case SeoPluginChoice::YOAST:
                 return new YoastSettings();
+            case SeoPluginChoice::RANKMATH:
+                return SeoPlugins::rankMathReady() && RankMathOptions::canSave() ? new RankMathSettings() : null;
+        }
+        return null;
+    }
+
+    /**
+     * For settings that hold the ID of an image, page or user: the reason to refuse an ID that does not exist.
+     *
+     * @param array<string, mixed> $def
+     * @param mixed $value
+     */
+    public static function refuseKind(array $def, $value): ?string
+    {
+        $kind = isset($def['kind']) ? (string) $def['kind'] : '';
+        foreach ($kind === '' ? [] : (array) $value as $id) {
+            $id = (int) $id;
+            if ($id === 0) {
+                continue;
+            }
+            if ($kind === 'image' && !wp_attachment_is_image($id)) {
+                return sprintf('%d is not an image in the media library (list_media, import_media)', $id);
+            }
+            if ($kind === 'page' && !(get_post($id) instanceof \WP_Post && get_post_status($id) === 'publish')) {
+                return sprintf('%d is not a published page or post (list_content)', $id);
+            }
+            if ($kind === 'user' && !get_userdata($id)) {
+                return sprintf('%d is not a user of this site', $id);
+            }
         }
         return null;
     }
@@ -280,7 +309,8 @@ final class SeoSettings
             'also_changed_by_the_plugin' => $also === [] ? new \stdClass() : $also,
             'snapshot_index' => 0,
             'undo' => 'restore_seo_settings {"index": 0, "expected_state_hash": ...} puts every setting back.',
-            'state_hash' => SettingsCatalog::hash($plugin, $after),
+            // A module switch changes which settings exist, so the hash is taken over the list as it is now.
+            'state_hash' => SettingsCatalog::hash($plugin, $driver->read($driver->catalog())),
         ];
     }
 }

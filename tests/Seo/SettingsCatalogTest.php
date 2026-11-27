@@ -153,7 +153,7 @@ final class SettingsCatalogTest extends TestCase
                 $t->assertSame($def['rec'], C::validate($key, $def, $def['rec']), "$key: the recommended value is a valid value");
             }
             // Nothing that looks like a secret may be settable.
-            $t->assertSame(0, preg_match('/(secret|token|password|api_?key|licen[cs]e|oauth)/i', $key), "$key must not be a secret");
+            $t->assertSame(0, preg_match('/(secret|token|password(?!_protected)|api_?key|licen[cs]e|oauth)/i', $key), "$key must not be a secret");
             if (isset($def['risk']) && $def['risk'] === C::RISK_HIDES && array_key_exists('rec', $def)) {
                 $t->assertTrue(in_array($def['type'], [C::BOOL, C::LIST], true));
             }

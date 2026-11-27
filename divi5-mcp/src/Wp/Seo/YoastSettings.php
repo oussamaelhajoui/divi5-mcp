@@ -88,23 +88,7 @@ final class YoastSettings implements SettingsDriver
 
     public function refuse(string $key, array $def, $value): ?string
     {
-        $kind = isset($def['kind']) ? (string) $def['kind'] : '';
-        foreach ($kind === '' ? [] : (array) $value as $id) {
-            $id = (int) $id;
-            if ($id === 0) {
-                continue;
-            }
-            if ($kind === 'image' && !wp_attachment_is_image($id)) {
-                return sprintf('%d is not an image in the media library (list_media, import_media)', $id);
-            }
-            if ($kind === 'page' && !(get_post($id) instanceof \WP_Post && get_post_status($id) === 'publish')) {
-                return sprintf('%d is not a published page or post (list_content)', $id);
-            }
-            if ($kind === 'user' && !get_userdata($id)) {
-                return sprintf('%d is not a user of this site', $id);
-            }
-        }
-        return null;
+        return SeoSettings::refuseKind($def, $value);
     }
 
     public function write(string $key, array $def, $value): void
