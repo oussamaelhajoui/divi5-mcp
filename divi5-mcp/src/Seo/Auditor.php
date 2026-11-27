@@ -10,7 +10,8 @@ namespace Divi5Mcp\Seo;
  * title, description (stored values), effective_title, effective_description
  * (what the plugin outputs when the stored value is empty or uses template
  * variables, null when unknown), keyphrase, additional_keyphrases,
- * additional_unsupported (reason, when the plugin has no additional keyphrases).
+ * additional_unsupported (reason, when the plugin has no additional keyphrases),
+ * title_screen (where the plugin's title templates are set in wp-admin).
  * $profile keys: primary_keyword, location.
  *
  * Matching of the keyphrase is case-insensitive and Unicode-aware, ignores
@@ -294,7 +295,7 @@ final class Auditor
         }
         $stored = self::text($seo, 'title');
         if ($stored === '') {
-            $this->add('seo_title_present', 'basics', AuditResult::FAIL, 'No SEO title is stored; the default format of ' . $this->plugin . ' is used.', 'Use set_seo with title: 30-60 characters, with the focus keyphrase near the start.');
+            $this->add('seo_title_present', 'basics', AuditResult::FAIL, 'No SEO title is stored; the default format of ' . $this->plugin . ' is used' . (isset($seo['title_screen']) && is_string($seo['title_screen']) && $seo['title_screen'] !== '' ? ' (the template in ' . $seo['title_screen'] . ')' : '') . '.', 'Use set_seo with title: 30-60 characters, with the focus keyphrase near the start.');
         } else {
             $this->add('seo_title_present', 'basics', AuditResult::PASS, 'An SEO title is set.', '');
         }

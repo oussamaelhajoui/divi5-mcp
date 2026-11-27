@@ -42,7 +42,8 @@ final class SeoSettingsTools extends AbstractToolProvider
             'id' => 'seo_settings',
             'title' => 'SEO plugin settings',
             'order' => 1130,
-            'text' => "The settings of the active SEO plugin (Yoast SEO or Rank Math) with get_seo_settings, set_seo_settings and restore_seo_settings.\n"
+            'text' => "Yoast SEO and Rank Math settings, and redirects.\n"
+                . "- The SEO tools follow the active SEO plugin: seo_plugin in their answers names it (All in One SEO, Yoast SEO or Rank Math), its version and whether a paid edition is active (paid features were not tested and are not changed). With two SEO plugins active the answers carry a warning and the tools use the first of that order.\n"
                 . "- First call get_seo_settings: it names the active SEO plugin, lists the groups (named after the plugin's own screens) with every setting and its current value, and not_as_recommended (settings that differ from the advice for a local-business Divi site). get_seo_settings {group: \"<group>\"} (or \"all\") adds per setting: type, allowed values, what it does and the recommendation with its reason.\n"
                 . "- A recommendation is advice. Tell the user what you would change and why, and change only what they agree to.\n"
                 . "- Change with set_seo_settings {changes: {setting: value}, dry_run: true}; show will_change and warnings; then call again without dry_run and with expected_state_hash (state_hash from get_seo_settings or the dry run). Check verified and not_stored: the plugin's own validation can reject a value.\n"

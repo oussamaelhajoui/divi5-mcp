@@ -137,6 +137,7 @@ final class SeoStore
         return [
             'available' => true,
             'plugin' => $name,
+            'title_screen' => $backend->screens()['title_screen'],
             'title' => (string) $data['title'],
             'description' => (string) $data['description'],
             'effective_title' => $data['effective_title'],

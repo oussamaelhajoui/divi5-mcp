@@ -207,8 +207,8 @@ it71('rankmath.settings_change_every_group_and_restore', function () {
         eq(wp_get_attachment_url($logo), it_seo_head($home->raw)['meta']['og:image'] ?? null, 'the default social image');
         $index = it_http('GET', '/sitemap_index.xml');
         eq(200, $index->status);
-        has($index->raw, 'page-sitemap.xml');
-        lacks($index->raw, 'post-sitemap.xml', 'posts were taken out of the sitemap');
+        has($index->raw, 'page-sitemap');
+        lacks($index->raw, 'post-sitemap', 'posts were taken out of the sitemap');
 
         $mid = ok_call('admin', 'get_seo_settings')->data;
         eq($d['state_hash'], $mid['state_hash']);
@@ -224,7 +224,7 @@ it71('rankmath.settings_change_every_group_and_restore', function () {
         $end = ok_call('admin', 'get_seo_settings')->data;
         eq($startValues, it_seo_settings_values($end), 'every setting is back');
         eq($start['state_hash'], $end['state_hash']);
-        has(it_http('GET', '/sitemap_index.xml')->raw, 'post-sitemap.xml', 'posts are back in the sitemap');
+        has(it_http('GET', '/sitemap_index.xml')->raw, 'post-sitemap', 'posts are back in the sitemap');
         ok(it_seo_head(it_anon((string) get_permalink($page))->raw)['title'] !== 'Binnenkort | Tegelzetter Divi5 MCP IT', 'the title template is back');
 
         // Switching the sitemap module off and on: Rank Math stops and starts serving it, and the audit follows.

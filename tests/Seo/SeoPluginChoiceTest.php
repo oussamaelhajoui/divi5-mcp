@@ -109,8 +109,8 @@ final class SeoPluginChoiceTest extends TestCase
         }
         $this->assertSame('skipped', $none['seo_title_present']['status']);
 
-        $yoast = $by(['available' => true, 'plugin' => 'Yoast SEO', 'title' => '', 'description' => '', 'keyphrase' => 'tegelwerken', 'additional_keyphrases' => [], 'additional_unsupported' => 'Yoast SEO (free) has no additional keyphrases.']);
-        $this->assertStringContainsString('default format of Yoast SEO', $yoast['seo_title_present']['message']);
+        $yoast = $by(['available' => true, 'plugin' => 'Yoast SEO', 'title_screen' => 'Yoast SEO > Settings > Content types', 'title' => '', 'description' => '', 'keyphrase' => 'tegelwerken', 'additional_keyphrases' => [], 'additional_unsupported' => 'Yoast SEO (free) has no additional keyphrases.']);
+        $this->assertStringContainsString('default format of Yoast SEO is used (the template in Yoast SEO > Settings > Content types).', $yoast['seo_title_present']['message']);
         $this->assertSame('skipped', $yoast['additional_keyphrases_set']['status']);
         $this->assertSame('Yoast SEO (free) has no additional keyphrases.', $yoast['additional_keyphrases_set']['message']);
         $this->assertSame('skipped', $yoast['additional_keyphrases_used']['status']);
@@ -119,6 +119,6 @@ final class SeoPluginChoiceTest extends TestCase
         $this->assertStringContainsString('Rank Math data of this page could not be read', $unreadable['meta_description_present']['message']);
 
         $default = $by(['available' => true, 'title' => '', 'description' => '', 'keyphrase' => '']);
-        $this->assertStringContainsString('default format of All in One SEO', $default['seo_title_present']['message']);
+        $this->assertStringContainsString('default format of All in One SEO is used.', $default['seo_title_present']['message']);
     }
 }
