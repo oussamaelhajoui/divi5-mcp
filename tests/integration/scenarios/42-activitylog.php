@@ -272,6 +272,7 @@ it42('activitylog.events_from_real_actions_and_privacy', function () {
         err_call('admin', 'get_activity_log', ['ip' => '127.0.0.1'], 'Unknown argument "ip"');
         err_call('editor', 'get_activity_log', []);
     } finally {
+        wp_cache_flush(); // the address was changed over HTTP: this process still holds the old one
         update_option('admin_email', $oldEmail);
         require_once ABSPATH . 'wp-admin/includes/user.php';
         wp_delete_user($userId);
