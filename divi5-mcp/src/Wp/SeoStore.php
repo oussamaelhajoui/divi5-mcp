@@ -122,7 +122,9 @@ final class SeoStore
     {
         $backend = SeoPlugins::backend();
         if ($backend === null) {
-            return ['available' => false];
+            // No plugin at all, or one that is active but not set up (its name then goes into the audit texts).
+            $detected = SeoPlugins::name();
+            return $detected === '' ? ['available' => false] : ['available' => false, 'plugin' => $detected, 'error' => SeoPlugins::missing()];
         }
         $name = SeoPluginChoice::name($backend->id());
         try {

@@ -30,8 +30,8 @@ final class SeoSettings
     private static function requireDriver(): SettingsDriver
     {
         $id = SeoPlugins::detect()['id'];
-        if ($id === null) {
-            throw new ToolException(SeoPluginChoice::MISSING);
+        if ($id === null || SeoPlugins::backend() === null) {
+            throw new ToolException(SeoPlugins::missing());
         }
         $driver = self::driver();
         if ($driver === null) {
@@ -71,8 +71,8 @@ final class SeoSettings
     {
         StrictFlag::onlyArgs($args, ['group']);
         $detected = SeoPlugins::detect();
-        if ($detected['id'] === null) {
-            return ['active' => false, 'seo_plugin' => SeoPlugins::field(), 'note' => SeoPluginChoice::MISSING];
+        if ($detected['id'] === null || SeoPlugins::backend() === null) {
+            return ['active' => $detected['id'] !== null, 'seo_plugin' => SeoPlugins::field(), 'settings_supported' => false, 'note' => SeoPlugins::missing()];
         }
         $driver = self::driver();
         if ($driver === null) {

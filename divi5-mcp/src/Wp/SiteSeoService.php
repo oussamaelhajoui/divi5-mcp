@@ -33,7 +33,7 @@ final class SiteSeoService
     {
         $backend = SeoPlugins::backend();
         if ($backend === null) {
-            return ['aioseo_active' => false, 'seo_plugin' => SeoPlugins::field(), 'note' => SeoStore::MISSING];
+            return ['aioseo_active' => false, 'seo_plugin' => SeoPlugins::field(), 'note' => SeoPlugins::missing()];
         }
         $front = self::front();
         try {
@@ -308,7 +308,7 @@ final class SiteSeoService
         }
         if ($backend === null || $site === null) {
             foreach (['front_title_set', 'front_description_set', 'social_image_set', 'sitemap_enabled'] as $id) {
-                $add($id, 'skipped', $backend === null ? SeoPluginChoice::MISSING_SHORT . '.' : 'The site-wide settings of ' . $detected['name'] . ' could not be read.', $backend === null ? 'Install and activate All in One SEO, Yoast SEO or Rank Math.' : 'Check the settings in wp-admin (' . $backend->screens()['settings_screen'] . ').');
+                $add($id, 'skipped', $backend === null ? ($detected['id'] === null ? SeoPluginChoice::MISSING_SHORT . '.' : SeoPlugins::missing()) : 'The site-wide settings of ' . $detected['name'] . ' could not be read.', $backend === null ? ($detected['id'] === null ? 'Install and activate All in One SEO, Yoast SEO or Rank Math.' : 'Ask the owner to finish the setup of ' . $detected['name'] . ' in wp-admin.') : 'Check the settings in wp-admin (' . $backend->screens()['settings_screen'] . ').');
             }
         } else {
             $screens = $backend->screens();

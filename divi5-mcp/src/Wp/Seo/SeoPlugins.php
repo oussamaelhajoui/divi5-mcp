@@ -11,6 +11,8 @@ use Divi5Mcp\Seo\SeoPluginChoice;
  */
 final class SeoPlugins
 {
+    const RANKMATH_SETUP = 'Rank Math is active but its setup is not finished: until the owner opens wp-admin > Rank Math and either connects a Rank Math account or chooses "Skip", Rank Math prints nothing on the site and its SEO fields and settings cannot be read or written here. This is the owner\'s choice; it cannot be made through this connection.';
+
     /** @return array<string, array{version: ?string, premium: bool}> every active supported plugin */
     public static function active(): array
     {
@@ -23,6 +25,12 @@ final class SeoPlugins
                 $out[SeoPluginChoice::YOAST] = [
                     'version' => self::constant('WPSEO_VERSION'),
                     'premium' => defined('WPSEO_PREMIUM_FILE') || defined('WPSEO_PREMIUM_VERSION'),
+                ];
+            }
+            if (defined('RANK_MATH_VERSION') && function_exists('rank_math') && class_exists('RankMath\Helper')) {
+                $out[SeoPluginChoice::RANKMATH] = [
+                    'version' => self::constant('RANK_MATH_VERSION'),
+                    'premium' => defined('RANK_MATH_PRO_FILE') || defined('RANK_MATH_PRO_VERSION'),
                 ];
             }
         } catch (\Throwable $e) {
@@ -40,7 +48,30 @@ final class SeoPlugins
     /** The seo_plugin field of the tool answers. @return array<string, mixed> */
     public static function field(): array
     {
-        return SeoPluginChoice::field(self::detect());
+        $field = SeoPluginChoice::field(self::detect());
+        if ($field['id'] === SeoPluginChoice::RANKMATH && !self::rankMathReady()) {
+            $field['setup_needed'] = self::RANKMATH_SETUP;
+        }
+        return $field;
+    }
+
+    /**
+     * A freshly installed Rank Math loads nothing (no front-end output, no modules, no variables) until its welcome
+     * screen is answered: an account is connected or "Skip" is chosen. That choice is the owner's.
+     */
+    public static function rankMathReady(): bool
+    {
+        try {
+            return !method_exists('RankMath\\Helper', 'is_invalid_registration') || !\RankMath\Helper::is_invalid_registration();
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /** Why the SEO tools cannot work now: no supported plugin, or the active one is not set up. */
+    public static function missing(): string
+    {
+        return self::detect()['id'] === SeoPluginChoice::RANKMATH && !self::rankMathReady() ? self::RANKMATH_SETUP : SeoPluginChoice::MISSING;
     }
 
     public static function backend(): ?SeoBackend
@@ -50,16 +81,18 @@ final class SeoPlugins
                 return new AioseoBackend();
             case SeoPluginChoice::YOAST:
                 return new YoastBackend();
+            case SeoPluginChoice::RANKMATH:
+                return self::rankMathReady() ? new RankMathBackend() : null;
         }
         return null;
     }
 
-    /** @throws ToolException when no supported SEO plugin is active */
+    /** @throws ToolException when no supported SEO plugin is active, or the active one is not set up */
     public static function requireBackend(): SeoBackend
     {
         $backend = self::backend();
         if ($backend === null) {
-            throw new ToolException(SeoPluginChoice::MISSING);
+            throw new ToolException(self::missing());
         }
         return $backend;
     }
