@@ -55,17 +55,17 @@ final class GuideTopics
         return $title !== '' ? $title : ucfirst(str_replace('_', ' ', self::topicId($section)));
     }
 
-    public static function firstSentence(string $text): string
+    public static function firstSentence(string $text, int $max = self::FIRST_SENTENCE_MAX): string
     {
         $text = trim((string) preg_replace('/\s+/', ' ', ltrim(trim($text), "-* \t")));
         if (preg_match('/^(.+?[.!?])(\s|$)/u', $text, $m)) {
             $text = $m[1];
         }
-        if (mb_strlen($text) > self::FIRST_SENTENCE_MAX) {
+        if (mb_strlen($text) > $max) {
             // Cut at the last whole word, so a summary never ends in half a word ("Speed Opt...").
-            $cut = mb_substr($text, 0, self::FIRST_SENTENCE_MAX - 3);
+            $cut = mb_substr($text, 0, $max - 3);
             $space = mb_strrpos($cut, ' ');
-            if ($space !== false && $space > self::FIRST_SENTENCE_MAX / 2) {
+            if ($space !== false && $space > $max / 2) {
                 $cut = mb_substr($cut, 0, $space);
             }
             $text = rtrim($cut, " ,;:({[") . '...';
@@ -92,14 +92,25 @@ final class GuideTopics
         return $out;
     }
 
-    /** The "Topics" section text: the instruction and one line per topic. */
-    public static function listText(array $topics): string
+    /**
+     * The "Topics" section text: the instruction and one line per topic. With many topics (a site with many supported
+     * plugins) the one-line summaries are shortened, and finally left out, until the text fits $maxBytes; the topic
+     * ids and titles always stay.
+     */
+    public static function listText(array $topics, int $maxBytes = PHP_INT_MAX): string
     {
-        $text = self::INSTRUCTION . "\n";
-        foreach (self::index($topics) as $id => $section) {
-            $text .= '- ' . $id . ': ' . self::title($section) . ' - ' . self::firstSentence((string) $section['text']) . "\n";
+        $text = '';
+        foreach ([self::FIRST_SENTENCE_MAX, 50, 36, 0] as $max) {
+            $text = self::INSTRUCTION . "\n";
+            foreach (self::index($topics) as $id => $section) {
+                $text .= '- ' . $id . ': ' . self::title($section) . ($max > 0 ? ' - ' . self::firstSentence((string) $section['text'], $max) : '') . "\n";
+            }
+            $text .= "\n";
+            if (strlen($text) <= $maxBytes) {
+                break;
+            }
         }
-        return $text . "\n";
+        return $text;
     }
 
     /**

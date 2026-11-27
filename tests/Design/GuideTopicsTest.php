@@ -42,6 +42,23 @@ final class GuideTopicsTest extends TestCase
         $this->assertStringNotContainsString('Second sentence', $text);
     }
 
+    public function testListTextShortensSummariesToFitABudget(): void
+    {
+        [, $topics] = GuideTopics::split($this->sections());
+        $full = GuideTopics::listText($topics);
+        $this->assertSame($full, GuideTopics::listText($topics, strlen($full)), 'a budget that fits changes nothing');
+
+        $tight = GuideTopics::listText($topics, strlen($full) - 1);
+        $this->assertLessThan(strlen($full), strlen($tight));
+        foreach (['- cache: Cache', '- site_identity: Site identity', '- theme_builder: Theme Builder (headers and footers)'] as $line) {
+            $this->assertStringContainsString($line, $tight, 'ids and titles always stay');
+        }
+
+        $bare = GuideTopics::listText($topics, 1);
+        $this->assertStringContainsString("- cache: Cache\n", $bare, 'with no room at all the summaries are left out');
+        $this->assertStringContainsString('Before using the tools of a topic', $bare);
+    }
+
     public function testFirstSentenceIsCapped(): void
     {
         $s = GuideTopics::firstSentence('- ' . str_repeat('word ', 100));

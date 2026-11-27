@@ -5,7 +5,7 @@
 
 const IT60_HOME = 'http://localhost:8089';
 
-function it60(string $name, callable $body): void
+function it_redir(string $name, callable $body): void
 {
     scenario($name, $body, ['phase' => 'redirects']);
 }
@@ -44,7 +44,7 @@ function it60_insert(string $from, string $to, string $status = '301'): int
     return (int) it_wpdb()->insert_id;
 }
 
-function it60_page(string $slug, int $parent = 0): int
+function it_redir_page(string $slug, int $parent = 0): int
 {
     $id = make_post(['status' => 'publish', 'title' => 'IT60 ' . $slug, 'name' => $slug]);
     if ($parent > 0) {
@@ -95,7 +95,7 @@ scenario('redirects_absent.tools_explain', function () {
 
 // ---------------------------------------------------------------- phase redirects: the real plugin
 
-it60('redirects.detect_and_list_empty', function () {
+it_redir('redirects.detect_and_list_empty', function () {
     $list = ok_call('admin', 'list_redirects')->data;
     eq(true, $list['active']);
     ok(preg_match('/^\d+\.\d+/', (string) $list['plugin_version']) === 1, 'plugin version: ' . it_show($list['plugin_version']));
@@ -110,9 +110,9 @@ it60('redirects.detect_and_list_empty', function () {
     has($topic, 'test_redirect');
 });
 
-it60('redirects.add_and_the_plugin_answers_301', function () {
+it_redir('redirects.add_and_the_plugin_answers_301', function () {
     it60_with_loopback(function () {
-        $page = it60_page('it60-nieuw-adres');
+        $page = it_redir_page('it60-nieuw-adres');
         $url = (string) get_permalink($page);
         eq(404, it_http('GET', '/it60-oud-adres')->status, 'the old path is a 404 before the redirect');
     
@@ -177,7 +177,7 @@ it60('redirects.add_and_the_plugin_answers_301', function () {
     });
 });
 
-it60('redirects.update_delete_restore', function () {
+it_redir('redirects.update_delete_restore', function () {
     $list = ok_call('admin', 'list_redirects', ['search' => 'It60-Oud-Adres'])->data;
     $id = (int) $list['redirects'][0]['id'];
     $pageUrl = (string) $list['redirects'][0]['target_url'];
@@ -244,7 +244,7 @@ it60('redirects.update_delete_restore', function () {
     ok(count(ok_call('admin', 'list_redirects', ['check_targets' => false])->data['snapshots']) <= 5, 'at most 5 snapshots are kept');
 });
 
-it60('redirects.refused_sources_targets_loops_chains', function () {
+it_redir('redirects.refused_sources_targets_loops_chains', function () {
     $count = it60_count();
     $hash = it60_hash();
     $page = (int) url_to_postid(IT60_HOME . '/it60-nieuw-adres/');
@@ -302,12 +302,12 @@ it60('redirects.refused_sources_targets_loops_chains', function () {
     eq(200, it_http('GET', '/wp-login.php')->status, 'the login page still answers');
 
     // A source that is a live published page is allowed, with a warning.
-    $live = it60_page('it60-live-pagina');
+    $live = it_redir_page('it60-live-pagina');
     $dry = ok_call('admin', 'save_redirect', ['source' => '/it60-live-pagina', 'target' => $page, 'dry_run' => true])->data;
     has(implode(' ', $dry['warnings']), 'a published page or post (id ' . $live . ') lives at this address');
 });
 
-it60('redirects.import_all_or_nothing', function () {
+it_redir('redirects.import_all_or_nothing', function () {
     $page = (int) url_to_postid(IT60_HOME . '/it60-nieuw-adres/');
     $url = (string) get_permalink($page);
     $count = it60_count();
@@ -366,11 +366,11 @@ it60('redirects.import_all_or_nothing', function () {
     eq(404, it_http('GET', '/it60-imp-4')->status);
 });
 
-it60('redirects.problems_are_reported', function () {
+it_redir('redirects.problems_are_reported', function () {
     it60_with_loopback(function () {
         // Rows as someone could have made them in wp-admin, written straight to the plugin's table.
         $page = (int) url_to_postid(IT60_HOME . '/it60-nieuw-adres/');
-        $visible = it60_page('it60-zichtbaar');
+        $visible = it_redir_page('it60-zichtbaar');
         $ids = [
             'chain' => it60_insert('it60-p-a', IT60_HOME . '/it60-p-b/'),
             'chain_end' => it60_insert('it60-p-b', IT60_HOME . '/it60-nieuw-adres/'),
@@ -430,7 +430,7 @@ it60('redirects.problems_are_reported', function () {
     });
 });
 
-it60('redirects.404_log_without_visitor_data_and_suggestions', function () {
+it_redir('redirects.404_log_without_visitor_data_and_suggestions', function () {
     delete_option('eps_redirects_404_log');
     wp_cache_flush();
     $r = it_http('GET', '/it60-bestaat-niet-qzx/?email=jan%40example.test&token=geheim123', null, ['User-Agent: IT60-Secret-Agent/1.0', 'Referer: https://referrer.example.test/pagina']);
@@ -451,8 +451,8 @@ it60('redirects.404_log_without_visitor_data_and_suggestions', function () {
     has((string) json_encode($stored), 'IT60-Secret-Agent', 'the plugin itself does store the user agent');
 
     // Suggestions: a page that moved under a parent, and a typo. Log entries in the plugin's own format.
-    $parent = it60_page('it60-diensten');
-    $moved = it60_page('it60-zolder-verbouwing', $parent);
+    $parent = it_redir_page('it60-diensten');
+    $moved = it_redir_page('it60-zolder-verbouwing', $parent);
     $entry = function (string $url): array {
         return ['timestamp' => time(), 'url' => $url, 'user_agent' => 'x'];
     };
@@ -485,7 +485,7 @@ it60('redirects.404_log_without_visitor_data_and_suggestions', function () {
     delete_option('eps_redirects_404_log');
 });
 
-it60('redirects.mcp_still_answers_and_log_is_clean', function () {
+it_redir('redirects.mcp_still_answers_and_log_is_clean', function () {
     eq(true, ok_call('admin', 'list_redirects', ['check_targets' => false])->data['active']);
     has(ok_call('admin', 'get_authoring_guide')->text, "
 - redirects: ", 'the core guide lists the topic while the plugin is active');

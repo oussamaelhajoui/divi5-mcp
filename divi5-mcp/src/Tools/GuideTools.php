@@ -26,6 +26,8 @@ final class GuideTools extends AbstractToolProvider
     const GUIDE_MAX = 30000;
     const MODULE_LIST_MIN = 1500;
     const MODULE_LIST_MUST = 40;
+    /** Bytes of the guide that stay free for the module list, however many topics there are. */
+    const MODULE_LIST_RESERVE = 4000;
     const MODULE_LIST_SHORT = 10;
     const LIST_MAX = 15;
     const MODINFO_PREFIX = 'divi5_mcp_modinfo_';
@@ -209,7 +211,9 @@ final class GuideTools extends AbstractToolProvider
 
         $sections = array_merge($sections, $providerCore);
         if ($topics !== []) {
-            $sections[] = ['id' => 'core_topics', 'title' => 'Topics', 'order' => 1400, 'text' => GuideTopics::listText($topics)];
+            // The topic list shortens its summaries so that the module list keeps its share of the size budget.
+            $room = self::GUIDE_MAX - self::MODULE_LIST_RESERVE - strlen(self::assemble($sections)) - 80;
+            $sections[] = ['id' => 'core_topics', 'title' => 'Topics', 'order' => 1400, 'text' => GuideTopics::listText($topics, max(600, $room))];
         }
         $text = "# Authoring guide: Divi 5 pages through this server\n\n" . self::assemble($sections);
 

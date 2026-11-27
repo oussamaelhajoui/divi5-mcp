@@ -8,7 +8,7 @@ const IT61_FIX_DIR = '/uploads/it-fixtures/';
 const IT61_FIX_URL = 'http://wordpress/wp-content/uploads/it-fixtures/';
 const IT61_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60" width="120" height="60"><rect width="120" height="60" fill="#123456"/><circle cx="60" cy="30" r="20" fill="#ffcc00"/></svg>';
 
-function it61(string $name, callable $body): void
+function it_svg(string $name, callable $body): void
 {
     scenario($name, $body, ['phase' => 'svgsupport']);
 }
@@ -66,7 +66,7 @@ function it61_attachment(string $name, string $bytes): int
 // ---------------------------------------------------------------- main phase: the plugin is absent
 
 scenario('svgsupport_absent.tools_explain_and_svg_is_refused', function () {
-    delete_option('it_svg_mime');
+    delete_option('it61_mime');
     $names = tool_names('admin');
     foreach (['get_svg_support_settings', 'set_svg_support_settings', 'weaken_svg_support_settings', 'restore_svg_support_settings', 'audit_svg'] as $tool) {
         in_list($tool, $names);
@@ -88,7 +88,7 @@ scenario('svgsupport_absent.tools_explain_and_svg_is_refused', function () {
 });
 
 scenario('svgsupport_absent.audit_scans_the_media_library', function () {
-    delete_option('it_svg_mime');
+    delete_option('it61_mime');
     $hostile = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" onload="it61GeheimeInhoud()"><script>it61GeheimeInhoud("abc")</script>'
         . '<foreignObject><body xmlns="http://www.w3.org/1999/xhtml">x</body></foreignObject><image xlink:href="https://extern.example.test/a.png"/><a href="JAVA&#x09;SCRIPT:it61GeheimeInhoud()"><rect/></a>'
         . '<image href="data:text/html;base64,PHNjcmlwdD4="/></svg>';
@@ -143,7 +143,7 @@ scenario('svgsupport_absent.audit_scans_the_media_library', function () {
 
 // ---------------------------------------------------------------- phase svgsupport: the real plugin
 
-it61('svgsupport.detect_and_read', function () {
+it_svg('svgsupport.detect_and_read', function () {
     $read = it61_read();
     eq(true, $read['active']);
     ok(preg_match('/^\d+\.\d+/', (string) $read['version']) === 1, 'version: ' . it_show($read['version']));
@@ -171,8 +171,8 @@ it61('svgsupport.detect_and_read', function () {
     has(ok_call('admin', 'get_authoring_guide')->text, "\n- svg_support: ");
 });
 
-it61('svgsupport.import_media_stores_an_svg', function () {
-    eq(false, get_option('it_svg_mime'), 'the stand-in SVG plugin of scenario 20 is off');
+it_svg('svgsupport.import_media_stores_an_svg', function () {
+    eq(false, get_option('it61_mime'), 'the stand-in SVG plugin of scenario 20 is off');
     $out = it61_import('it61-goed.svg', IT61_SVG, 'gele-cirkel-blauw-vlak-vector');
     ok(!$out->isError, 'SVG accepted with SVG Support active: ' . $out->text);
     eq(true, $out->data['svg']);
@@ -205,7 +205,7 @@ it61('svgsupport.import_media_stores_an_svg', function () {
     wp_delete_attachment($id, true);
 });
 
-it61('svgsupport.settings_round_trip', function () {
+it_svg('svgsupport.settings_round_trip', function () {
     $start = it61_option();
     $values = it61_values();
     lacks(it_http('GET', '/')->raw, 'svgs-inline', 'no inline script before advanced mode');
@@ -271,7 +271,7 @@ it61('svgsupport.settings_round_trip', function () {
     wp_delete_attachment((int) $again->data['attachment_id'], true);
 });
 
-it61('svgsupport.weakening_needs_confirmation', function () {
+it_svg('svgsupport.weakening_needs_confirmation', function () {
     $before = it61_option();
     $hash = it61_read()['state_hash'];
     // The normal tool refuses every weakening and says why.
@@ -355,7 +355,7 @@ it61('svgsupport.weakening_needs_confirmation', function () {
     ok(it61_import('it61-ed-terug.svg', IT61_SVG, 'gele-cirkel-blauw-vlak-redacteur-terug', 'editor')->isError, 'editor refused again');
 });
 
-it61('svgsupport.debuglog_clean', function () {
+it_svg('svgsupport.debuglog_clean', function () {
     $log = WP_CONTENT_DIR . '/debug.log';
     $lines = is_file($log) ? array_values(array_filter(explode("\n", (string) file_get_contents($log)))) : [];
     $ours = array_values(array_filter($lines, function ($line) {
