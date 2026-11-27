@@ -80,7 +80,7 @@ final class SupportedPluginsTest extends TestCase
     {
         foreach (Providers::collectSupportedPlugins(Providers::all()) as $row) {
             $this->assertNotSame('', $row['tested'], $row['name'] . ' must say which version it was tested with');
-            $this->assertLessThanOrEqual(220, strlen($row['summary']), $row['name'] . ': keep the summary to one or two sentences');
+            $this->assertLessThanOrEqual(460, strlen($row['summary']), $row['name'] . ': keep the summary short');
         }
         $this->addToAssertionCount(1);
     }

@@ -138,7 +138,7 @@ final class PageDuplicator
     private static function copySeo(int $sourceId, int $newId, array &$warnings): string
     {
         if (!SeoStore::isAvailable()) {
-            return 'All in One SEO is not active: no SEO fields to copy';
+            return 'No supported SEO plugin is active: no SEO fields to copy';
         }
         try {
             $f = SeoStore::get($sourceId);

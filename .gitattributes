@@ -2,3 +2,4 @@
 tests/fixtures/** -text
 tests/integration/fixtures/** -text
 *.zip binary
+*.sh text eol=lf

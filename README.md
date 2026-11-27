@@ -119,7 +119,7 @@ Nieuwe pagina's zijn altijd concepten. Wijzigingen aan een gepubliceerde pagina 
 | Theme Builder | header, footer en sjablonen bekijken, maken en toewijzen; altijd eerst een proef (`dry_run`), daarna pas schrijven |
 | Menu's en site | menu's, startpagina, sitetitel, logo en favicon |
 | Media | uploaden via een eenmalige link, WebP, video naar WebM, SVG (met een SVG-plugin), alt-teksten, verwijderen |
-| SEO | All in One SEO per pagina, controle per pagina, sitebrede instellingen, lokaal bedrijfsprofiel |
+| SEO | SEO per pagina met de SEO-plugin van de site (All in One SEO, Yoast SEO of Rank Math), controle per pagina, sitebrede instellingen, instellingen van Yoast en Rank Math, lokaal bedrijfsprofiel |
 | Snelheid en cache | meten via Google PageSpeed, SiteGround-cache legen |
 | Vertalingen | TranslatePress instellen (standaardtaal, extra taal, taalwisselaar als zwevende knop of in het menu), teksten opvragen, vertalen, terugzetten. Vanaf 0.11 komen de teksten van een pagina uit TranslatePress zelf: ook alinea's met vet of links (als vertaalblok), header en footer. Alt-teksten, metabeschrijving/Open Graph en paginatitel alleen als je dat aanzet (`translate_alt_and_meta`, standaard uit: het geldt voor elke pagina en met automatisch vertalen aan kost het quota) |
 | SiteGround | Speed Optimizer en Security Optimizer bekijken en instellen, met de profielen "safe" en "balanced"; elke wijziging is terug te zetten |
@@ -136,6 +136,28 @@ Nieuwe pagina's zijn altijd concepten. Wijzigingen aan een gepubliceerde pagina 
 | Tekstbestanden | `llms.txt`, `llms-full.txt`, `humans.txt`, `security.txt` en `ads.txt` via WordPress, zonder bestanden in de webroot; een echt bestand gaat altijd voor; controle van robots.txt en sitemap |
 | Foutlog | de PHP-foutlog van de site (alleen binnen de WordPress-map, zonder paden, e-mailadressen en sleutels) en meldingen die tijdens een tool-aanroep ontstaan |
 | Lighthouse | volledige PageSpeed-rapporten in delen (scores, kansen, console, netwerk, toegankelijkheid, SEO) met per fout de tool die het oplost; Divi-prestatie-instellingen en een diagnose van "eerst standaardstijlen, dan het ontwerp" |
+
+### Ondersteunde plugins
+
+Naast Divi 5 zelf werkt de plugin met de plugins hieronder. De versie is die waarmee de koppeling is getest. Staat een plugin niet aan, dan melden de tools dat gewoon. Dezelfde lijst staat in WordPress bij Plugins → Divi 5 MCP → "Details bekijken" en op Instellingen → Divi 5 MCP, daar met per plugin of hij op de site actief is.
+
+| Plugin | Getest met | Wat de AI ermee kan |
+|---|---|---|
+| All in One SEO | 5.0.6.1 | SEO per pagina, SEO-controle, sitebrede basis (titel en beschrijving van de home, organisatie, sociale profielen) |
+| Yoast SEO | 28.9 | SEO per pagina, SEO-controle, sitebrede basis en de instellingen van de gratis plugin, met terugzetten. Functies van Yoast SEO Premium zijn niet getest en worden niet gewijzigd |
+| Rank Math | 1.0.283 | SEO per pagina, SEO-controle, sitebrede basis, instellingen van de gratis plugin (modules, titels, sitemap) en de redirects van Rank Math. Rank Math PRO is niet getest |
+| TranslatePress | 3.4.1 | Talen en taalwisselaar instellen, teksten van een pagina vertalen en terugzetten |
+| SiteGround Speed Optimizer | 7.8.6 | Cache-, front-end- en media-instellingen met profielen voor Divi 5, cache legen, terugzetten |
+| SiteGround Security Optimizer | 1.7.1 | Beveiligingsinstellingen lezen, wijzigen en terugzetten; inlogbeveiliging blijft bij de eigenaar |
+| Wordfence Security | 9.1.1 | Status van firewall en scans, scanproblemen, scan starten, scan- en meldingsinstellingen, bescherming strenger maken na bevestiging. Losser maken, blokkades en tweestapsverificatie blijven bij de eigenaar |
+| WP Mail SMTP | 4.10.5 | E-mailinstellingen met problemen en oplossingen, afzender en niet-geheime SMTP-velden wijzigen, testmail naar de beheerder. Wachtwoorden en sleutels worden nooit gelezen of geschreven |
+| WP Activity Log | 5.7.0 | Logboek lezen (gebruikers als nummer en rol, nooit IP- of e-mailadressen), instellingen wijzigen, controle van de logging. Legen of uitzetten kan niet |
+| Site Kit by Google | 1.192.0 | Gekoppelde Google-onderdelen en hun ID's, dubbele of ontbrekende tags op de voorpagina, plaatsing van snippets, toestemmingsmodus, rapporten uit Search Console en Analytics. Accounts en koppelingen blijven bij de eigenaar |
+| GTM4WP (Google Tag Manager for WordPress) | 2.1.1 | Alle instellingen van de plugin (containers, plaatsing, data layer, events, toestemmingsmodus), met terugzetten |
+| Gravity Forms | 3.2.3.1 | Formulieren bekijken, maken en wijzigen, meldingen en bevestigingen, tellingen van inzendingen; inzendingen zelf alleen in een groep die standaard uitstaat, en dan gemaskeerd. **Gebouwd op de documentatie en nog niet tegen de echte plugin gedraaid** |
+| Gravity Forms Google Analytics Add-On | 2.4.1 | Koppelingsstatus en feeds per formulier bekijken en wijzigen. **Nog niet tegen de echte add-on gedraaid** |
+| 301 Redirects | 2.85 | Redirects bekijken met problemen (lussen, ketens, dode doelen), toevoegen, wijzigen, verwijderen, importeren, 404-lijst, en testen of een redirect echt afgaat |
+| SVG Support | 2.6.4 | SVG-uploads via de mediatool, instellingen wijzigen met bevestiging voor alles wat de veiligheid verlaagt, controle van SVG-bestanden op scripts |
 
 De handleiding die de AI leest (`get_authoring_guide`) bestaat uit een kern en losse onderwerpen. De AI haalt een onderwerp op wanneer hij het nodig heeft.
 

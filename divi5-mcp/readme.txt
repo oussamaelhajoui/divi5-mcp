@@ -1,7 +1,7 @@
 === Divi 5 MCP ===
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 0.12.2
+Stable tag: 0.13.0
 License: GPL-2.0-or-later
 
 Lets AI assistants such as Claude Code and Codex build and manage a Divi 5 site through the Model Context Protocol.
@@ -13,7 +13,30 @@ application password and acts as that user. Tools are grouped; dangerous groups 
 dangerous change needs a preview and a confirmation. Settings, the connect command and the audit log are under
 Settings > Divi 5 MCP.
 
+== Supported plugins ==
+
+Besides Divi 5 itself, the tools work with these plugins (the version is the one the integration was tested with). A plugin that is not active is simply reported as such.
+
+* 301 Redirects (2.85): List redirects with problems (loops, chains, duplicates, dead targets, hidden pages), add, change, delete and import them with validation and table snapshots, read the 404 log without visitor data, suggest redirects from it and test whether a redirect really fires.
+* All in One SEO (5.0.6.1): Per-page SEO fields (title, description, focus and additional keyphrases, canonical, social fields, noindex/nofollow), the SEO audit, and the site-wide basics (home title and description, organization, social profiles, default social image).
+* Gravity Forms (3.2.3.1 (built from the public documentation, not run against the plugin itself)): List, read, create and change forms (fields, settings, notifications, confirmations) with snapshots, switch forms on and off, read entry counts and (in a group that is off by default) masked entries, change plugin settings from a closed list, and audit the forms. Written against the documented GFAPI and tested with a stand-in; not yet run against the real plugin.
+* Gravity Forms Google Analytics Add-On (2.4.1 (built from the public documentation, not run against the plugin itself)): Show whether the add-on is connected and in which mode, list the feeds per form and create or change a feed (name, event parameters, conditional logic) with a snapshot. Connecting Google stays with the site owner. Not yet run against the real add-on.
+* GTM4WP (Google Tag Manager for WordPress) (2.1.1): Reads and changes every setting of its settings screens (containers, placement, data layer, events, integrations, consent mode) through the plugin's own settings code, with snapshots to undo; environment parameters and the Google Data Manager stay with the owner.
+* Rank Math (1.0.283): Per-page SEO fields (focus keyphrase plus up to four additional ones), the SEO audit, the site-wide basics, the settings of the free plugin (modules, general settings, titles and meta, sitemap) with snapshots and restore, and the redirects of its Redirections module. Rank Math PRO features are not changed and were not tested.
+* Site Kit by Google (1.192.0): Shows which Google modules are connected and their IDs, finds double or missing tags on the front page, switches snippet placement, excluded users, consent mode and conversion tracking, and reads Search Console and Analytics reports through Site Kit; accounts, properties and tokens stay with the owner.
+* SiteGround Security Optimizer (1.7.1): Reads and changes the site-security settings and restores them; login security stays with the site owner.
+* SiteGround Speed Optimizer (7.8.6): Reads and changes caching, front-end and media settings with profiles tuned for Divi 5, purges the cache, restores earlier settings.
+* SVG Support (2.6.4): Makes import_media accept safe SVG files; read, change and restore the plugin's settings (upload roles, sanitising, inline rendering) with a confirmation step for anything that weakens upload safety, and audit the SVG files in the media library for scripts and external references.
+* TranslatePress (3.4.1): Sets up languages and the language switcher, lists the texts of a page with their translations, writes and restores translations.
+* Wordfence Security (9.1.1): Reports the firewall, brute-force, rate-limiting and scan status with problems and fixes, lists scan issues, starts a scan, changes scan, alert, display and live-traffic settings with snapshots, and can make blocking stricter (never looser) after a two-step confirmation; two-factor login, blocks, allowlists and the licence stay with the owner.
+* WP Activity Log (5.7.0): Reads recent events with filters (users as ID and role, never IP or e-mail addresses), audits the logging setup, and changes retention, log level, single events, the login page notice, front-end events and excluded post types or custom fields with a restorable snapshot; it cannot switch logging off, purge the log or delete events.
+* WP Mail SMTP (4.10.5): Reads the mail setup with a list of problems and fixes (mailer, sender, SMTP fields, DNS check, last error), changes the sender and the non-secret SMTP fields with a restorable snapshot, and sends the plugin's test e-mail to the site administrator or the connected user; passwords and API keys are never read or written.
+* Yoast SEO (28.9): Per-page SEO fields (one focus keyphrase; additional keyphrases are a Premium feature and are reported as not supported), the SEO audit, the site-wide basics and the settings of the free plugin (site features, site basics, site representation, verification codes, content types, taxonomies, archives, RSS, breadcrumbs, crawl optimization, llms.txt) with snapshots and restore. Yoast SEO Premium features are not changed and were not tested.
+
 == Changelog ==
+
+= 0.13.0 =
+The SEO tools now follow the SEO plugin of the site: Yoast SEO and Rank Math next to All in One SEO, including their settings. New integrations: WP Mail SMTP, WP Activity Log, Wordfence Security, Site Kit by Google, GTM4WP, Gravity Forms with its Google Analytics add-on, 301 Redirects and SVG Support. The supported plugins are listed here, in the details window and on Settings > Divi 5 MCP.
 
 = 0.12.2 =
 A new version shows up within an hour instead of after up to twelve, and right away after "Check for updates". A short outage of the release location no longer hides an update that was already known.
