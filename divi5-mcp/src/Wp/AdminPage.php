@@ -15,6 +15,7 @@ final class AdminPage
         add_action('admin_menu', [self::class, 'addPage']);
         add_action('admin_post_' . self::ACTION, [self::class, 'save']);
         PsiKeyField::boot();
+        OAuth\AdminSections::boot();
     }
 
     public static function addPage(): void
@@ -63,6 +64,8 @@ final class AdminPage
         echo '<p><code>' . esc_html($command) . '</code></p>';
         echo '<p>The AI acts as that WordPress user; give it an account with only the rights it needs.</p>';
         echo '<p><strong>Know the limits of the protection.</strong> An AI connected with an administrator account can place scripts in page content (administrators may publish unfiltered HTML). The two-step confirmation of dangerous tools (the AI shows you a preview and needs your go-ahead in the chat) protects against accidents and simple manipulation, not against a fully compromised agent. Use a dedicated account for the AI, switch on only the groups you need, and review the audit log below regularly.</p>';
+
+        OAuth\AdminSections::render($endpoint);
 
         echo '<h2>Tool groups</h2>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
@@ -175,7 +178,8 @@ final class AdminPage
         foreach ($log['rows'] as $row) {
             echo '<tr>';
             $outcome = $row['outcome'] === 'did_not_finish' ? 'did not finish' : $row['outcome'];
-            foreach ([$row['time'], $row['user_login'], $row['tool'], $row['risk'], $outcome] as $cell) {
+            $who = isset($row['app']) ? $row['user_login'] . ' (app: ' . $row['app'] . ')' : $row['user_login'];
+            foreach ([$row['time'], $who, $row['tool'], $row['risk'], $outcome] as $cell) {
                 echo '<td>' . esc_html((string) $cell) . '</td>';
             }
             echo '<td><code>' . esc_html((string) json_encode($row['arguments'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . '</code></td>';

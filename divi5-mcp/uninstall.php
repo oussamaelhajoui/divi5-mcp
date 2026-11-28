@@ -31,5 +31,14 @@ delete_option('divi5_mcp_gf_form_snapshots');
 delete_option('divi5_mcp_gf_settings_snapshots');
 delete_option('divi5_mcp_gf_feed_snapshots');
 delete_option('divi5_mcp_trp_alt_and_meta'); // translate_alt_and_meta switch (the accessors are this plugin's)
+// Connected apps (OAuth): clients, connections, hashed codes and tokens, and the two access switches.
+foreach (['divi5_mcp_oauth_tokens', 'divi5_mcp_oauth_grants', 'divi5_mcp_oauth_clients'] as $divi5McpTable) {
+    $wpdb->query('DROP TABLE IF EXISTS ' . $wpdb->prefix . $divi5McpTable);
+}
+delete_option('divi5_mcp_oauth_schema');
+delete_option('divi5_mcp_oauth_pruned');
+delete_option('divi5_mcp_access');
+delete_option('divi5_mcp_oauth');
+delete_option('divi5_mcp_oauth_documents');
 $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'divi5\_mcp\_site\_file\_%'");
 $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'divi5\_mcp\_cc\_%' OR option_name LIKE 'divi5\_mcp\_tmp\_%' OR option_name LIKE '\_transient\_divi5\_mcp\_%' OR option_name LIKE '\_transient\_timeout\_divi5\_mcp\_%'");

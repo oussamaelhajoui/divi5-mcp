@@ -44,6 +44,9 @@ add_action('plugins_loaded', ['Divi5Mcp\\Wp\\FeatureBoot', 'boot'], 20);
 // Update notices and one-click (or automatic) updates through WordPress's own updater: filters only, no request of their own.
 \Divi5Mcp\Wp\Updater::register();
 
+// Connecting without an application password (OAuth): hooks only. The login filter must exist before the user is determined.
+\Divi5Mcp\Wp\OAuth\OAuthBoot::register();
+
 register_activation_hook(__FILE__, ['Divi5Mcp\\Wp\\AuditLog', 'install']);
 
 if (is_admin()) {

@@ -16,7 +16,7 @@ final class AuditLog implements CallObserver
 {
     const TABLE = 'divi5_mcp_log';
     const SCHEMA_OPTION = 'divi5_mcp_log_schema';
-    const SCHEMA_VERSION = '2';
+    const SCHEMA_VERSION = '3';
     const SALT_OPTION = 'divi5_mcp_log_salt';
     const PRUNED_OPTION = 'divi5_mcp_log_pruned';
     const RETENTION_DAYS = 180;
@@ -60,6 +60,7 @@ final class AuditLog implements CallObserver
   duration_ms int(10) unsigned NOT NULL DEFAULT 0,
   ip_hash char(64) NOT NULL DEFAULT '',
   request_id varchar(32) NOT NULL DEFAULT '',
+  app varchar(190) NOT NULL DEFAULT '',
   PRIMARY KEY  (id),
   KEY created_at (created_at),
   KEY tool (tool)
@@ -178,7 +179,9 @@ final class AuditLog implements CallObserver
             'duration_ms' => max(0, (int) ($event['duration_ms'] ?? 0)),
             'ip_hash' => self::ipHash(),
             'request_id' => self::requestId(),
-        ], ['%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s']);
+            // The connected app behind an OAuth call; empty for application passwords.
+            'app' => OAuth\BearerAuth::appName(),
+        ], ['%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s']);
         $id = $ok ? (int) $wpdb->insert_id : null;
         self::maybePrune();
         return $limitRow ? null : $id; // the limit notice is never completed by finished()
@@ -285,7 +288,7 @@ final class AuditLog implements CallObserver
         $sqlWhere = implode(' AND ', $where);
         $countSql = "SELECT COUNT(*) FROM {$table} WHERE {$sqlWhere}";
         $total = (int) $wpdb->get_var($params === [] ? $countSql : $wpdb->prepare($countSql, $params));
-        $rowsSql = "SELECT id, created_at, user_id, user_login, tool, tool_group, risk, arguments, outcome, message, duration_ms, request_id FROM {$table} WHERE {$sqlWhere} ORDER BY id DESC LIMIT %d OFFSET %d";
+        $rowsSql = "SELECT id, created_at, user_id, user_login, tool, tool_group, risk, arguments, outcome, message, duration_ms, request_id, app FROM {$table} WHERE {$sqlWhere} ORDER BY id DESC LIMIT %d OFFSET %d";
         $rows = $wpdb->get_results($wpdb->prepare($rowsSql, array_merge($params, [$perPage, ($page - 1) * $perPage])), ARRAY_A);
         $out = [];
         foreach (is_array($rows) ? $rows : [] as $row) {
@@ -294,7 +297,7 @@ final class AuditLog implements CallObserver
             if ($outcome === 'started' && (string) $row['created_at'] < $cutoff) {
                 $outcome = 'did_not_finish';
             }
-            $out[] = [
+            $entry = [
                 'id' => (int) $row['id'],
                 'time' => str_replace(' ', 'T', (string) $row['created_at']) . 'Z',
                 'user_id' => (int) $row['user_id'],
@@ -308,6 +311,11 @@ final class AuditLog implements CallObserver
                 'duration_ms' => (int) $row['duration_ms'],
                 'request_id' => (string) $row['request_id'],
             ];
+            // Only calls made by a connected app carry its name; rows of application-password calls keep their shape.
+            if ((string) ($row['app'] ?? '') !== '') {
+                $entry['app'] = (string) $row['app'];
+            }
+            $out[] = $entry;
         }
         return ['total' => $total, 'page' => $page, 'per_page' => $perPage, 'rows' => $out];
     }
