@@ -2,6 +2,7 @@
 namespace Divi5Mcp\Tools;
 
 use Divi5Mcp\Layout\Layout;
+use Divi5Mcp\Layout\ModuleLock;
 use Divi5Mcp\Layout\NodeFactory;
 use Divi5Mcp\Layout\Values;
 use Divi5Mcp\Mcp\Tool;
@@ -32,6 +33,7 @@ final class ModuleTools extends AbstractToolProvider
         $expectedContent = ['type' => 'string', 'description' => 'The content_hash from your latest get_page call or the previous write response. Required (for module edits expected_hash may be passed instead).'];
         $expectedHash = ['type' => 'string', 'description' => 'The module\'s hash from get_page or a previous write response. Required unless expected_content_hash is passed.'];
         $index = ['type' => 'integer', 'description' => 'Position among the siblings, 0 = first. -1 (default) = last.'];
+        $force = ['type' => 'boolean', 'description' => 'true: go ahead although the module (or a module around it) is locked in Divi. Without it a locked module is not changed. Default false.'];
 
         $registry->register(new Tool(
             'update_module',
@@ -43,6 +45,7 @@ final class ModuleTools extends AbstractToolProvider
                 'mode' => ['type' => 'string', 'enum' => ['merge', 'replace'], 'description' => 'merge (default) or replace.'],
                 'expected_hash' => $expectedHash,
                 'expected_content_hash' => $expectedContent,
+                'force' => $force,
             ],
             ['post_id', 'path', 'attrs'],
             'pages',
@@ -60,6 +63,7 @@ final class ModuleTools extends AbstractToolProvider
                 'parent_path' => ['type' => 'string', 'description' => 'Path of the parent module. Omit for the top level.'],
                 'index' => $index,
                 'expected_content_hash' => $expectedContent,
+                'force' => $force,
             ],
             ['post_id', 'node', 'expected_content_hash'],
             'pages',
@@ -78,6 +82,7 @@ final class ModuleTools extends AbstractToolProvider
                 'index' => ['type' => 'integer', 'description' => 'Position among the destination\'s children after the module was taken out; -1 (default) = last.'],
                 'expected_hash' => $expectedHash,
                 'expected_content_hash' => $expectedContent,
+                'force' => $force,
             ],
             ['post_id', 'path'],
             'pages',
@@ -94,6 +99,7 @@ final class ModuleTools extends AbstractToolProvider
                 'path' => $path,
                 'expected_hash' => $expectedHash,
                 'expected_content_hash' => $expectedContent,
+                'force' => $force,
             ],
             ['post_id', 'path'],
             'pages',
@@ -123,6 +129,7 @@ final class ModuleTools extends AbstractToolProvider
             }
 
             ContentTools::assertExpected($args, $layout, $path);
+            self::assertUnlocked($args, $layout, $path, 'changed');
 
             if ($mode === 'replace') {
                 // Replacing must not silently drop the module's builderVersion.
@@ -167,6 +174,8 @@ final class ModuleTools extends AbstractToolProvider
             $parent = ContentTools::strArg($args, 'parent_path');
             if ($parent === null || $parent === '') {
                 self::assertWrappedDiviPage($post, $layout);
+            } else {
+                self::assertUnlocked($args, $layout, $parent, 'given a new module');
             }
             $newPath = $layout->insert($parent === '' ? null : $parent, ContentTools::intArg($args, 'index', -1), $node);
 
@@ -190,6 +199,10 @@ final class ModuleTools extends AbstractToolProvider
             $path = self::pathArg($args);
             ContentTools::assertExpected($args, $layout, $path);
             $to = ContentTools::strArg($args, 'to_parent_path');
+            self::assertUnlocked($args, $layout, $path, 'moved');
+            if ($to !== null && $to !== '') {
+                self::assertUnlocked($args, $layout, $to, 'given the moved module');
+            }
             $newPath = $layout->move($path, $to === '' ? null : $to, ContentTools::intArg($args, 'index', -1));
 
             $report = PageStore::save($post, $layout, $before);
@@ -212,6 +225,7 @@ final class ModuleTools extends AbstractToolProvider
             $path = self::pathArg($args);
             $hash = $layout->hashOf($path);
             ContentTools::assertExpected($args, $layout, $path);
+            self::assertUnlocked($args, $layout, $path, 'deleted', true);
             $node = $layout->find($path);
             $deleted = ['path' => $path, 'module' => (string) $node->name, 'hash' => $hash];
 
@@ -236,6 +250,29 @@ final class ModuleTools extends AbstractToolProvider
         }
         if ($reason !== null) {
             throw new ToolException(sprintf('Cannot insert at the top level of post %d: %s. Use replace_page with the complete layout instead, which converts the page properly.', $post->ID, $reason));
+        }
+    }
+
+    /**
+     * Divi's element lock: a module that is locked, or sits inside a locked module, is only changed with force: true.
+     * With $below (delete) a locked module inside the target counts too. Pages without locks are not affected.
+     */
+    private static function assertUnlocked(array $args, Layout $layout, string $path, string $action, bool $below = false): void
+    {
+        if (ContentTools::boolArg($args, 'force', false)) {
+            return;
+        }
+        $roots = $layout->roots();
+        $locked = ModuleLock::lockedOnPath($roots, $path);
+        if ($locked === null && $below) {
+            $inside = ModuleLock::lockedBelow($roots, $path);
+            $locked = count($inside) > 0 ? $inside[0] : null;
+            if ($locked !== null) {
+                throw new ToolException(sprintf('The module at "%s" contains the locked module at "%s", so it was not %s. Someone locked it in the Visual Builder to protect it from changes. Ask the user first; then call unlock_module, or repeat this call with force: true. Nothing was saved.', $path, $locked, $action));
+            }
+        }
+        if ($locked !== null) {
+            throw new ToolException(ModuleLock::refusal($action, $path, $locked));
         }
     }
 
