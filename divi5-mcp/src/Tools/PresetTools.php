@@ -145,7 +145,7 @@ final class PresetTools extends AbstractToolProvider
     /**
      * @return array{kind: string, sub: string, spec: array}
      */
-    private static function spec(array $args): array
+    public static function spec(array $args): array
     {
         $kind = (string) ContentTools::strArg($args, 'kind');
         if ($kind !== 'element' && $kind !== 'group') {
@@ -232,7 +232,7 @@ final class PresetTools extends AbstractToolProvider
      *
      * @param array<int, array{0: string, 1: string, 2: array, 3: bool, 4: string}> $writes kind, sub, item, make default, action
      */
-    private static function commit(array $data, array $writes, bool $dryRun, ?string $expected, string $reason, array $extra = [], bool $pin = false): array
+    public static function commit(array $data, array $writes, bool $dryRun, ?string $expected, string $reason, array $extra = [], bool $pin = false): array
     {
         foreach ($writes as $n => [$kind, $sub, $item]) {
             $clean = DiviPresets::sanitize($kind, $sub, (array) $item['attrs']);
