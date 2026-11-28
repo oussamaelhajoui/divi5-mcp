@@ -30,6 +30,9 @@ foreach (is_dir($divi5McpVersions) ? (glob($divi5McpVersions . '/*') ?: []) : []
 delete_option('divi5_mcp_gf_form_snapshots');
 delete_option('divi5_mcp_gf_settings_snapshots');
 delete_option('divi5_mcp_gf_feed_snapshots');
+// Previous custom field values of posts (set_field_values) can hold personal data; the field group snapshots go with them.
+delete_option('divi5_mcp_acf_value_snapshots');
+delete_option('divi5_mcp_acf_group_snapshots');
 delete_option('divi5_mcp_trp_alt_and_meta'); // translate_alt_and_meta switch (the accessors are this plugin's)
 // Connected apps (OAuth): clients, connections, hashed codes and tokens, and the two access switches.
 foreach (['divi5_mcp_oauth_tokens', 'divi5_mcp_oauth_grants', 'divi5_mcp_oauth_clients'] as $divi5McpTable) {

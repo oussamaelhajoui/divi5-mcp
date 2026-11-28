@@ -12,7 +12,7 @@ final class ArgumentRedactor
     /** Stored JSON longer than this becomes a fingerprint plus the first PREFIX_LENGTH characters. */
     const MAX_STORED = 8000;
     const PREFIX_LENGTH = 2000;
-    const BULKY_KEYS = ['layout', 'attrs', 'css', 'translations', 'node'];
+    const BULKY_KEYS = ['layout', 'attrs', 'css', 'translations', 'node', 'values', 'chunk'];
     const MAX_TEXT = 200;
     const MAX_ITEMS = 50;
     const MAX_DEPTH = 4;
