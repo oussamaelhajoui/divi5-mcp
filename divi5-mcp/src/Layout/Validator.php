@@ -30,6 +30,34 @@ final class Validator
     /** @var ColorResolver|null the resolver of the running validation */
     private static $colors = null;
 
+    /** @var callable|string[]|null the breakpoints enabled on this site (or a callable returning them); null = not checked */
+    private static $enabledBreakpoints = null;
+
+    /**
+     * Tells the validator which breakpoints are enabled on this site, so a value at another breakpoint gets a warning.
+     * Every breakpoint Divi knows is accepted; without this call nothing is warned about.
+     *
+     * @param callable|string[]|null $enabled names, or a callable returning them (called once, on first use)
+     */
+    public static function useBreakpoints($enabled): void
+    {
+        self::$enabledBreakpoints = $enabled;
+    }
+
+    /** @return string[]|null */
+    private static function enabledBreakpoints(): ?array
+    {
+        if (is_callable(self::$enabledBreakpoints)) {
+            try {
+                $names = call_user_func(self::$enabledBreakpoints);
+            } catch (\Throwable $e) {
+                $names = null;
+            }
+            self::$enabledBreakpoints = is_array($names) ? array_values(array_map('strval', $names)) : null;
+        }
+        return is_array(self::$enabledBreakpoints) ? self::$enabledBreakpoints : null;
+    }
+
     /** Sets the resolver for colour variable references that validate() uses when it is not given one. */
     public static function useColorResolver(?ColorResolver $resolver): void
     {
@@ -143,6 +171,15 @@ final class Validator
             self::checkCatalog($node, $path, $label, $catalog, $out);
             if ($node->attrs instanceof \stdClass && property_exists($node->attrs, 'className')) {
                 $out['warnings'][] = [$path, $label . self::CLASS_NAME_HINT];
+            }
+            $enabled = self::enabledBreakpoints();
+            if ($enabled !== null && $node->attrs !== null) {
+                $off = array_values(array_diff(Breakpoints::usedIn($node->attrs), $enabled));
+                if (count($off) > 0) {
+                    $out['warnings'][] = [$path, $label . 'has values for the breakpoint' . (count($off) === 1 ? ' ' : 's ') . implode(', ', $off)
+                        . ', which ' . (count($off) === 1 ? 'is' : 'are') . ' not enabled on this site, so Divi prints no styles for ' . (count($off) === 1 ? 'it' : 'them')
+                        . '. Enabled here: ' . implode(', ', $enabled) . ' (see breakpoints in site_info). Use an enabled breakpoint, or ask the site owner to switch the breakpoint on in the Visual Builder.'];
+                }
             }
             $leftover = self::placeholderIn($node->attrs, '');
             if ($leftover !== null) {

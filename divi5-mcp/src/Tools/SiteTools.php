@@ -168,6 +168,7 @@ final class SiteTools extends AbstractToolProvider
                 'protected' => true,
             ],
             'protected_users' => self::protectedUsers(),
+            'breakpoints' => \Divi5Mcp\Wp\DiviBreakpoints::report(),
             'page_tools' => DiviSupport::status(),
             'media' => MediaProbe::info(),
             'revisions_to_keep' => self::revisionsToKeep(),

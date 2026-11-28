@@ -57,6 +57,7 @@ final class ReferenceTools extends AbstractToolProvider
         $paths = $attributes === null ? [] : AttributeReference::settablePaths($attributes);
         if ($group === '') {
             $out = ['module' => $name, 'groups' => $groups, 'count' => count($groups)];
+            $out['breakpoints'] = ['enabled' => \Divi5Mcp\Wp\DiviBreakpoints::enabledNames(), 'all' => \Divi5Mcp\Layout\Breakpoints::names()];
             if (count($groups) === 0) {
                 $out['note'] = 'This module has no registered attribute metadata on this site, so no groups can be listed. Use get_module_schema for what it does have.';
             } else {
@@ -98,7 +99,13 @@ final class ReferenceTools extends AbstractToolProvider
         if ($requested !== $group) {
             $out['resolved_from'] = $requested;
         }
+        $enabled = \Divi5Mcp\Wp\DiviBreakpoints::enabledNames();
         $out['attribute_path'] = $group . ' (values live at ' . $group . '.<device>.<state>..., device desktop|tablet|phone, state value|hover|sticky)';
+        $out['breakpoints'] = [
+            'enabled' => $enabled,
+            'all' => \Divi5Mcp\Layout\Breakpoints::names(),
+            'note' => '<device> is a breakpoint name. Divi knows ' . implode(', ', \Divi5Mcp\Layout\Breakpoints::names()) . '; this site has ' . implode(', ', $enabled) . ' enabled (widths in site_info). Values at a breakpoint that is not enabled get a warning and no styles.',
+        ];
         $out['items'] = $clip['items'];
         $out['settings'] = $clip['settings'];
         $out['clipped'] = $clip['clipped'];
