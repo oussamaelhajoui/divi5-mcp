@@ -17,11 +17,22 @@ function it92_invalid_grant(ItResp $r, string $why): void
 
 scenario('oauth.code_wrong_verifier_and_bindings', function () {
     it90_reset();
-    // A wrong verifier fails, and uses the code up: the right verifier afterwards fails too.
+    // A wrong verifier fails. Someone who saw the code but has no verifier cannot use it up either: the client it
+    // was issued to still redeems it.
     $c = it90_code();
     it92_invalid_grant(it92_redeem($c, ['code_verifier' => it90_pkce()[0]]), 'wrong verifier');
-    it92_invalid_grant(it92_redeem($c), 'the code is used up by the failed attempt');
+    it92_invalid_grant(it92_redeem($c, ['redirect_uri' => 'https://app.oauth-it.example/other']), 'wrong redirect URI');
+    it92_invalid_grant(it92_redeem($c, ['client_id' => it90_client(['client_name' => 'Onlooker'])['client_id']]), 'wrong client');
     eq(0, count(it90_rows('grants')), 'no connection came out of it');
+    eq('0', (string) it90_rows('tokens', "kind = 'code'")[0]['used_at'], 'the failed attempts did not use the code up');
+    $mine = it92_redeem($c);
+    eq(200, $mine->status, 'the rightful client still gets its tokens: ' . $mine->raw);
+    // Nor can the onlooker end that connection by presenting the code again without the verifier.
+    it92_invalid_grant(it92_redeem($c, ['code_verifier' => it90_pkce()[0]]), 'replay without the verifier');
+    it92_invalid_grant(it92_redeem($c, ['code_verifier' => '']), 'replay with no verifier');
+    eq(1, count(it90_rows('grants')), 'the connection stands');
+    eq(200, it90_rpc($mine->json['access_token'], 'tools/list')->status);
+    it90_reset();
 
     $cases = [
         'no verifier' => ['code_verifier' => ''],
@@ -70,7 +81,8 @@ scenario('oauth.code_replay_and_expiry', function () {
     $first = it92_redeem($c);
     eq(200, $first->status, $first->raw);
     eq(200, it90_rpc($first->json['access_token'], 'tools/list')->status);
-    // The same code again: refused, and what the first use produced is revoked.
+    // The same code again with the same verifier (the client's own request was replayed, or the client and a thief
+    // both hold everything): refused, and what the first use produced is revoked.
     it92_invalid_grant(it92_redeem($c), 'replayed code');
     eq(0, count(it90_rows('grants')), 'the connection made with that code is ended');
     eq(401, it90_rpc($first->json['access_token'], 'tools/list')->status, 'its access token is dead');
@@ -320,6 +332,30 @@ scenario('oauth.bearer_only_on_the_mcp_route', function () {
         delete_option('it_oauth_early_user');
     }
     eq(200, it90_rpc($c['access'], 'tools/list')->status);
+
+    // The token logs nobody in until WordPress has parsed the request: code that other plugins run on init or
+    // wp_loaded sees an anonymous visitor, on the MCP route and everywhere else.
+    update_option('it_oauth_probe', '1', false);
+    try {
+        foreach ([false, true] as $early) {
+            if ($early) {
+                update_option('it_oauth_early_user', '1', false);
+            }
+            delete_option('it_oauth_probe_seen');
+            eq(200, it90_rpc($c['access'], 'tools/list')->status);
+            eq(false, it90_call($c['access'], 'site_info')['error'], 'the tool itself runs as the connected user');
+            wp_cache_flush();
+            eq(['init' => 0, 'wp_loaded' => 0], get_option('it_oauth_probe_seen'), 'anonymous on init and wp_loaded' . ($early ? ' (early user lookup)' : ''));
+            delete_option('it_oauth_probe_seen');
+            eq(401, it_http('GET', '/wp-json/wp/v2/users/me', null, $bearer)->status);
+            wp_cache_flush();
+            eq(['init' => 0, 'wp_loaded' => 0], get_option('it_oauth_probe_seen'), 'anonymous on another route');
+        }
+    } finally {
+        delete_option('it_oauth_probe');
+        delete_option('it_oauth_probe_seen');
+        delete_option('it_oauth_early_user');
+    }
 
     // Tokens in the wrong place or of the wrong kind.
     eq(401, it_http('POST', IT_MCP . '?access_token=' . $c['access'], it_json(['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list']), ['Content-Type: application/json'])->status, 'not in the query');

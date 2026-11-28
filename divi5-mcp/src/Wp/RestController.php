@@ -118,6 +118,10 @@ final class RestController
     /** @return true|\WP_Error */
     public function permission()
     {
+        // The "MCP access" switch is enforced here, in the handler, so no spelling of the route gets around it.
+        if (!OAuth\OAuthSettings::mcpOn()) {
+            return new \WP_Error('divi5_mcp_disabled', OAuth\OAuthSettings::DISABLED_MESSAGE, ['status' => 403]);
+        }
         if (is_user_logged_in()) {
             return true;
         }

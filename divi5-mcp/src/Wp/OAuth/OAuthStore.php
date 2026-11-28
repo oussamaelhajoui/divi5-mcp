@@ -20,9 +20,15 @@ final class OAuthStore
     const MAX_CLIENTS = 200;
     const REGISTRATIONS_PER_IP_HOUR = 20;
     const REGISTRATIONS_PER_HOUR = 60;
-    /** A registered client nobody approved is removed after a day (after ten minutes when the table is full). */
+    /**
+     * A registered client nobody approved is removed after a day. When the table is full, the oldest such clients make
+     * room, but never one that was registered, or shown to an administrator for consent, within the last hour.
+     */
     const UNUSED_CLIENT_TTL = 86400;
-    const UNUSED_CLIENT_MIN_AGE = 600;
+    const UNUSED_CLIENT_MIN_AGE = 3600;
+    /** Set when the tables could not be created; no new attempt while it lasts. */
+    const INSTALL_FAILED = 'divi5_mcp_oauth_install_failed';
+    const INSTALL_RETRY_AFTER = 600;
     /** An approved client without any connection left is removed after 90 days. */
     const IDLE_CLIENT_TTL = 7776000;
     /** A rotated refresh token stays known this long, so its reuse is recognised. */
@@ -60,8 +66,16 @@ final class OAuthStore
         global $wpdb;
         $found = $wpdb->get_col($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($wpdb->prefix . 'divi5_mcp_oauth_') . '%'));
         if (count((array) $found) < 3 || get_option(self::SCHEMA_OPTION) !== self::SCHEMA_VERSION) {
+            // Callers without a login reach this: when creating the tables failed, it is not tried again for a few
+            // minutes (and everything that needs them keeps answering "no").
+            if (get_transient(self::INSTALL_FAILED)) {
+                return false;
+            }
             self::install();
             $found = $wpdb->get_col($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($wpdb->prefix . 'divi5_mcp_oauth_') . '%'));
+            if (count((array) $found) < 3) {
+                set_transient(self::INSTALL_FAILED, 1, self::INSTALL_RETRY_AFTER);
+            }
         }
         self::$ready = count((array) $found) >= 3;
         return self::$ready;
@@ -171,6 +185,18 @@ final class OAuthStore
             'ip_hash' => $ipHash,
         ], ['%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s']);
         return $ok ? ['client_id' => $clientId, 'created_at' => $now] : self::ERROR_FULL;
+    }
+
+    /**
+     * An administrator is looking at the consent form of this client: it counts as fresh again, so making room for
+     * new registrations does not remove it while the form is open.
+     */
+    public static function touchClient(int $id): void
+    {
+        global $wpdb;
+        if ($id > 0 && self::ensureTables()) {
+            $wpdb->query($wpdb->prepare('UPDATE ' . self::clients() . ' SET created_at = %d WHERE id = %d AND authorized_at = 0', time(), $id));
+        }
     }
 
     /** Clients nobody approved within a day, and approved clients whose last connection ended long ago. */
@@ -306,7 +332,7 @@ final class OAuthStore
 
     /**
      * Exchanges an authorization code for tokens. Null for every kind of failure (the caller answers invalid_grant
-     * without saying why). A second use of a code ends the connection the first use created.
+     * without saying why). A second use of a code by its own client ends the connection the first use created.
      *
      * @return array<string, mixed>|null the token response
      */
@@ -319,6 +345,25 @@ final class OAuthStore
         if ($row === null) {
             return null;
         }
+        $data = json_decode((string) $row['data'], true);
+        if (!is_array($data)) {
+            return null;
+        }
+        $client = self::clientByRef((int) ($data['client_ref'] ?? 0));
+        if ($client === null) {
+            return null;
+        }
+        // First: is this the client the code was issued to (client, redirect URI, PKCE verifier)? Someone who only
+        // saw the code cannot use it up, and cannot end the connection it made by presenting it again.
+        $binding = Tokens::codeBinding(
+            ['client_id' => $client['client_id'], 'redirect_uri' => (string) ($data['redirect_uri'] ?? ''), 'challenge' => (string) ($data['challenge'] ?? '')],
+            $clientId,
+            $redirectUri,
+            $verifier
+        );
+        if ($binding !== Tokens::OK) {
+            return null;
+        }
         if ($state === Tokens::REUSED || !self::claim((int) $row['id'])) {
             $fresh = $wpdb->get_row($wpdb->prepare('SELECT grant_id FROM ' . self::tokens() . ' WHERE id = %d', (int) $row['id']), ARRAY_A);
             if (is_array($fresh) && (int) $fresh['grant_id'] > 0) {
@@ -329,23 +374,9 @@ final class OAuthStore
         if ($state !== Tokens::OK) {
             return null;
         }
-        $data = json_decode((string) $row['data'], true);
-        if (!is_array($data)) {
-            return null;
-        }
-        $client = self::clientByRef((int) ($data['client_ref'] ?? 0));
-        if ($client === null) {
-            return null;
-        }
-        $binding = Tokens::codeBinding(
-            ['client_id' => $client['client_id'], 'redirect_uri' => (string) ($data['redirect_uri'] ?? ''), 'challenge' => (string) ($data['challenge'] ?? '')],
-            $clientId,
-            $redirectUri,
-            $verifier
-        );
         $userId = (int) ($data['user_id'] ?? 0);
         $resource = (string) ($data['resource'] ?? '');
-        if ($binding !== Tokens::OK || !ResourceUri::same($resource, OAuthSettings::resource()) || !self::userMayConnect($userId)) {
+        if (!ResourceUri::same($resource, OAuthSettings::resource()) || !self::userMayConnect($userId)) {
             return null;
         }
         $scope = (string) ($data['scope'] ?? '');

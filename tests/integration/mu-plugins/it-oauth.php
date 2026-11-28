@@ -22,6 +22,29 @@ add_action('plugins_loaded', function () {
     }
 }, 1);
 
+// With the option it_oauth_probe set, the user WordPress sees on init and on wp_loaded (before the request is parsed)
+// is written to the option it_oauth_probe_seen for requests that carry a bearer token.
+foreach (['init', 'wp_loaded'] as $it_oauth_hook) {
+    add_action($it_oauth_hook, function () use ($it_oauth_hook) {
+        $header = isset($_SERVER['HTTP_AUTHORIZATION']) ? (string) $_SERVER['HTTP_AUTHORIZATION'] : '';
+        if (stripos($header, 'Bearer ') === 0 && get_option('it_oauth_probe')) {
+            $seen = (array) get_option('it_oauth_probe_seen', []);
+            $seen[$it_oauth_hook] = get_current_user_id();
+            update_option('it_oauth_probe_seen', $seen, false);
+        }
+    }, 99);
+}
+
+// A document answered by this fixture counts as fetched over a pinned connection, unless its entry says "unpinned"
+// (what happens when WordPress uses another HTTP transport than cURL).
+add_filter('divi5_mcp_oauth_pinned', function ($pinned, $host) {
+    $map = get_option('it_oauth_documents');
+    if (is_array($map) && isset($map[$host])) {
+        return empty($map[$host]['unpinned']);
+    }
+    return $pinned;
+}, 10, 2);
+
 add_filter('divi5_mcp_oauth_resolve', function ($addresses, $host) {
     $map = get_option('it_oauth_documents');
     if (is_array($map) && isset($map[$host]['ip'])) {

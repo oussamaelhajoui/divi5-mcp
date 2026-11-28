@@ -10,8 +10,9 @@ use Divi5Mcp\Wp\RestController;
  * Logs a request in with an OAuth access token, for the MCP endpoint only.
  *
  * The token counts when the request comes in through the front controller (never wp-admin, admin-ajax, XML-RPC or
- * cron) and everything WordPress could take the REST route from names the MCP route. Once WordPress has parsed the
- * request the route is checked again; anything else is logged out before a handler runs.
+ * cron) and everything WordPress could take the REST route from names the MCP route. The token is only looked up
+ * when WordPress asks who the current user is; its user is logged in later, once WordPress has parsed the request and
+ * the route really is the MCP route (before any REST handler runs).
  */
 final class BearerAuth
 {
@@ -21,8 +22,8 @@ final class BearerAuth
     private static $connection = null;
     /** @var bool a bearer token was sent to the MCP route (valid or not) */
     private static $presented = false;
-    /** @var bool the connection's resource was compared with this site's MCP URL */
-    private static $siteChecked = false;
+    /** @var bool route and site were confirmed and the connection's user is logged in */
+    private static $active = false;
 
     public static function register(): void
     {
@@ -40,30 +41,32 @@ final class BearerAuth
      */
     public static function determine($userId)
     {
+        // Nobody is logged in here: until WordPress has parsed the request (verifyRoute) the caller stays whoever
+        // they were, so code of other plugins on init or wp_loaded never runs with the token's rights.
+        self::resolve();
+        return $userId;
+    }
+
+    /** Looks the token up once per request and remembers the connection; logs nobody in. */
+    private static function resolve(): void
+    {
         if (self::$decided) {
-            return self::$presented ? (self::$connection !== null ? self::$connection['user_id'] : false) : $userId;
+            return;
         }
         self::$decided = true;
         try {
             $token = Tokens::bearer(self::authorizationHeader());
             if ($token === null || !self::forMcpRoute()) {
-                return $userId;
+                return;
             }
             self::$presented = true;
             if (!OAuthSettings::mcpOn() || !OAuthSettings::oauthOn()) {
-                return false;
+                return;
             }
             self::$connection = OAuthStore::access($token);
-            // Another plugin may ask for the current user before WordPress can build REST URLs; the comparison with
-            // this site's MCP URL then waits for verifyRoute().
-            if (self::$connection !== null && isset($GLOBALS['wp_rewrite'])) {
-                self::$connection = self::forThisSite(self::$connection) ? self::$connection : null;
-                self::$siteChecked = true;
-            }
         } catch (\Throwable $e) {
             self::$connection = null;
         }
-        return self::$connection !== null ? self::$connection['user_id'] : (self::$presented ? false : $userId);
     }
 
     /**
@@ -107,25 +110,29 @@ final class BearerAuth
     }
 
     /**
-     * WordPress has parsed the request: a token login stands only when the request is going to the MCP route.
+     * WordPress has parsed the request: the token logs its user in only when the request is going to the MCP route.
      *
      * @param mixed $wp
      */
     public static function verifyRoute($wp): void
     {
-        if (self::$connection === null) {
+        self::resolve();
+        $connection = self::$connection;
+        self::$connection = null;
+        if ($connection === null) {
             return;
         }
         $route = is_object($wp) && isset($wp->query_vars['rest_route']) ? $wp->query_vars['rest_route'] : null;
-        $ok = BearerScope::sameRoute($route, OAuthSettings::MCP_ROUTE);
         try {
-            $ok = $ok && (self::$siteChecked || self::forThisSite(self::$connection));
+            $ok = BearerScope::sameRoute($route, OAuthSettings::MCP_ROUTE) && self::forThisSite($connection);
         } catch (\Throwable $e) {
             $ok = false;
         }
-        if (!$ok) {
-            self::$connection = null;
-            wp_set_current_user(0);
+        if ($ok) {
+            // Only now, with the route and the site confirmed, does the token log its user in.
+            self::$connection = $connection;
+            self::$active = true;
+            wp_set_current_user($connection['user_id']);
         }
     }
 
@@ -145,7 +152,7 @@ final class BearerAuth
      */
     public static function authenticated($result)
     {
-        if (!empty($result) || self::$connection === null) {
+        if (!empty($result) || !self::$active || self::$connection === null) {
             return $result;
         }
         return get_current_user_id() === self::$connection['user_id'] ? true : $result;
@@ -154,7 +161,7 @@ final class BearerAuth
     /** The name of the connected app this request is made by; '' for application passwords and cookies. */
     public static function appName(): string
     {
-        return self::$connection !== null ? self::$connection['app'] : '';
+        return self::$active && self::$connection !== null ? self::$connection['app'] : '';
     }
 
     /** A bearer token was sent to the MCP route, whether it was valid or not. */

@@ -69,6 +69,10 @@ final class UploadLink
     public static function permission(\WP_REST_Request $request)
     {
         nocache_headers();
+        // Upload links are part of MCP access: off there, off here, whatever the spelling of the route.
+        if (!OAuth\OAuthSettings::mcpOn()) {
+            return new \WP_Error('divi5_mcp_disabled', OAuth\OAuthSettings::DISABLED_MESSAGE, ['status' => 403]);
+        }
         $record = self::find(self::token($request));
         if ($record === null) {
             return new \WP_Error('divi5_mcp_upload_denied', self::PROBLEM, ['status' => 401]);

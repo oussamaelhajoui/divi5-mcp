@@ -31,7 +31,9 @@ final class OAuthRoutes
 
     public static function routes(): void
     {
-        $public = '__return_true';
+        // Open to callers without a login, but only while the switches allow it (checked in the handler's own
+        // permission callback, so no spelling of the route gets around them).
+        $public = [self::class, 'permission'];
         $get = function (string $route, string $method) use ($public) {
             register_rest_route(self::NS, $route, ['methods' => 'GET', 'callback' => [self::class, $method], 'permission_callback' => $public]);
         };
@@ -53,12 +55,38 @@ final class OAuthRoutes
 
     // ------------------------------------------------------------------ switches
 
+    /** WordPress matches routes without regard to case and tolerates a trailing line break; so does this. */
+    private static function normal(string $route): string
+    {
+        return strtolower(trim($route));
+    }
+
     private static function isOAuthRoute(string $route): bool
     {
-        return strpos($route . '/', OAuthSettings::OAUTH_BASE . '/') === 0;
+        return strpos(self::normal($route) . '/', OAuthSettings::OAUTH_BASE . '/') === 0;
     }
 
     /**
+     * The permission callback of every OAuth REST route: MCP access off answers 403, OAuth off (or not possible on
+     * this site) answers 404.
+     *
+     * @return true|\WP_Error
+     */
+    public static function permission()
+    {
+        if (!OAuthSettings::mcpOn()) {
+            return new \WP_Error('divi5_mcp_disabled', OAuthSettings::DISABLED_MESSAGE, ['status' => 403]);
+        }
+        if (!OAuthSettings::available()) {
+            return new \WP_Error('divi5_mcp_oauth_unavailable', (string) OAuthSettings::problem(), ['status' => 404]);
+        }
+        return true;
+    }
+
+    /**
+     * The same refusals as the permission callbacks (RestController, UploadLink, permission() above), but with an
+     * OAuth error body where clients expect one. The switches do not depend on this filter.
+     *
      * MCP access off: the MCP endpoint, the upload route and every OAuth endpoint answer 403, whatever the login.
      * OAuth off (or not possible on this site): the OAuth endpoints answer 404, so clients find nothing to discover.
      *
@@ -72,7 +100,7 @@ final class OAuthRoutes
         if ($result !== null || !($request instanceof \WP_REST_Request)) {
             return $result;
         }
-        $route = (string) $request->get_route();
+        $route = self::normal((string) $request->get_route());
         $oauth = self::isOAuthRoute($route);
         if (!$oauth && $route !== OAuthSettings::MCP_ROUTE && $route !== '/' . self::NS . '/upload') {
             return $result;
@@ -121,7 +149,7 @@ final class OAuthRoutes
         if ($request instanceof \WP_REST_Request && self::isOAuthRoute((string) $request->get_route()) && !headers_sent()) {
             header('Cache-Control: no-store');
             header('Pragma: no-cache');
-            if ($request->get_route() !== OAuthSettings::OAUTH_BASE . '/authorize') {
+            if (self::normal((string) $request->get_route()) !== OAuthSettings::OAUTH_BASE . '/authorize') {
                 header('Access-Control-Allow-Origin: *');
                 header_remove('Access-Control-Allow-Credentials');
             }
@@ -134,7 +162,7 @@ final class OAuthRoutes
         if (!($request instanceof \WP_REST_Request)) {
             return false;
         }
-        $route = (string) $request->get_route();
+        $route = self::normal((string) $request->get_route());
         return $route === OAuthSettings::MCP_ROUTE || self::isOAuthRoute($route);
     }
 

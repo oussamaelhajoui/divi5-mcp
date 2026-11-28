@@ -347,7 +347,7 @@ scenario('oauth.registration_limits', function () {
     $names = array_column(it90_rows('clients'), 'name');
     eq(['Next day'], $names, 'the 20 unused clients were pruned');
 
-    // The table never grows beyond 200 clients: unused ones older than ten minutes make room, approved ones stay.
+    // The table never grows beyond 200 clients: unused ones older than an hour make room, approved ones stay.
     $now = time();
     for ($i = 0; $i < 210; $i++) {
         $db->insert($table, ['client_key' => hash('sha256', 'fill' . $i), 'client_id' => 'divi5-' . md5('fill' . $i), 'kind' => 'dcr', 'name' => 'Fill ' . $i,
@@ -360,6 +360,44 @@ scenario('oauth.registration_limits', function () {
         return (int) $row['authorized_at'] > 0;
     })), 'approved clients are never pruned to make room');
     in_list('Room made', array_column($rows, 'name'));
+
+    // Making room never removes a client registered within the last hour, nor one whose consent form an administrator
+    // has open (however long ago it registered); the oldest unused ones go first.
+    $db->query("DELETE FROM {$table}");
+    $waiting = it90_client(['client_name' => 'Waiting For Consent']);
+    $db->query($db->prepare("UPDATE {$table} SET created_at = %d WHERE client_id = %s", $now - 5000, $waiting['client_id']));
+    [, $challenge] = it90_pkce();
+    $screen = it90_screen('admin', it90_query($waiting['client_id'], $challenge));
+    eq(200, $screen->status);
+    $fill = function (string $name, int $count, int $age, int $authorized) use ($db, $table, $now): void {
+        for ($i = 0; $i < $count; $i++) {
+            $db->insert($table, ['client_key' => hash('sha256', $name . $i), 'client_id' => 'divi5-' . md5($name . $i), 'kind' => 'dcr', 'name' => $name . ' ' . $i,
+                'redirect_uris' => '[]', 'created_at' => $now - $age - $i, 'authorized_at' => $authorized, 'ip_hash' => '']);
+        }
+    };
+    $fill('Recent', 30, 1800, 0);
+    $fill('Old', 175, 4000, 0);
+    eq(201, it90_register(['client_name' => 'Newest'])->status);
+    $names = array_column(it90_rows('clients'), 'name');
+    ok(count($names) <= 200, 'at most 200 clients, found ' . count($names));
+    in_list('Waiting For Consent', $names, 'the client with an open consent form stays');
+    eq(30, count(preg_grep('/^Recent /', $names)), 'clients of the last hour stay');
+    eq(125, count(preg_grep('/^Old /', $names)), 'the 50 oldest unused clients made room');
+    in_list('Old 0', $names, 'the newest of the old ones stay');
+    not_in_list('Old 174', $names, 'the oldest go');
+    $done = it90_answer('admin', it90_form($screen), 'allow');
+    eq(302, $done->status, 'the open consent form still works');
+    ok(isset(it90_back($done)['code']));
+    // Nothing older than an hour to remove: registration is refused, the recent clients stay.
+    $db->query("DELETE FROM {$table}");
+    $fill('Recent', 55, 1800, 0);
+    $fill('Approved', 145, 4000, $now);
+    eq(503, it90_register(['client_name' => 'No room for now'])->status);
+    eq(55, count(preg_grep('/^Recent /', array_column(it90_rows('clients'), 'name'))), 'no recent client was evicted');
+    $db->query("DELETE FROM {$table}");
+    $db->query("DELETE FROM {$db->prefix}divi5_mcp_oauth_tokens");
+    $fill('Fill', 195, 4000, 0);
+    $db->query("UPDATE {$table} SET authorized_at = {$now} - 4000 WHERE name IN ('Fill 0', 'Fill 1', 'Fill 2', 'Fill 3', 'Fill 4')");
 
     // Full of approved clients: registration is refused instead of growing.
     $db->query("UPDATE {$table} SET authorized_at = {$now}, created_at = {$now} - 4000");

@@ -92,8 +92,9 @@ final class ClientDirectory
         if ($ip === null) {
             return 'The client metadata URL does not resolve to a public address.';
         }
-        $pin = function ($handle) use ($host, $ip) {
-            curl_setopt($handle, CURLOPT_RESOLVE, [$host . ':443:' . $ip]);
+        $pinned = false;
+        $pin = function ($handle) use ($host, $ip, &$pinned) {
+            $pinned = curl_setopt($handle, CURLOPT_RESOLVE, [$host . ':443:' . $ip]);
             if (defined('CURLOPT_PROTOCOLS') && defined('CURLPROTO_HTTPS')) {
                 curl_setopt($handle, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS);
             }
@@ -111,6 +112,15 @@ final class ClientDirectory
             ]);
         } finally {
             remove_action('http_api_curl', $pin, 99);
+        }
+        // The fixture of the test stack answers instead of cURL and says whether to count that as pinned.
+        if (defined('DIVI5_MCP_TESTING')) {
+            $pinned = (bool) apply_filters('divi5_mcp_oauth_pinned', $pinned, $host);
+        }
+        // Another transport than cURL (or a failed pin) may have connected to an address that was not checked:
+        // whatever came back is not used.
+        if (!$pinned) {
+            return 'The client metadata document was not fetched over a connection this site could pin to a checked address, so it is not used. Switch off "Apps may identify themselves with a metadata document" under Settings > Divi 5 MCP and connect the app again; it then registers itself instead.';
         }
         if (is_wp_error($response)) {
             return 'The client metadata document could not be fetched. If this server cannot make outgoing https requests, switch off "Apps may identify themselves with a metadata document" under Settings > Divi 5 MCP and connect the app again; it then registers itself instead.';

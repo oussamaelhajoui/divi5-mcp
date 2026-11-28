@@ -29,6 +29,77 @@ function it93_fetches(): int
     return (int) get_option('it_oauth_fetches', 0);
 }
 
+/**
+ * Other spellings of the plugin's routes that WordPress still routes to the same handlers: another case, and a line
+ * break after the route. The switches must hold for all of them.
+ *
+ * @param array{client_id: string, access: string, refresh: string} $c a live connection
+ * @param string $uploadToken a valid upload-link token
+ * @param bool $mcpOff true: MCP access is off (everything 403); false: only OAuth is off (OAuth routes 404)
+ */
+function it93_other_spellings(array $c, string $uploadToken, bool $mcpOff): void
+{
+    $nl = '%0A';
+    $list = it_json(['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list']);
+    $json = ['Content-Type: application/json'];
+    $form = ['Content-Type: application/x-www-form-urlencoded'];
+    $basic = array_merge($json, it_auth('admin'));
+    $bearer = array_merge($json, ['Authorization: Bearer ' . $c['access']]);
+
+    foreach (['/wp-json/divi5-mcp/v1/MCP', '/wp-json/DIVI5-MCP/V1/Mcp', '/?rest_route=/divi5-mcp/v1/mcp' . $nl, '/?rest_route=/Divi5-Mcp/v1/MCP' . $nl] as $path) {
+        $r = it_http('POST', $path, $list, $basic);
+        if ($mcpOff) {
+            eq(403, $r->status, 'application password on ' . $path . ': ' . substr($r->raw, 0, 200));
+            eq('divi5_mcp_disabled', $r->json['code'] ?? null, $path);
+        } else {
+            eq(200, $r->status, 'application passwords keep working on ' . $path);
+        }
+        ok(!$mcpOff || !isset($r->json['result']), 'no tool list on ' . $path);
+        $r = it_http('POST', $path, $list, $bearer);
+        ok($r->status === 401 || $r->status === 403, 'bearer token on ' . $path . ': ' . $r->status);
+        ok(!isset($r->json['result']), 'no tool list for a bearer token on ' . $path);
+    }
+    if ($mcpOff) {
+        foreach (['/wp-json/divi5-mcp/v1/UPLOAD', '/wp-json/divi5-mcp/v1/Upload', '/?rest_route=/divi5-mcp/v1/upload' . $nl] as $path) {
+            $r = it_http('POST', $path, '', ['X-Divi5-Upload-Token: ' . $uploadToken]);
+            eq(403, $r->status, 'a valid upload link on ' . $path . ': ' . substr($r->raw, 0, 200));
+            eq('divi5_mcp_disabled', $r->json['code'] ?? null, $path);
+        }
+    }
+    $expected = $mcpOff ? 403 : 404;
+    $clients = count(it90_rows('clients'));
+    $registration = it_json(['client_name' => 'Around the switch', 'redirect_uris' => [IT90_CALLBACK]]);
+    $refresh = http_build_query(['grant_type' => 'refresh_token', 'refresh_token' => $c['refresh'], 'client_id' => $c['client_id']]);
+    $revoke = http_build_query(['token' => $c['refresh']]);
+    $bases = ['/wp-json/divi5-mcp/v1/OAuth/', '/wp-json/divi5-mcp/v1/OAUTH/', '/?rest_route=/divi5-mcp/v1/oauth/'];
+    foreach ($bases as $i => $base) {
+        $end = $i === 2 ? $nl : '';
+        $upper = $i === 1;
+        $name = function (string $route) use ($upper, $end): string {
+            return ($upper ? strtoupper($route) : $route) . $end;
+        };
+        $r = it_http('POST', $base . $name('register'), $registration, $json);
+        eq($expected, $r->status, $base . $name('register') . ': ' . substr($r->raw, 0, 200));
+        ok(!isset($r->json['client_id']), 'no client from ' . $base);
+        $r = it_http('POST', $base . $name('token'), $refresh, $form);
+        eq($expected, $r->status, $base . $name('token') . ': ' . substr($r->raw, 0, 200));
+        ok(!isset($r->json['access_token']), 'no token from ' . $base);
+        $r = it_http('POST', $base . $name('revoke'), $revoke, $form);
+        eq($expected, $r->status, $base . $name('revoke'));
+        foreach (['protected-resource', 'authorization-server', '.well-known/openid-configuration', 'jwks'] as $document) {
+            $r = it_http('GET', $base . $name($document));
+            eq($expected, $r->status, $base . $name($document));
+            ok(!isset($r->json['resource']) && !isset($r->json['issuer']) && !isset($r->json['keys']), 'no metadata from ' . $base . $name($document));
+        }
+        $r = it_http('GET', $base . $name('authorize') . ($i === 2 ? '&' : '?') . 'client_id=x');
+        eq($expected, $r->status, $base . $name('authorize'));
+        ok(!isset($r->headers['location']), 'no forward to the consent screen from ' . $base);
+    }
+    eq($clients, count(it90_rows('clients')), 'nothing was registered');
+    eq(1, count(it90_rows('grants')), 'the connection was not revoked');
+    eq(1, count(it90_rows('tokens', "kind = 'refresh' AND used_at = 0")), 'the refresh token was not used');
+}
+
 scenario('oauth.master_switch', function () {
     it90_reset();
     $c = it90_connect();
@@ -38,6 +109,12 @@ scenario('oauth.master_switch', function () {
     eq(403, it93_switches(['oauth' => '1'], 'admin', 'abcdef1234')->status, 'no valid nonce');
     eq(200, rpc('admin', 'tools/list')->status, 'still on');
 
+    $uploadToken = (string) ok_call('admin', 'get_upload_link')->data['token'];
+    // While it is on, the other spellings reach the same handlers (so the checks further down mean something).
+    eq(200, it_http('POST', '/wp-json/divi5-mcp/v1/MCP', it_json(['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list']), array_merge(['Content-Type: application/json'], it_auth('admin')))->status);
+    eq(200, it_http('POST', '/?rest_route=/divi5-mcp/v1/mcp%0A', it_json(['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list']), array_merge(['Content-Type: application/json'], it_auth('admin')))->status);
+    eq(200, it_http('GET', '/wp-json/divi5-mcp/v1/OAuth/protected-resource')->status);
+    eq(200, it_http('GET', '/?rest_route=/divi5-mcp/v1/oauth/jwks%0A')->status);
     // Off: one clear error for every caller and every endpoint.
     eq(302, it93_switches(['oauth' => '1'], 'admin', $nonce)->status);
     try {
@@ -67,6 +144,8 @@ scenario('oauth.master_switch', function () {
         lacks($r->raw, 'value="allow"');
         $page = it91_settings_page();
         has($page->raw, 'MCP access is switched off.');
+        // The switch is enforced in the handlers: no other spelling of a route gets around it.
+        it93_other_spellings($c, $uploadToken, true);
     } finally {
         eq(302, it93_switches(['mcp_access' => '1', 'oauth' => '1', 'documents' => '1'])->status);
     }
@@ -105,6 +184,8 @@ scenario('oauth.oauth_switch', function () {
         $page = it91_settings_page();
         has($page->raw, 'Connecting without an application password is switched off.');
         has($page->raw, 'claude mcp add --transport http divi5', 'the application-password instructions stay');
+        // Other spellings of the OAuth routes are off too; application passwords keep working on any spelling.
+        it93_other_spellings($c, '', false);
     } finally {
         eq(302, it93_switches(['mcp_access' => '1', 'oauth' => '1', 'documents' => '1'])->status);
     }
@@ -217,6 +298,18 @@ scenario('oauth.client_metadata_documents', function () {
         lacks($s->raw, 'value="allow"', $why);
     }
 
+    // A good document that did not come over a connection pinned to the checked address (WordPress used another
+    // transport than cURL): not used.
+    it93_documents([IT93_DOC_HOST => ['ip' => '93.184.216.34', 'body' => it_json($document), 'unpinned' => true]]);
+    $s = it90_screen('admin', it90_query(IT93_DOC_URL, $challenge));
+    eq(400, $s->status, 'unpinned fetch');
+    has($s->raw, 'could pin to a checked address');
+    lacks($s->raw, 'value="allow"');
+    lacks($s->raw, 'Document App', 'nothing from the document is shown');
+    eq(1, it93_fetches());
+    it93_documents([IT93_DOC_HOST => ['ip' => '93.184.216.34', 'body' => it_json($document)]]);
+    eq(200, it90_screen('admin', it90_query(IT93_DOC_URL, $challenge))->status, 'the refusal was not cached');
+
     // Addresses that are never fetched (server-side request forgery): no request leaves, whatever the name says.
     $internal = ['10.0.0.5', '127.0.0.1', '169.254.169.254', '192.168.1.1', '172.17.0.1', '100.64.0.1', '0.0.0.0'];
     foreach ($internal as $ip) {
@@ -289,6 +382,26 @@ scenario('oauth.pruning_and_uninstall', function () {
     eq(0, count(it90_rows('tokens', 'expires_at < ' . ($now - 600))), 'expired tokens are gone');
     eq(1, count(it90_rows('tokens', "kind = 'refresh' AND used_at > 0")), 'the refresh token just rotated stays known, so its reuse is noticed');
     eq(200, it90_rpc($r->json['access_token'], 'tools/list')->status);
+
+    // When creating the tables failed, callers without a login cannot make the site try again and again: for ten
+    // minutes nothing is created, and everything that needs the tables answers "no".
+    foreach (['tokens', 'grants', 'clients'] as $table) {
+        $db->query("DROP TABLE IF EXISTS {$db->prefix}divi5_mcp_oauth_{$table}");
+    }
+    set_transient('divi5_mcp_oauth_install_failed', 1, 600);
+    $none = function () use ($db): int {
+        return count((array) $db->get_col($db->prepare('SHOW TABLES LIKE %s', $db->esc_like($db->prefix . 'divi5_mcp_oauth_') . '%')));
+    };
+    $r = it90_token(['grant_type' => 'refresh_token', 'refresh_token' => 'd5r_' . str_repeat('A', 43), 'client_id' => 'x']);
+    eq('invalid_grant', $r->json['error'] ?? null);
+    eq(401, it90_rpc('d5a_' . str_repeat('A', 43), 'tools/list')->status);
+    $r = it90_register();
+    eq(503, $r->status, 'registration says no: ' . $r->raw);
+    eq(0, $none(), 'no table was created while the failure is remembered');
+    eq(200, rpc('admin', 'tools/list')->status, 'application passwords do not need the tables');
+    delete_transient('divi5_mcp_oauth_install_failed');
+    eq(201, it90_register()->status, 'afterwards the tables are created on first use');
+    eq(3, $none());
 
     // uninstall.php removes every table and option of this feature.
     $source = (string) file_get_contents(WP_PLUGIN_DIR . '/divi5-mcp/uninstall.php');

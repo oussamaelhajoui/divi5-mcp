@@ -118,6 +118,8 @@ final class ConsentScreen
         }
         $fields = AuthorizeRules::fields(wp_unslash($_GET));
         $client = self::checked($fields);
+        // A consent in progress: the client must not be pruned to make room while this form is open.
+        OAuthStore::touchClient($client['id']);
         $user = wp_get_current_user();
         $shownAt = time();
         $host = RedirectUri::displayHost($fields['redirect_uri']);
