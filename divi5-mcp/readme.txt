@@ -1,15 +1,16 @@
 === Divi 5 MCP ===
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 0.13.0
+Stable tag: 0.14.0
 License: GPL-2.0-or-later
 
 Lets AI assistants such as Claude Code and Codex build and manage a Divi 5 site through the Model Context Protocol.
 
 == Description ==
 
-The plugin adds one REST endpoint that speaks the Model Context Protocol. An AI client connects with a WordPress
-application password and acts as that user. Tools are grouped; dangerous groups are off by default and every
+The plugin adds one REST endpoint that speaks the Model Context Protocol. An AI client connects either through a consent
+screen in wp-admin (the administrator clicks Allow; no password is shared) or with a WordPress application password,
+and acts as that user. Tools are grouped; dangerous groups are off by default and every
 dangerous change needs a preview and a confirmation. Settings, the connect command and the audit log are under
 Settings > Divi 5 MCP.
 
@@ -18,11 +19,13 @@ Settings > Divi 5 MCP.
 Besides Divi 5 itself, the tools work with these plugins (the version is the one the integration was tested with). A plugin that is not active is simply reported as such.
 
 * 301 Redirects (2.85): List redirects with problems (loops, chains, duplicates, dead targets, hidden pages), add, change, delete and import them with validation and table snapshots, read the 404 log without visitor data, suggest redirects from it and test whether a redirect really fires.
+* Advanced Custom Fields (6.8.12): Lists, creates, changes, deletes and restores field groups from a checked definition; reads and sets the field values of a post (switched off by default); gives the Divi dynamic-content token for a field.
 * All in One SEO (5.0.6.1): Per-page SEO fields (title, description, focus and additional keyphrases, canonical, social fields, noindex/nofollow), the SEO audit, and the site-wide basics (home title and description, organization, social profiles, default social image).
 * Gravity Forms (3.2.3.1 (built from the public documentation, not run against the plugin itself)): List, read, create and change forms (fields, settings, notifications, confirmations) with snapshots, switch forms on and off, read entry counts and (in a group that is off by default) masked entries, change plugin settings from a closed list, and audit the forms. Written against the documented GFAPI and tested with a stand-in; not yet run against the real plugin.
 * Gravity Forms Google Analytics Add-On (2.4.1 (built from the public documentation, not run against the plugin itself)): Show whether the add-on is connected and in which mode, list the feeds per form and create or change a feed (name, event parameters, conditional logic) with a snapshot. Connecting Google stays with the site owner. Not yet run against the real add-on.
 * GTM4WP (Google Tag Manager for WordPress) (2.1.1): Reads and changes every setting of its settings screens (containers, placement, data layer, events, integrations, consent mode) through the plugin's own settings code, with snapshots to undo; environment parameters and the Google Data Manager stay with the owner.
 * Rank Math (1.0.283): Per-page SEO fields (focus keyphrase plus up to four additional ones), the SEO audit, the site-wide basics, the settings of the free plugin (modules, general settings, titles and meta, sitemap) with snapshots and restore, and the redirects of its Redirections module. Rank Math PRO features are not changed and were not tested.
+* Secure Custom Fields (6.9.10): Lists, creates, changes, deletes and restores field groups from a checked definition; reads and sets the field values of a post (switched off by default); gives the Divi dynamic-content token for a field.
 * Site Kit by Google (1.192.0): Shows which Google modules are connected and their IDs, finds double or missing tags on the front page, switches snippet placement, excluded users, consent mode and conversion tracking, and reads Search Console and Analytics reports through Site Kit; accounts, properties and tokens stay with the owner.
 * SiteGround Security Optimizer (1.7.1): Reads and changes the site-security settings and restores them; login security stays with the site owner.
 * SiteGround Speed Optimizer (7.8.6): Reads and changes caching, front-end and media settings with profiles tuned for Divi 5, purges the cache, restores earlier settings.
@@ -34,6 +37,9 @@ Besides Divi 5 itself, the tools work with these plugins (the version is the one
 * Yoast SEO (28.9): Per-page SEO fields (one focus keyphrase; additional keyphrases are a Premium feature and are reported as not supported), the SEO audit, the site-wide basics and the settings of the free plugin (site features, site basics, site representation, verification codes, content types, taxonomies, archives, RSS, breadcrumbs, crawl optimization, llms.txt) with snapshots and restore. Yoast SEO Premium features are not changed and were not tested.
 
 == Changelog ==
+
+= 0.14.0 =
+Connect without an application password: Claude, ChatGPT, Claude Code, Codex and Cursor can connect with only the MCP address; an administrator approves on a consent screen, and Settings > Divi 5 MCP lists the connected apps with a Revoke button and has a master switch for all MCP access. Application passwords keep working. New tools: canvases (side panels, popups, mobile menus), clean-up of unused presets and variables, icon search, lock and duplicate a module, Divi components and slots, Advanced Custom Fields and Secure Custom Fields, moving a design from one site to another, and check_page_ready, the check before a page goes live. The guide knows Divi 5.3 to 5.18 and all seven breakpoints.
 
 = 0.13.0 =
 The SEO tools now follow the SEO plugin of the site: Yoast SEO and Rank Math next to All in One SEO, including their settings. New integrations: WP Mail SMTP, WP Activity Log, Wordfence Security, Site Kit by Google, GTM4WP, Gravity Forms with its Google Analytics add-on, 301 Redirects and SVG Support. The supported plugins are listed here, in the details window and on Settings > Divi 5 MCP.

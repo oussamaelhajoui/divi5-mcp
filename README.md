@@ -51,6 +51,21 @@ Krijg je een 401, dan haalt de host de aanmeldheader weg. Zet dan in `.htaccess`
 SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 ```
 
+### Koppelen zonder applicatiewachtwoord (vanaf 0.14)
+
+Op een site met https kan een AI-app ook koppelen met alleen het adres `https://JOUW-SITE.nl/wp-json/divi5-mcp/v1/mcp`. De browser opent wp-admin, je logt in als beheerder en klikt op **Toestaan**. Er wordt geen wachtwoord gedeeld.
+
+```powershell
+claude mcp add --transport http divi5-JOUWSITE https://JOUW-SITE.nl/wp-json/divi5-mcp/v1/mcp
+```
+
+Kies daarna in Claude Code `/mcp`, de server, en **Authenticate**. Voor Claude op het web en de desktop-app, ChatGPT, Codex en Cursor staan de stappen op **Instellingen → Divi 5 MCP → Connect an app**.
+
+- **Connected apps** toont elke gekoppelde app met een knop om de toegang in te trekken.
+- **MCP access** zet alle toegang in één keer uit, ook die met een applicatiewachtwoord.
+- Een app krijgt de rechten van de beheerder die op Toestaan klikte, binnen de toolgroepen die op de site aanstaan.
+- Dit werkt niet op een site zonder https of met "gewone" permalinks; gebruik dan een applicatiewachtwoord.
+
 ## 3. Meerdere websites tegelijk
 
 Er zijn twee manieren. De eerste is de veiligste.
@@ -136,6 +151,16 @@ Nieuwe pagina's zijn altijd concepten. Wijzigingen aan een gepubliceerde pagina 
 | Tekstbestanden | `llms.txt`, `llms-full.txt`, `humans.txt`, `security.txt` en `ads.txt` via WordPress, zonder bestanden in de webroot; een echt bestand gaat altijd voor; controle van robots.txt en sitemap |
 | Foutlog | de PHP-foutlog van de site (alleen binnen de WordPress-map, zonder paden, e-mailadressen en sleutels) en meldingen die tijdens een tool-aanroep ontstaan |
 | Lighthouse | volledige PageSpeed-rapporten in delen (scores, kansen, console, netwerk, toegankelijkheid, SEO) met per fout de tool die het oplost; Divi-prestatie-instellingen en een diagnose van "eerst standaardstijlen, dan het ontwerp" |
+| Koppelen zonder wachtwoord (0.14) | Claude, ChatGPT, Claude Code, Codex en Cursor koppelen met alleen het adres; een beheerder klikt in wp-admin op Toestaan. Verbonden apps zijn per stuk in te trekken en er is een hoofdschakelaar voor alle toegang |
+| Canvas (0.14) | zijpanelen, pop-ups en mobiele menu's bekijken, maken, wijzigen, dupliceren en naar de prullenbak, met de interactie die ze opent |
+| Opruimen (0.14) | ongebruikte presets, variabelen en kleuren vinden en na een proef verwijderen; terug te zetten |
+| Iconen (0.14) | iconen zoeken op trefwoord, ook in eigen collecties van de Icon Manager |
+| Vergrendelen en dupliceren (0.14) | een module vergrendelen, ontgrendelen of dupliceren; een vergrendelde module wordt niet gewijzigd zonder `force` |
+| Components en Slots (0.14) | herbruikbare onderdelen van Divi 5.15+ bekijken en invoegen; de paginatools weigeren een wijziging die een onderdeel breekt |
+| Eigen velden (0.14) | veldgroepen en veldwaarden van Advanced Custom Fields en Secure Custom Fields |
+| Overzetten (0.14) | variabelen, presets, bibliotheek, Theme Builder, ontwerpsysteem en veldgroepen exporteren en op een andere site inlezen, eerst als proef; **staat standaard uit** (groep `transfer`) |
+| Oplevercontrole (0.14) | `check_page_ready`: links naar "#", knoppen zonder doel, lege modules, voorbeeldtekst en tijdelijke afbeeldingen, voordat een pagina live gaat |
+| Schermbreedtes (0.14) | alle zeven schermbreedtes van Divi 5; `site_info` toont welke op de site aanstaan |
 
 ### Ondersteunde plugins
 
@@ -158,6 +183,8 @@ Naast Divi 5 zelf werkt de plugin met de plugins hieronder. De versie is die waa
 | Gravity Forms Google Analytics Add-On | 2.4.1 | Koppelingsstatus en feeds per formulier bekijken en wijzigen. **Nog niet tegen de echte add-on gedraaid** |
 | 301 Redirects | 2.85 | Redirects bekijken met problemen (lussen, ketens, dode doelen), toevoegen, wijzigen, verwijderen, importeren, 404-lijst, en testen of een redirect echt afgaat |
 | SVG Support | 2.6.4 | SVG-uploads via de mediatool, instellingen wijzigen met bevestiging voor alles wat de veiligheid verlaagt, controle van SVG-bestanden op scripts |
+| Advanced Custom Fields | 6.8.12 | Veldgroepen bekijken, maken, wijzigen, verwijderen en terugzetten; veldwaarden van een pagina lezen en zetten (groep `acf_values`, standaard uit); de koppeling van een veld aan dynamische inhoud in Divi |
+| Secure Custom Fields | 6.9.10 | Hetzelfde als bij Advanced Custom Fields |
 
 De handleiding die de AI leest (`get_authoring_guide`) bestaat uit een kern en losse onderwerpen. De AI haalt een onderwerp op wanneer hij het nodig heeft.
 
