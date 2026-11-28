@@ -9,7 +9,7 @@ The goal is a page a designer would sign: a clear idea, strong typography, real 
 
 ## 1. Prepare (never skip)
 
-1. `site_info`: are the page tools available? which plugins? **State the `site_url` you are about to work on.** If more than one divi5 server is connected (tool names differ by server name), use the one the user named; if they named none or it is ambiguous, ask. Never guess, and never mix servers within one task.
+1. `site_info`: are the page tools available? which plugins? which Divi version, and which `breakpoints` are enabled (Divi 5 knows seven; most sites use phone, tablet and desktop)? **State the `site_url` you are about to work on.** If more than one divi5 server is connected (tool names differ by server name), use the one the user named; if they named none or it is ambiguous, ask. Never guess, and never mix servers within one task.
 2. `get_authoring_guide`: read it fully. It holds this site's real attribute paths, design rules, design system and SEO numbers. Do not guess attribute paths. It ends with a list of topics (Theme Builder, variables, cache, translations, ...): before using the tools of a topic, call `get_authoring_guide` with that `topic`.
 3. `get_site_profile`. Empty? Ask (business, audience, area, tone) and `set_site_profile`.
 4. `get_design_system`. Not configured? Propose colours, two or three Google Fonts with character, a type scale and spacing; agree with the user; `set_design_system`. Never invent brand colours silently.
@@ -24,6 +24,8 @@ Read [design-principles.md](design-principles.md) first. When the user has given
 3. **Concept test**: could this page belong to any other business in any other town? Then it is generic. Add the trade, the place, real work, real facts.
 4. **Copy first**: write every heading, paragraph and button label.
 5. **Section plan**: purpose, content, layout family and background per section. At least four different layout families; no more than two image-and-text splits in a row; show the plan when the brief is open-ended.
+
+**The user brings a Figma design** (a frame link or an image): the design is the direction. Read [figma-to-divi.md](figma-to-divi.md) and follow its steps instead of 1–5. The server does not read Figma, you do; and the result is the design in Divi's terms, not a pixel copy. Say both before you start.
 
 ## 3. Images
 
@@ -47,6 +49,9 @@ Divi 5 can do far more than the examples use. Use it with intent:
 - **Layout**: flex and grid, nested rows, asymmetry, images that break the column.
 - **Motion**: entrance animation, scroll effects, sticky, transforms, hover transitions. Every movement needs a reason; 150–250ms ease-out for hover; one entrance moment per page.
 - **Shapes**: organic blob photos, arches, slanted edges, soft fades, section dividers. Recipes that pass the CSS filter are in [shapes.md](shapes.md). One shape language per page, one or two shaped images at most, calm rather than playful; give the module a CSS class and put the recipe in page CSS.
+- **Native first**: the `divi_features` guide topic lists what this site's Divi version does without CSS or a code module (aspect ratio, gradient text, backdrop blur, timeline, table of contents, tooltip, charts, ...), and what it does not have yet. On an older Divi the `divi_bugs` topic lists what to work around.
+- **Breakpoints**: give values only at breakpoints the site has enabled (`site_info`, the `breakpoints` topic); the server warns about the others, and Divi prints no styles for them.
+- **Popups, off-canvas panels and mobile menus** are canvases with an interaction, not page CSS or scripts: read the `canvas` guide topic when the server lists it. **Icons**: find one with `search_icons` when the server has it; do not guess an icon code.
 - **Page CSS** (`set_page_css`): only for what attributes cannot express, such as fluid type with `clamp()`, subtle textures, custom underlines, aspect ratios. Never for layout attributes can do. Never JavaScript.
 
 For animation, scroll effects, sticky, transforms, hover, shadows and dividers start from `get_effect_recipe`; it returns the attribute shape for this site's Divi.
@@ -64,7 +69,7 @@ Before using any other group, get its exact shape: `get_attribute_reference` (co
 
 1. `get_preview_link`.
 2. Open it in a real browser with whatever you have: a browser or preview tool, Playwright, or the `playwright-cli` skill.
-3. Screenshot at **1440px** and **390px**. Inspect the images, not the HTML.
+3. Screenshot at **1440px** and **390px**, and at one width inside every other breakpoint the site has enabled (tablet: about 800px). Inspect the images, not the HTML.
 4. Go through [checklist.md](checklist.md), then score the rubric in design-principles.md.
 5. Fix every defect of the round in one batch, then look again. Stop after 3 rounds, or when a round fixes nothing, and report what remains.
 
@@ -92,7 +97,9 @@ After changes to a published page, menu or template, `purge_cache` for that page
 
 ## 10. Finish honestly
 
-Report: what was built, the preview link, what you checked visually and at which widths, the rubric scores, the audit result, and what you did not verify. Pages stay drafts; publish only when the user says so. Undo: `list_versions` / `restore_version`; `restore_page_css` for CSS.
+Last check before you report, and again before anything is published: `check_page_ready` (with `include_theme_builder: true` when you built or changed the header or footer). It lists dead links, buttons without a link, empty modules, placeholder texts and images, images without alt text and a contact form without a recipient. Fix every error and run it again; `ready` must be true.
+
+Report: what was built, the preview link, what you checked visually and at which widths, the rubric scores, the audit result, the delivery check result, and what you did not verify. Pages stay drafts; publish only when the user says so. Undo: `list_versions` / `restore_version`; `restore_page_css` for CSS.
 
 ## Red flags
 
@@ -112,6 +119,8 @@ Report: what was built, the preview link, what you checked visually and at which
 | "Custom CSS will fix the layout quickly." | Attributes first. CSS only for what they cannot do. |
 | "SEO can wait until the page is approved." | Every page: `set_seo`, `audit_seo`, no fails. |
 | "Publishing saves the user a step." | Drafts only until told otherwise. |
+| "It looked fine, so it can go live." | `check_page_ready` first: a "#" link or a form without a recipient does not show in a screenshot. |
+| "I'll rebuild the Figma frame pixel for pixel." | Not promised. Same structure, colours, type and spacing; list what differs. |
 | "A hex colour is quicker than the variable." | Use the reference; a hex freezes the page out of the palette. |
 | "The header change is small, I'll just write it." | Dry run, show, wait for yes, then write with the plan_token. |
 | "The preview came with a confirmation code, so I can send it straight back." | Show the preview to the user and wait for their go-ahead in chat first. |
