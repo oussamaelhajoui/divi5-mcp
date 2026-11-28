@@ -137,6 +137,7 @@ final class ContentTools extends AbstractToolProvider
                 'layout' => $layoutSchema,
                 'expected_content_hash' => ['type' => 'string', 'description' => 'Required. The content_hash from your latest get_page call (or from the previous write response). If the page changed since, nothing is saved.'],
                 'allow_empty' => ['type' => 'boolean', 'description' => 'Set true to allow an empty layout (removes all content). Default false: an empty layout is refused.'],
+                'force' => ['type' => 'boolean', 'description' => 'true: replace the page even though that removes or alters a Divi component instance, or removes a slot from a component. Default false: refused.'],
             ],
             ['post_id', 'layout', 'expected_content_hash'],
             'pages',
@@ -302,7 +303,7 @@ final class ContentTools extends AbstractToolProvider
                 'content_hash' => $layout->contentHash(),
                 'wrapped' => $layout->isWrapped(),
                 'outline' => $outline,
-            ] + PageStore::urls((int) $post->ID);
+            ] + ComponentTools::pageNote($layout) + PageStore::urls((int) $post->ID);
         });
     }
 
@@ -373,6 +374,7 @@ final class ContentTools extends AbstractToolProvider
                 $warnings[] = 'The previous content was not a Divi 5 layout and has been replaced entirely.';
             }
             $layout->replaceRoots($nodes, $wrap);
+            ComponentTools::assertIntact($before, $layout, $args);
 
             $report = PageStore::save($post, $layout, $before);
 

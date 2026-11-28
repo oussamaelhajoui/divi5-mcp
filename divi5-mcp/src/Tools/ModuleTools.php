@@ -33,7 +33,7 @@ final class ModuleTools extends AbstractToolProvider
         $expectedContent = ['type' => 'string', 'description' => 'The content_hash from your latest get_page call or the previous write response. Required (for module edits expected_hash may be passed instead).'];
         $expectedHash = ['type' => 'string', 'description' => 'The module\'s hash from get_page or a previous write response. Required unless expected_content_hash is passed.'];
         $index = ['type' => 'integer', 'description' => 'Position among the siblings, 0 = first. -1 (default) = last.'];
-        $force = ['type' => 'boolean', 'description' => 'true: go ahead although the module (or a module around it) is locked in Divi. Without it a locked module is not changed. Default false.'];
+        $force = ['type' => 'boolean', 'description' => 'true: go ahead although the module (or a module around it) is locked in Divi, or although the change alters or removes a Divi component instance outside its slots or removes a slot from a component (see get_authoring_guide topic "components"). Default false: such a change is refused.'];
 
         $registry->register(new Tool(
             'update_module',
@@ -146,6 +146,7 @@ final class ModuleTools extends AbstractToolProvider
                 }
             }
             $layout->updateAttrs($path, $attrs, $mode === 'replace');
+            ComponentTools::assertIntact($before, $layout, $args);
 
             $report = PageStore::save($post, $layout, $before);
             $report['path'] = $path;
@@ -178,6 +179,7 @@ final class ModuleTools extends AbstractToolProvider
                 self::assertUnlocked($args, $layout, $parent, 'given a new module');
             }
             $newPath = $layout->insert($parent === '' ? null : $parent, ContentTools::intArg($args, 'index', -1), $node);
+            ComponentTools::assertIntact($before, $layout, $args);
 
             $report = PageStore::save($post, $layout, $before);
             $report['path'] = $newPath;
@@ -204,6 +206,7 @@ final class ModuleTools extends AbstractToolProvider
                 self::assertUnlocked($args, $layout, $to, 'given the moved module');
             }
             $newPath = $layout->move($path, $to === '' ? null : $to, ContentTools::intArg($args, 'index', -1));
+            ComponentTools::assertIntact($before, $layout, $args);
 
             $report = PageStore::save($post, $layout, $before);
             $report['path'] = $newPath;
@@ -230,6 +233,7 @@ final class ModuleTools extends AbstractToolProvider
             $deleted = ['path' => $path, 'module' => (string) $node->name, 'hash' => $hash];
 
             $layout->delete($path);
+            ComponentTools::assertIntact($before, $layout, $args);
 
             $report = PageStore::save($post, $layout, $before);
             $report['deleted_module'] = $deleted;

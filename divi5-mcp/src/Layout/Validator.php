@@ -157,6 +157,23 @@ final class Validator
             $name = (string) $node->name;
             $label = '(' . $name . '): ';
 
+            // A component instance stands for the module it references; Divi owns its snapshot, only the slot
+            // content is the page's own and is checked like any other module.
+            if ($name === Components::REF) {
+                $problem = Components::referenceError($node);
+                $stands = Components::referencedModule($node);
+                if ($problem === null && $stands !== null) {
+                    $problem = self::structureError($stands, $parentName, $catalog, $parent);
+                }
+                if ($problem !== null) {
+                    $out['errors'][] = [$path, $label . $problem];
+                }
+                foreach (Components::filledSlots($node, $path) as $slot) {
+                    self::walk(self::blocks($slot['node']->children), $slot['node'], $slot['path'] . '.', $catalog, $out, $bg);
+                }
+                continue;
+            }
+
             $structure = self::structureError($name, $parentName, $catalog, $parent);
             if ($structure !== null) {
                 $out['errors'][] = [$path, $label . $structure];
