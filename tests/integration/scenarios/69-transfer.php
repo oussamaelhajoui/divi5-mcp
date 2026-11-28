@@ -152,7 +152,9 @@ scenario('transfer.export_and_chunks', function () {
     it69_with(function () {
         $design = it69_design();
         $export = ok_call('admin', 'export_design_bundle', ['chunk_size' => 2000])->data;
-        eq(['variables' => 9, 'presets' => 2, 'library' => 3, 'theme_builder' => 2, 'design_system' => 3], $export['parts'], it_show($export));
+        // Library items other scenarios left behind are exported too: only the count of this scenario's own is fixed.
+        ok($export['parts']['library'] >= 3, it_show($export['parts']));
+        eq(['variables' => 9, 'presets' => 2, 'theme_builder' => 2, 'design_system' => 3], array_diff_key($export['parts'], ['library' => 0]), it_show($export));
         eq(2000, $export['chunk_size']);
         ok($export['chunk_count'] > 3, 'a design of this size takes several chunks');
         has(implode(' ', $export['notes']), 'acf_field_groups');
@@ -177,9 +179,9 @@ scenario('transfer.export_and_chunks', function () {
         $parts = $bundle['payload']->parts;
         eq(['variables', 'presets', 'library', 'theme_builder', 'design_system'], array_keys(get_object_vars($parts)));
         eq(1, $parts->library->version);
-        $titles = array_map(function ($item) { return $item->title; }, $parts->library->data);
-        eq(['IT69 Component', 'IT69 Plain section', 'IT69 Uses component'], $titles);
-        eq('global', $parts->library->data[0]->scope);
+        $own = array_values(array_filter($parts->library->data, function ($item) { return strpos($item->title, 'IT69') === 0; }));
+        eq(['IT69 Component', 'IT69 Plain section', 'IT69 Uses component'], array_map(function ($item) { return $item->title; }, $own));
+        eq(['global', 'non_global', 'non_global'], array_map(function ($item) { return $item->scope; }, $own));
         eq(true, $parts->theme_builder->data[0]->default, 'the default template comes first');
         eq('custom', $parts->theme_builder->data[0]->areas->header->mode);
         eq('global', $parts->theme_builder->data[1]->areas->footer->mode);

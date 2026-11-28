@@ -46,7 +46,7 @@ final class ComponentTools extends AbstractToolProvider
                 . "- On a page an instance is a divi/global-layout block. get_page lists them under \"components\" (component id and title, fields this instance overrides, what each slot holds); the block's raw attrs are Divi's snapshot, do not write them by hand.\n"
                 . "- list_components: the components with their slots (slot_id, label) and fields. get_component: one component with its outline, where it is used and what would break it. Check used_on before you change or trash a component.\n"
                 . "- insert_component {post_id, component_id, parent_path, slots: {slot id or label: [modules]}, fields: {\"content.innerContent.desktop.value\": ...}}: adds an instance. Only fields of the component's root module can be set; nested fields are set in the Visual Builder.\n"
-                . "- Editing: modules inside a slot of an instance are yours (update_module, insert_module, delete_module work as usual). Everything else of an instance is synchronized: change the component (it is a library item: get_page on its id) and every instance follows. update_module, insert_module, move_module, delete_module and replace_page refuse a change that would alter or remove an instance, or remove a slot from a component, unless you pass force: true.\n"
+                . "- Editing: modules inside a slot of an instance are yours (update_module, insert_module, delete_module work as usual). Everything else of an instance is synchronized: change the component (it is a library item: get_page on its id) and every instance follows. update_module, insert_module, move_module, delete_module and replace_page refuse a change that would alter or remove an instance, or remove a slot from a component, unless you pass force: true; trash_content refuses a component that still has instances, unless force: true.\n"
                 . "- A slot holds modules (no sections or columns). An empty slot renders nothing.\n"
                 . "- Unverified at runtime: these tools follow the Divi 5.18.2 source; look at get_preview_link after inserting an instance.",
         ]];
@@ -260,6 +260,31 @@ final class ComponentTools extends AbstractToolProvider
         if (count($problems) > 0) {
             throw new ToolException('This change would break a Divi component: ' . implode('; ', $problems) . '. ' . self::FORCE_HINT);
         }
+    }
+
+    /**
+     * Refuses to trash a component that pages still hold instances of, unless the caller passed force: true.
+     * Called by trash_content.
+     */
+    public static function assertUnused(\WP_Post $post, array $args): void
+    {
+        if ((string) $post->post_type !== ComponentStore::POST_TYPE || ContentTools::boolArg($args, 'force', false) || !ComponentStore::isComponent((int) $post->ID)) {
+            return;
+        }
+        $usage = ComponentStore::usage((int) $post->ID);
+        if (count($usage['posts']) === 0) {
+            return;
+        }
+        $where = [];
+        foreach (array_slice($usage['posts'], 0, 10) as $used) {
+            $where[] = sprintf('post %d ("%s") at %s', $used['post_id'], $used['title'], implode(', ', $used['paths']));
+        }
+        throw new ToolException(sprintf(
+            'Library item %d is a Divi component with instances on %d post(s): %s. In the trash it is no longer published, so those instances show nothing. Remove the instances first, or pass force: true. Nothing was changed.',
+            $post->ID,
+            count($usage['posts']),
+            implode('; ', $where)
+        ));
     }
 
     /**

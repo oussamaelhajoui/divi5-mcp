@@ -179,7 +179,7 @@ final class ContentTools extends AbstractToolProvider
         $registry->register(new Tool(
             'trash_content',
             'Moves a page or post to the WordPress trash. It is not deleted permanently and can be restored from the trash in the WordPress admin. Use list_content first to make sure you have the right post_id.',
-            ['post_id' => ['type' => 'integer', 'description' => 'ID of the page or post.']],
+            ['post_id' => ['type' => 'integer', 'description' => 'ID of the page or post.'], 'force' => ['type' => 'boolean', 'description' => 'true: trash a Divi component although pages still hold instances of it (they then show nothing). Default false: refused.']],
             ['post_id'],
             'pages',
             Tool::RISK_WRITE,
@@ -476,6 +476,7 @@ final class ContentTools extends AbstractToolProvider
         if ($post->post_status === 'trash') {
             throw new ToolException(sprintf('Post %d is already in the trash.', $post->ID));
         }
+        ComponentTools::assertUnused($post, $args);
 
         $typeObject = get_post_type_object((string) $post->post_type);
         $singular = $typeObject && isset($typeObject->labels->singular_name) ? strtolower((string) $typeObject->labels->singular_name) : 'post';

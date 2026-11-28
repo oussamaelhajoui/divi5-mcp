@@ -217,6 +217,11 @@ scenario('components.guard_against_breaking', function () {
         eq('0', $moved['path']);
         eq('0', get_page_data('admin', $page)['components'][0]['path']);
 
+        // The component itself cannot go to the trash while a page still shows it.
+        $stillUsed = err_call('admin', 'trash_content', ['post_id' => $component], 'force: true');
+        has($stillUsed->text, 'post ' . $page);
+        eq('publish', get_post_status($component));
+
         // force: true is the explicit opt-in.
         ok_call('admin', 'update_module', ['post_id' => $page, 'path' => '0.0.0.0', 'attrs' => $new, 'expected_content_hash' => $hash(), 'force' => true]);
         has(content_of($page), 'Hacked');
@@ -233,6 +238,15 @@ scenario('components.guard_against_breaking', function () {
         ok_call('admin', 'update_module', ['post_id' => $component, 'path' => '0.0.0.0', 'attrs' => $new, 'expected_content_hash' => $componentHash()]);
         ok_call('admin', 'delete_module', ['post_id' => $component, 'path' => '0.0.0.2', 'expected_content_hash' => $componentHash(), 'force' => true]);
         eq(['it67-body'], get_page_data('admin', $component)['component_slots']);
+
+        // Unused now, the component can be trashed like any library item; a used one only with force.
+        ok_call('admin', 'trash_content', ['post_id' => $component]);
+        wp_cache_flush();
+        eq('trash', get_post_status($component));
+        $other = it67_component('IT67 Forced component', it67_template());
+        it67_insert(it67_page(), $other);
+        err_call('admin', 'trash_content', ['post_id' => $other], 'Nothing was changed');
+        ok_call('admin', 'trash_content', ['post_id' => $other, 'force' => true]);
     } finally {
         it67_off();
     }
