@@ -33,7 +33,7 @@ Requirements: WordPress 6.5+, PHP 7.4+, Divi 5.1+ and HTTPS.
 
 ## Features
 
-The full list of all 251 tools, per group and with what each one does, is in [TOOLS.md](TOOLS.md).
+The full list of all 260 tools, per group and with what each one does, is in [TOOLS.md](TOOLS.md).
 
 **Pages and design**
 - Create and edit pages, insert, move, duplicate and lock modules, restore earlier versions, publish on request.
@@ -194,6 +194,7 @@ Besides Divi 5 itself, the tools work with the plugins below. The version is the
 | Gravity Forms | 3.2.3.1 | List, read, create and change forms (fields, settings, notifications, confirmations) with snapshots, switch forms on and off, read entry counts and (in a group that is off by default) masked entries, change plugin settings from a closed list, and audit the forms. Written against the documented GFAPI and tested with a stand-in; not yet run against the real plugin. |
 | Gravity Forms Google Analytics Add-On | 2.4.1 | Show whether the add-on is connected and in which mode, list the feeds per form and create or change a feed (name, event parameters, conditional logic) with a snapshot. Connecting Google stays with the site owner. Not yet run against the real add-on. |
 | GTM4WP (Google Tag Manager for WordPress) | 2.1.1 | Reads and changes every setting of its settings screens (containers, placement, data layer, events, integrations, consent mode) through the plugin's own settings code, with snapshots to undo; environment parameters and the Google Data Manager stay with the owner. |
+| Offerte Wizard | 1.10.1 | Reads and changes every setting of its settings screen through the plugin's own validation, with snapshots to undo; previews the tracking event the wizard sends, audits the set-up, finds the pages the wizard is on and counts the requests (masked requests in a group that is off by default). The AI key and the update address stay with the owner; a new recipient and personal data in the tracking event need confirmation. |
 | Rank Math | 1.0.283 | Per-page SEO fields (focus keyphrase plus up to four additional ones), the SEO audit, the site-wide basics, the settings of the free plugin (modules, general settings, titles and meta, sitemap) with snapshots and restore, and the redirects of its Redirections module. Rank Math PRO features are not changed and were not tested. |
 | Secure Custom Fields | 6.9.10 | Lists, creates, changes, deletes and restores field groups from a checked definition; reads and sets the field values of a post (switched off by default); gives the Divi dynamic-content token for a field. |
 | Site Kit by Google | 1.192.0 | Shows which Google modules are connected and their IDs, finds double or missing tags on the front page, switches snippet placement, excluded users, consent mode and conversion tracking, and reads Search Console and Analytics reports through Site Kit; accounts, properties and tokens stay with the owner. |
@@ -223,7 +224,7 @@ Besides Divi 5 itself, the tools work with the plugins below. The version is the
 | `settings` | Change general WordPress settings |
 | `theme_files` | Write `functions.php` and `style.css` of the active child theme, with a diff first, a health check afterwards and automatic rollback |
 | `transfer` | Export the design of the site and import one from another site |
-| `acf_values`, `form_entries` | Read data that can be personal: custom field values and masked form entries |
+| `acf_values`, `form_entries`, `offerte_entries` | Read data that can be personal: custom field values, masked form entries and masked quote requests |
 
 **Protected accounts.** The account the AI is connected with, the account of the site's administration e-mail address, and the accounts you tick under "Protected accounts" can never be deleted, demoted, edited or given a new password by the AI.
 

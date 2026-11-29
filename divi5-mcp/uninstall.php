@@ -31,6 +31,7 @@ foreach (is_dir($divi5McpVersions) ? (glob($divi5McpVersions . '/*') ?: []) : []
 delete_option('divi5_mcp_gf_form_snapshots');
 delete_option('divi5_mcp_gf_settings_snapshots');
 delete_option('divi5_mcp_gf_feed_snapshots');
+delete_option('divi5_mcp_offerte_snapshots'); // earlier Offerte Wizard settings, with the recipient address
 // Previous custom field values of posts (set_field_values) can hold personal data; the field group snapshots go with them.
 delete_option('divi5_mcp_acf_value_snapshots');
 delete_option('divi5_mcp_acf_group_snapshots');
