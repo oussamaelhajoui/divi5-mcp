@@ -241,7 +241,7 @@ Inlogbeveiliging van SiteGround Security (tweestapsverificatie, eigen inlogadres
 
 ## 9. Wijzigingen per versie
 
-Wat er in elke versie is veranderd, vanaf 0.1.0, staat in [divi5-mcp/readme.txt](divi5-mcp/readme.txt) onder "Changelog". WordPress toont dezelfde tekst bij de plugin onder "Details bekijken", en elke release op GitHub heeft de notities van die versie.
+Wat er in elke versie is veranderd, vanaf 0.1.0, staat in [CHANGELOG.md](CHANGELOG.md). Dezelfde tekst staat in `divi5-mcp/readme.txt`; WordPress toont die bij de plugin onder "Details bekijken". Een test bewaakt dat beide gelijk blijven.
 
 ## 10. Voor ontwikkelaars
 
@@ -259,6 +259,6 @@ De integratietest kent `-Filter tekst` (alleen scenario's met die tekst in de na
 
 ### Een nieuwe versie uitbrengen
 
-1. Verhoog het versienummer in `divi5-mcp/divi5-mcp.php` (de kop en `DIVI5_MCP_VERSION`) en in `divi5-mcp/readme.txt` (`Stable tag` en een nieuw blok `= x.y.z =` onder Changelog; die tekst zien gebruikers bij de update).
+1. Verhoog het versienummer in `divi5-mcp/divi5-mcp.php` (de kop en `DIVI5_MCP_VERSION`) en in `divi5-mcp/readme.txt` (`Stable tag` en een nieuw blok `= x.y.z =` onder Changelog; die tekst zien gebruikers bij de update). Zet dezelfde tekst bovenaan in `CHANGELOG.md` als `## x.y.z - JJJJ-MM-DD`; een test faalt als de twee verschillen.
 2. Commit je werk.
 3. `.\scripts\release.ps1` bouwt, pusht, zet een tag en maakt een GitHub-release met `divi5-mcp.zip` en `divi5-mcp.json`. Sites lezen `releases/latest/download/divi5-mcp.json` en bieden de update dan aan.
