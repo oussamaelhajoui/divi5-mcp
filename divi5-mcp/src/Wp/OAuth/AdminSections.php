@@ -57,30 +57,37 @@ final class AdminSections
         self::done('revoked_all');
     }
 
-    /** Printed by AdminPage::render() below the application-password instructions. */
-    public static function render(string $endpoint): void
+    /** The notice after one of this class's actions; printed at the top of the settings page. */
+    public static function notice(): void
     {
         $notice = isset($_GET['divi5_mcp_oauth']) && is_string($_GET['divi5_mcp_oauth']) ? $_GET['divi5_mcp_oauth'] : '';
         $messages = ['switches' => 'Access settings saved.', 'revoked' => 'The connection was ended.', 'revoked_all' => 'All connections were ended.'];
         if (isset($messages[$notice])) {
             echo '<div class="notice notice-success"><p>' . esc_html($messages[$notice]) . '</p></div>';
         }
+    }
+
+    /** All three parts in one go; AdminPage::render() places them itself. */
+    public static function render(string $endpoint): void
+    {
+        self::notice();
         self::renderSwitches();
         self::renderGuide($endpoint);
         self::renderConnections();
     }
 
-    private static function renderSwitches(): void
+    public static function renderSwitches(): void
     {
         echo '<h2>MCP access</h2>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="' . esc_attr(self::SWITCHES) . '">';
         wp_nonce_field(self::SWITCHES);
-        echo '<p><label><input type="checkbox" name="mcp_access" value="1"' . (OAuthSettings::mcpOn() ? ' checked' : '') . '> <strong>MCP access</strong></label><br>';
+        echo '<p class="d5m-lead">Who may reach the MCP endpoint of this site.</p>';
+        echo '<p class="d5m-switch-row"><label><input type="checkbox" name="mcp_access" value="1"' . (OAuthSettings::mcpOn() ? ' checked' : '') . '> <strong>MCP access</strong></label><br>';
         echo 'Off: the MCP endpoint, upload links and the connection endpoints answer every caller with an error, whether it uses an application password or a connected app. Connections are kept and work again when you switch it back on.</p>';
-        echo '<p><label><input type="checkbox" name="oauth" value="1"' . (OAuthSettings::oauthOn() ? ' checked' : '') . '> <strong>Apps may connect without an application password</strong></label><br>';
+        echo '<p class="d5m-switch-row"><label><input type="checkbox" name="oauth" value="1"' . (OAuthSettings::oauthOn() ? ' checked' : '') . '> <strong>Apps may connect without an application password</strong></label><br>';
         echo 'Off: only application passwords work. Apps that are connected already are refused until you switch it back on.</p>';
-        echo '<p><label><input type="checkbox" name="documents" value="1"' . (OAuthSettings::documentsOn() ? ' checked' : '') . '> <strong>Apps may identify themselves with a metadata document</strong></label><br>';
+        echo '<p class="d5m-switch-row"><label><input type="checkbox" name="documents" value="1"' . (OAuthSettings::documentsOn() ? ' checked' : '') . '> <strong>Apps may identify themselves with a metadata document</strong></label><br>';
         echo 'An app can name itself by an https address where its name and return addresses are published; this server fetches that document (public https hosts only) when you are asked to allow the app. Off: this server fetches nothing and apps register themselves here instead. Switch it off if connecting fails because this server cannot make outgoing https requests.</p>';
         submit_button('Save access settings', 'secondary', 'submit', false);
         echo '</form>';
@@ -95,44 +102,53 @@ final class AdminSections
      * - Codex: developers.openai.com/codex/mcp
      * - Cursor: cursor.com/docs/context/mcp
      */
-    private static function renderGuide(string $endpoint): void
+    public static function renderGuide(string $endpoint): void
     {
         echo '<h2>Connect an app</h2>';
         $problem = OAuthSettings::problem();
         if ($problem !== null) {
-            echo '<div class="notice notice-warning inline"><p>' . esc_html($problem) . ' Until then, connect with an application password (above).</p></div>';
+            echo '<div class="notice notice-warning inline"><p>' . esc_html($problem) . ' Until then, connect with an application password (below).</p></div>';
             return;
         }
         $url = '<code>' . esc_html($endpoint) . '</code>';
+        echo '<p class="d5m-lead">No password needed: paste the address in the app, log in here and click Allow.</p>';
+        echo '<p><code class="d5m-cmd d5m-endpoint">' . esc_html($endpoint) . '</code></p>';
         echo '<p>These apps need only the address of this site\'s MCP endpoint: ' . $url . '. The app opens this site in your browser, you log in as an administrator and click Allow. No password is copied anywhere. The app then acts as the administrator who clicked Allow.</p>';
         echo '<p>Claude and ChatGPT connect from their own servers, so this site must be reachable from the internet over https (not a local or password-protected staging site). Claude Code, Codex and Cursor connect from your own computer.</p>';
 
+        echo '<div class="d5m-apps"><div class="d5m-app">';
         echo '<h3>Claude (web and desktop app)</h3>';
         echo '<ol><li>In Claude open <em>Customize &gt; Connectors</em>, choose <em>+ Add</em> and then <em>Add custom connector</em>. (On Team and Enterprise plans an owner adds it under <em>Organization settings &gt; Connectors</em>.)</li>';
         echo '<li>Give it a name and paste ' . $url . ' as the URL. Leave the OAuth client fields empty and choose <em>Add</em>.</li>';
         echo '<li>Choose <em>Connect</em>; log in here and click <em>Allow</em>.</li></ol>';
 
+        echo '</div><div class="d5m-app">';
         echo '<h3>ChatGPT</h3>';
         echo '<ol><li>In ChatGPT open the plugins page (chatgpt.com/plugins), choose <em>+</em> and then <em>Add custom MCP server</em>. Custom MCP servers need developer mode, which your plan or workspace must allow.</li>';
         echo '<li>Give it a name, paste ' . $url . ' as the URL, choose OAuth as the authentication and create it.</li>';
         echo '<li>Log in here and click <em>Allow</em>.</li></ol>';
 
+        echo '</div><div class="d5m-app">';
         echo '<h3>Claude Code</h3>';
-        echo '<p><code>' . esc_html('claude mcp add --transport http divi5 ' . $endpoint) . '</code></p>';
+        echo '<p><code class="d5m-cmd">' . esc_html('claude mcp add --transport http divi5 ' . $endpoint) . '</code></p>';
         echo '<p>Then type <code>/mcp</code> inside Claude Code, choose <em>divi5</em> and <em>Authenticate</em>.</p>';
 
+        echo '</div><div class="d5m-app">';
         echo '<h3>Codex</h3>';
-        echo '<p><code>' . esc_html('codex mcp add divi5 --url ' . $endpoint) . '</code><br><code>codex mcp login divi5</code></p>';
+        echo '<p><code class="d5m-cmd">' . esc_html('codex mcp add divi5 --url ' . $endpoint) . '</code></p><p><code class="d5m-cmd">codex mcp login divi5</code></p>';
 
+        echo '</div><div class="d5m-app">';
         echo '<h3>Cursor</h3>';
         echo '<p>Add this to <code>.cursor/mcp.json</code> in your project (or <code>~/.cursor/mcp.json</code> for all projects); Cursor then asks you to log in:</p>';
-        echo '<pre><code>' . esc_html((string) wp_json_encode(['mcpServers' => ['divi5' => ['url' => $endpoint]]], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) . '</code></pre>';
+        echo '<pre class="d5m-cmd"><code>' . esc_html((string) wp_json_encode(['mcpServers' => ['divi5' => ['url' => $endpoint]]], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) . '</code></pre>';
 
+        echo '</div><div class="d5m-app">';
         echo '<h3>Application password</h3>';
-        echo '<p>Every other MCP client, and scripts, can keep using a WordPress application password as described under "Connect an AI client" above.</p>';
+        echo '<p>Every other MCP client, and scripts, can keep using a WordPress application password as described under "Connect an AI client" below.</p>';
+        echo '</div></div>';
     }
 
-    private static function renderConnections(): void
+    public static function renderConnections(): void
     {
         echo '<h2>Connected apps</h2>';
         try {
@@ -142,7 +158,7 @@ final class AdminSections
             return;
         }
         if ($connections === []) {
-            echo '<p>No app is connected. (Clients that use an application password are not listed here; manage those under Users &gt; Profile.)</p>';
+            echo '<p class="d5m-empty">No app is connected. (Clients that use an application password are not listed here; manage those under Users &gt; Profile.)</p>';
             return;
         }
         echo '<p>Each app below can use the MCP tools as the user shown, until you revoke it. The app name is what the app calls itself.</p>';

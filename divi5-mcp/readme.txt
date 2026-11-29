@@ -1,7 +1,7 @@
 === Divi 5 MCP ===
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 0.14.0
+Stable tag: 0.14.1
 License: GPL-2.0-or-later
 
 Lets AI assistants such as Claude Code and Codex build and manage a Divi 5 site through the Model Context Protocol.
@@ -37,6 +37,9 @@ Besides Divi 5 itself, the tools work with these plugins (the version is the one
 * Yoast SEO (28.9): Per-page SEO fields (one focus keyphrase; additional keyphrases are a Premium feature and are reported as not supported), the SEO audit, the site-wide basics and the settings of the free plugin (site features, site basics, site representation, verification codes, content types, taxonomies, archives, RSS, breadcrumbs, crawl optimization, llms.txt) with snapshots and restore. Yoast SEO Premium features are not changed and were not tested.
 
 == Changelog ==
+
+= 0.14.1 =
+Settings > Divi 5 MCP has a new look: a status header, tabs (Connect, Tool groups, Plugins, Activity, Updates and system), an app chooser with copy buttons, switches for the tool groups with a name and a description for each group, and the dangerous groups listed last. Nothing was removed.
 
 = 0.14.0 =
 Connect without an application password: Claude, ChatGPT, Claude Code, Codex and Cursor can connect with only the MCP address; an administrator approves on a consent screen, and Settings > Divi 5 MCP lists the connected apps with a Revoke button and has a master switch for all MCP access. Application passwords keep working. New tools: canvases (side panels, popups, mobile menus), clean-up of unused presets and variables, icon search, lock and duplicate a module, Divi components and slots, Advanced Custom Fields and Secure Custom Fields, moving a design from one site to another, and check_page_ready, the check before a page goes live. The guide knows Divi 5.3 to 5.18 and all seven breakpoints.

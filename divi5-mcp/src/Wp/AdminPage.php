@@ -1,6 +1,7 @@
 <?php
 namespace Divi5Mcp\Wp;
 
+use Divi5Mcp\Admin\GroupInfo;
 use Divi5Mcp\Admin\GroupToggle;
 
 /** Settings > Divi 5 MCP: endpoint and connect command, tool group switches, versions, recent audit log. */
@@ -14,6 +15,7 @@ final class AdminPage
     {
         add_action('admin_menu', [self::class, 'addPage']);
         add_action('admin_post_' . self::ACTION, [self::class, 'save']);
+        add_action('admin_enqueue_scripts', [self::class, 'assets']);
         PsiKeyField::boot();
         OAuth\AdminSections::boot();
     }
@@ -46,6 +48,17 @@ final class AdminPage
         exit;
     }
 
+    public static function assets(string $hook): void
+    {
+        if ($hook !== 'settings_page_' . self::SLUG) {
+            return;
+        }
+        $base = plugins_url('assets/', dirname(__DIR__, 2) . '/divi5-mcp.php');
+        $version = defined('DIVI5_MCP_VERSION') ? DIVI5_MCP_VERSION : '0';
+        wp_enqueue_style('divi5-mcp-admin', $base . 'admin.css', [], $version);
+        wp_enqueue_script('divi5-mcp-admin', $base . 'admin.js', [], $version, true);
+    }
+
     public static function render(): void
     {
         if (!current_user_can(self::CAPABILITY)) {
@@ -53,29 +66,61 @@ final class AdminPage
         }
         $endpoint = rest_url(RestController::REST_NAMESPACE . RestController::ROUTE);
         $command = sprintf('claude mcp add --transport http divi5 %s --header "Authorization: Basic BASE64_OF_USERNAME:APPLICATION_PASSWORD"', $endpoint);
+        $divi = DiviSupport::status();
+        $groups = Settings::groups();
 
-        echo '<div class="wrap"><h1>Divi 5 MCP</h1>';
+        echo '<div class="wrap d5m">';
+        self::renderHeader($divi, $groups);
+        echo '<hr class="wp-header-end">';
         self::notices();
-        Updater::render();
+        OAuth\AdminSections::notice();
+        PsiKeyField::notice();
 
+        echo '<nav class="d5m-tabs" aria-label="Divi 5 MCP settings">';
+        foreach (['connect' => 'Connect', 'groups' => 'Tool groups', 'plugins' => 'Plugins', 'activity' => 'Activity', 'system' => 'Updates and system'] as $id => $label) {
+            echo '<a href="#d5m-' . esc_attr($id) . '" data-d5m-tab="' . esc_attr($id) . '">' . esc_html($label) . '</a>';
+        }
+        echo '</nav>';
+
+        // Connect
+        echo '<section class="d5m-panel" id="d5m-connect">';
+        echo '<div class="d5m-card">';
+        OAuth\AdminSections::renderGuide($endpoint);
+        echo '</div><div class="d5m-card">';
+        OAuth\AdminSections::renderConnections();
+        echo '</div><div class="d5m-card">';
         echo '<h2>Connect an AI client</h2>';
+        echo '<p class="d5m-lead">With an application password, for any MCP client or script.</p>';
         echo '<p>Endpoint: <code>' . esc_html($endpoint) . '</code></p>';
         echo '<p>Create an application password under Users &gt; Profile, then base64-encode <code>username:application-password</code> and put it in place of the placeholder:</p>';
-        echo '<p><code>' . esc_html($command) . '</code></p>';
+        echo '<p><code class="d5m-cmd">' . esc_html($command) . '</code></p>';
         echo '<p>The AI acts as that WordPress user; give it an account with only the rights it needs.</p>';
-        echo '<p><strong>Know the limits of the protection.</strong> An AI connected with an administrator account can place scripts in page content (administrators may publish unfiltered HTML). The two-step confirmation of dangerous tools (the AI shows you a preview and needs your go-ahead in the chat) protects against accidents and simple manipulation, not against a fully compromised agent. Use a dedicated account for the AI, switch on only the groups you need, and review the audit log below regularly.</p>';
+        echo '<div class="d5m-note"><p><strong>Know the limits of the protection.</strong> An AI connected with an administrator account can place scripts in page content (administrators may publish unfiltered HTML). The two-step confirmation of dangerous tools (the AI shows you a preview and needs your go-ahead in the chat) protects against accidents and simple manipulation, not against a fully compromised agent. Use a dedicated account for the AI, switch on only the groups you need, and review the audit log below regularly.</p></div>';
+        echo '</div><div class="d5m-card">';
+        OAuth\AdminSections::renderSwitches();
+        echo '</div></section>';
 
-        OAuth\AdminSections::render($endpoint);
-
-        echo '<h2>Tool groups</h2>';
+        // Tool groups
+        echo '<section class="d5m-panel" id="d5m-groups">';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '">';
         wp_nonce_field(self::ACTION);
-        echo '<table class="widefat striped"><thead><tr><th>Group</th><th>Enabled</th><th>Notes</th></tr></thead><tbody>';
-        foreach (Settings::groups() as $group => $on) {
+        echo '<div class="d5m-card">';
+        echo '<h2>Tool groups</h2>';
+        echo '<p class="d5m-lead">A group that is off does not exist for the AI. Switch on only what you need.</p>';
+        echo '<table class="widefat striped d5m-groups"><thead><tr><th>Group</th><th>Enabled</th><th>Notes</th></tr></thead><tbody>';
+        foreach (GroupInfo::sorted($groups) as $group => $on) {
             $dangerous = in_array($group, GroupToggle::DANGEROUS, true);
-            echo '<tr><td><strong>' . esc_html($group) . '</strong></td>';
+            echo '<tr class="' . ($dangerous ? 'd5m-danger-row' : '') . '"><td><span class="d5m-group-label">' . esc_html(GroupInfo::label($group)) . '</span> <strong>' . esc_html($group) . '</strong>';
+            if ($dangerous) {
+                echo ' <span class="d5m-badge d5m-badge-danger">Dangerous</span>';
+            }
+            echo '</td>';
             echo '<td><label><input type="checkbox" name="groups[' . esc_attr($group) . ']" value="1"' . ($on ? ' checked' : '') . '> on</label></td><td>';
+            $description = GroupInfo::description($group);
+            if ($description !== '') {
+                echo '<p class="d5m-group-description">' . esc_html($description) . '</p>';
+            }
             if ($group === 'siteground') {
                 echo '<p>These tools change <code>.htaccess</code> and <code>wp-config.php</code> through the SiteGround plugins.</p>';
             }
@@ -91,20 +136,42 @@ final class AdminPage
                     echo '<p style="color:#b32d2e"><strong>The plugins group lets the AI install, activate and update plugins, and so run any code a plugin can run on this server.</strong></p>';
                 }
                 if (!$on) {
-                    echo '<label><input type="checkbox" name="understood[' . esc_attr($group) . ']" value="1"> I understand the risk</label>';
+                    echo '<label class="d5m-understood"><input type="checkbox" name="understood[' . esc_attr($group) . ']" value="1"> I understand the risk</label>';
                 }
             }
             echo '</td></tr>';
         }
         echo '</tbody></table>';
+        echo '</div><div class="d5m-card">';
         self::renderProtected();
-        submit_button('Save settings');
+        echo '</div>';
+        echo '<div class="d5m-savebar">';
+        submit_button('Save settings', 'primary', 'submit', false);
+        echo '</div>';
         echo '</form>';
-        PsiKeyField::notice();
-        PsiKeyField::render();
+        echo '</section>';
 
-        $divi = DiviSupport::status();
-        echo '<h2>Versions</h2><table class="widefat striped"><tbody>';
+        // Plugins
+        echo '<section class="d5m-panel" id="d5m-plugins">';
+        echo '<div class="d5m-card">';
+        echo '<h2>Supported plugins</h2>';
+        echo '<p class="d5m-lead">Besides Divi itself, the AI can read and change the settings of these plugins. A plugin that is not active is simply reported as such by its tools.</p>';
+        echo '<div class="d5m-plugins">' . Updater::supportedPluginsHtml(true) . '</div>'; // escaped in SupportedPlugins::html()
+        echo '</div><div class="d5m-card">';
+        PsiKeyField::render();
+        echo '</div></section>';
+
+        // Activity
+        echo '<section class="d5m-panel" id="d5m-activity"><div class="d5m-card">';
+        self::renderLog();
+        echo '</div></section>';
+
+        // Updates and system
+        echo '<section class="d5m-panel" id="d5m-system">';
+        echo '<div class="d5m-card">';
+        Updater::render();
+        echo '</div><div class="d5m-card">';
+        echo '<h2>Versions</h2><table class="widefat striped d5m-versions"><tbody>';
         $versions = [
             'Divi 5 MCP' => defined('DIVI5_MCP_VERSION') ? DIVI5_MCP_VERSION : '?',
             'WordPress' => (string) get_bloginfo('version'),
@@ -116,13 +183,36 @@ final class AdminPage
             echo '<tr><th>' . esc_html($label) . '</th><td>' . esc_html($value) . '</td></tr>';
         }
         echo '</tbody></table>';
+        echo '</div></section>';
 
-        echo '<h2>Supported plugins</h2>';
-        echo '<p>Besides Divi itself, the AI can read and change the settings of these plugins. A plugin that is not active is simply reported as such by its tools.</p>';
-        echo Updater::supportedPluginsHtml(true); // escaped in SupportedPlugins::html()
-
-        self::renderLog();
         echo '</div>';
+    }
+
+    /**
+     * The top of the page: name, version and where things stand at a glance.
+     *
+     * @param array<string, mixed> $divi
+     * @param array<string, bool> $groups
+     */
+    private static function renderHeader(array $divi, array $groups): void
+    {
+        $access = OAuth\OAuthSettings::mcpOn();
+        try {
+            $apps = count(OAuth\OAuthStore::connections());
+        } catch (\Throwable $e) {
+            $apps = 0;
+        }
+        $enabled = count(array_filter($groups));
+        echo '<div class="d5m-header">';
+        echo '<div class="d5m-brand"><span class="d5m-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="40" height="40"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 9h6.2c4.4 0 7.3 2.8 7.3 7s-2.9 7-7.3 7H9V9zm3.4 3v8h2.7c2.4 0 3.9-1.6 3.9-4s-1.5-4-3.9-4h-2.7z" fill="#fff"/></svg></span>';
+        echo '<div><h1>Divi 5 MCP</h1><p>Let your AI assistant build and manage this Divi site.</p></div></div>';
+        echo '<div class="d5m-pills">';
+        echo '<span class="d5m-pill ' . ($access ? 'd5m-ok' : 'd5m-off') . '"><i></i>' . ($access ? 'MCP access on' : 'MCP access off') . '</span>';
+        echo '<span class="d5m-pill"><b>' . esc_html((string) $apps) . '</b> ' . ($apps === 1 ? 'connected app' : 'connected apps') . '</span>';
+        echo '<span class="d5m-pill"><b>' . esc_html((string) $enabled) . '</b> of ' . esc_html((string) count($groups)) . ' groups on</span>';
+        echo '<span class="d5m-pill ' . (!empty($divi['available']) ? 'd5m-ok' : 'd5m-warn') . '"><i></i>' . (!empty($divi['available']) ? 'Page tools ready' : 'Page tools unavailable') . '</span>';
+        echo '<span class="d5m-pill">v' . esc_html(defined('DIVI5_MCP_VERSION') ? DIVI5_MCP_VERSION : '?') . '</span>';
+        echo '</div></div>';
     }
 
     private static function renderProtected(): void
@@ -132,7 +222,7 @@ final class AdminPage
         echo '<input type="hidden" name="protected_users_present" value="1">';
         $listed = UserManager::listedProtectedIds();
         $admins = get_users(['role' => 'administrator', 'number' => 500, 'orderby' => 'login']);
-        echo '<select name="protected_users[]" multiple size="' . esc_attr((string) max(3, min(10, count($admins)))) . '" style="min-width:20em">';
+        echo '<select class="d5m-select" name="protected_users[]" multiple size="' . esc_attr((string) max(3, min(10, count($admins)))) . '" style="min-width:20em">';
         foreach ($admins as $admin) {
             echo '<option value="' . esc_attr((string) $admin->ID) . '"' . (in_array((int) $admin->ID, $listed, true) ? ' selected' : '') . '>' . esc_html($admin->user_login . ' (' . $admin->display_name . ')') . '</option>';
         }
@@ -161,7 +251,7 @@ final class AdminPage
             }
         }
         echo '<h2>Audit log (last 50)</h2>';
-        echo '<form method="get" action="' . esc_url(admin_url('options-general.php')) . '"><input type="hidden" name="page" value="' . esc_attr(self::SLUG) . '">';
+        echo '<form class="d5m-filter" method="get" action="' . esc_url(admin_url('options-general.php')) . '"><input type="hidden" name="page" value="' . esc_attr(self::SLUG) . '">';
         foreach (['tool' => 'Tool', 'user' => 'User', 'outcome' => 'Outcome'] as $key => $label) {
             echo '<label>' . esc_html($label) . ' <input type="text" name="log_' . esc_attr($key) . '" value="' . esc_attr($filters[$key] ?? '') . '"></label> ';
         }
@@ -174,7 +264,7 @@ final class AdminPage
             return;
         }
         echo '<p>' . esc_html(sprintf('%d matching rows.', $log['total'])) . '</p>';
-        echo '<table class="widefat striped"><thead><tr><th>Time (UTC)</th><th>User</th><th>Tool</th><th>Risk</th><th>Outcome</th><th>Arguments</th><th>Message</th><th>ms</th></tr></thead><tbody>';
+        echo '<div class="d5m-scroll"><table class="widefat striped d5m-log"><thead><tr><th>Time (UTC)</th><th>User</th><th>Tool</th><th>Risk</th><th>Outcome</th><th>Arguments</th><th>Message</th><th>ms</th></tr></thead><tbody>';
         foreach ($log['rows'] as $row) {
             echo '<tr>';
             $outcome = $row['outcome'] === 'did_not_finish' ? 'did not finish' : $row['outcome'];
@@ -185,6 +275,6 @@ final class AdminPage
             echo '<td><code>' . esc_html((string) json_encode($row['arguments'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . '</code></td>';
             echo '<td>' . esc_html($row['message']) . '</td><td>' . esc_html((string) $row['duration_ms']) . '</td></tr>';
         }
-        echo '</tbody></table>';
+        echo '</tbody></table></div>';
     }
 }
