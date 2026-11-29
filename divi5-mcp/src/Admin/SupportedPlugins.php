@@ -28,7 +28,7 @@ final class SupportedPlugins
     }
 
     /**
-     * One line per plugin, for readme.txt and other plain text.
+     * One line per plugin, for readme.md and other plain text.
      *
      * @param array<int, array{name: string, slug: string, tested: string, summary: string, verified: bool}> $rows
      */

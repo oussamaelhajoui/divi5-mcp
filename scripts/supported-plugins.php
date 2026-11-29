@@ -1,7 +1,7 @@
 <?php
 // Prints the list of supported third-party plugins as the providers declare it.
 // Usage (from the repository root): docker run --rm -v "${PWD}:/app" -w /app composer:2 php scripts/supported-plugins.php [markdown|text]
-// The README table and the readme.txt list are pasted from this output; tests/Admin/SupportedPluginsDocsTest.php
+// The README table and the readme.md list are pasted from this output; tests/Admin/SupportedPluginsDocsTest.php
 // fails when they drift.
 require __DIR__ . '/../vendor/autoload.php';
 

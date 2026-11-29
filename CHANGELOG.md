@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each version of Divi 5 MCP, newest first. The same notes are in `divi5-mcp/readme.txt`, which WordPress shows under "View details".
+What changed in each version of Divi 5 MCP, newest first. The same notes ship inside the plugin as `divi5-mcp/readme.md`.
 
 ## 0.14.1 - 2026-11-29
 

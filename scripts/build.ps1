@@ -19,10 +19,10 @@ $constant = [regex]::Match($main, "define\('DIVI5_MCP_VERSION', '([0-9.]+)'\)").
 if (-not $version) { throw 'Version not found in divi5-mcp.php' }
 if ($version -ne $constant) { throw "The plugin header says $version but DIVI5_MCP_VERSION says $constant" }
 
-$readme = Get-Content "$root\divi5-mcp\readme.txt" -Raw
-if ($readme -notmatch "(?m)^Stable tag:\s*$([regex]::Escape($version))\s*$") { throw "readme.txt: Stable tag is not $version" }
-$m = [regex]::Match($readme, "(?ms)^= $([regex]::Escape($version)) =\s*\r?\n(.*?)(?=^= |\z)")
-if (-not $m.Success) { throw "readme.txt has no changelog entry for $version" }
+$readme = Get-Content "$root\divi5-mcp\readme.md" -Raw
+if ($readme -notmatch "(?m)^- Stable tag:\s*$([regex]::Escape($version))\s*$") { throw "readme.md: Stable tag is not $version" }
+$m = [regex]::Match($readme, "(?ms)^### $([regex]::Escape($version))\s*\r?\n(.*?)(?=^### |\z)")
+if (-not $m.Success) { throw "readme.md has no changelog entry for $version" }
 $changelog = $m.Groups[1].Value.Trim()
 
 New-Item -ItemType Directory -Force "$root\build" | Out-Null

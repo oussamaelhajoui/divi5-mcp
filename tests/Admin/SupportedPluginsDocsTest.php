@@ -5,7 +5,7 @@ use Divi5Mcp\Admin\SupportedPlugins;
 use Divi5Mcp\Tools\Providers;
 use PHPUnit\Framework\TestCase;
 
-/** The README and the plugin's readme.txt must list every plugin the providers declare, with the tested version. */
+/** The README and the plugin's readme.md must list every plugin the providers declare, with the tested version. */
 final class SupportedPluginsDocsTest extends TestCase
 {
     public function testReadmeNamesEveryPluginAndVersion(): void
@@ -18,8 +18,8 @@ final class SupportedPluginsDocsTest extends TestCase
 
     public function testReadmeTxtHoldsTheGeneratedList(): void
     {
-        $readme = str_replace("\r\n", "\n", (string) file_get_contents(__DIR__ . '/../../divi5-mcp/readme.txt'));
+        $readme = str_replace("\r\n", "\n", (string) file_get_contents(__DIR__ . '/../../divi5-mcp/readme.md'));
         $list = SupportedPlugins::text(Providers::collectSupportedPlugins(Providers::all()));
-        $this->assertStringContainsString($list, $readme, 'readme.txt: paste the output of scripts/supported-plugins.php text under "Supported plugins"');
+        $this->assertStringContainsString($list, $readme, 'readme.md: paste the output of scripts/supported-plugins.php text under "Supported plugins"');
     }
 }

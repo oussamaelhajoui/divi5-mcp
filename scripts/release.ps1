@@ -1,7 +1,7 @@
 # Publishes the current version: builds the zip and the release file, pushes the branch and a tag, and creates a
 # GitHub release with both files attached. Installed sites then see the update under Plugins.
 # Needs: gh (signed in) and push access to the repository. Before running: raise the version in divi5-mcp.php
-# (header and DIVI5_MCP_VERSION) and in readme.txt (Stable tag and a changelog entry), and commit your work.
+# (header and DIVI5_MCP_VERSION) and in readme.md (Stable tag and a changelog entry), and commit your work.
 param([string]$Repo = 'oussamaelhajoui/divi5-mcp')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
