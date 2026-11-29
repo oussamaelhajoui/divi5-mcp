@@ -2,7 +2,7 @@
 
 - Requires at least: 6.5
 - Requires PHP: 7.4
-- Stable tag: 0.14.5
+- Stable tag: 0.15.0
 - License: MIT with Commons Clause (see LICENSE.txt)
 
 Lets AI assistants such as Claude Code and Codex build and manage a Divi 5 site through the Model Context Protocol.
@@ -39,6 +39,9 @@ Besides Divi 5 itself, the tools work with these plugins (the version is the one
 * Yoast SEO (28.9): Per-page SEO fields (one focus keyphrase; additional keyphrases are a Premium feature and are reported as not supported), the SEO audit, the site-wide basics and the settings of the free plugin (site features, site basics, site representation, verification codes, content types, taxonomies, archives, RSS, breadcrumbs, crawl optimization, llms.txt) with snapshots and restore. Yoast SEO Premium features are not changed and were not tested.
 
 ## Changelog
+
+### 0.15.0
+New: support for the Offerte Wizard plugin. The AI can read and change all its settings through the plugin's own validation, with snapshots to go back to: prices, texts, mails, colours, the floor plan mode and every tracking option (mode, event name, what is sent, the parameter mapping, the extra GA4 event, the data layer name, the personal-data switch, the currency and the Tag Manager container). A preview shows exactly which event and parameters the wizard would send. There is an audit with fixes, a tool that finds the pages the wizard is on, and counts of the quote requests; a masked list of requests is in a group that is off by default. The AI key and the update address cannot be changed, and a new recipient or sending personal data to analytics needs an explicit confirmation.
 
 ### 0.14.5
 The guide for the AI knows Divi 5.19.1: three new options (static positioning, backgrounds for menu links, excluding sticky and current posts from a list) and twelve bugs that Divi 5.19 fixed, with what to do on a site that still runs an older Divi. A site on Divi 5.18.2 or older now gets that list.

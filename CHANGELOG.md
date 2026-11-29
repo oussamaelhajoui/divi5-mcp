@@ -2,6 +2,10 @@
 
 What changed in each version of Divi 5 MCP, newest first. The same notes ship inside the plugin as `divi5-mcp/readme.md`.
 
+## 0.15.0 - 2026-11-29
+
+New: support for the Offerte Wizard plugin. The AI can read and change all its settings through the plugin's own validation, with snapshots to go back to: prices, texts, mails, colours, the floor plan mode and every tracking option (mode, event name, what is sent, the parameter mapping, the extra GA4 event, the data layer name, the personal-data switch, the currency and the Tag Manager container). A preview shows exactly which event and parameters the wizard would send. There is an audit with fixes, a tool that finds the pages the wizard is on, and counts of the quote requests; a masked list of requests is in a group that is off by default. The AI key and the update address cannot be changed, and a new recipient or sending personal data to analytics needs an explicit confirmation.
+
 ## 0.14.5 - 2026-11-29
 
 The guide for the AI knows Divi 5.19.1: three new options (static positioning, backgrounds for menu links, excluding sticky and current posts from a list) and twelve bugs that Divi 5.19 fixed, with what to do on a site that still runs an older Divi. A site on Divi 5.18.2 or older now gets that list.
