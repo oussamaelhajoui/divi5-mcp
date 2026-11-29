@@ -310,7 +310,7 @@ The shell scripts need Docker and `zip` (or bsdtar). GitHub runs `lint.sh`, `tes
 
 The integration test takes `--filter text` / `-Filter text` (only scenarios with that text in their name), `--keep` / `-Keep` (the stack stays up on http://localhost:8089) and `--no-aioseo`, `--no-trp` / `-WithoutAioseo`, `-WithoutTranslatePress`. A scenario marked `known_failure` does not count as a failure.
 
-`scripts/upload-media.ps1`, a helper for uploading many media files at once, exists for PowerShell only; on other systems the AI uploads each file with the `curl` command that `get_upload_link` returns.
+`scripts/upload-media.sh` and `scripts/upload-media.ps1` upload many media files at once from a CSV manifest through a one-time upload link. The shell version needs bash, curl and python3.
 
 ### Releasing a version
 
