@@ -1,12 +1,13 @@
-=== Divi 5 MCP ===
-Requires at least: 6.5
-Requires PHP: 7.4
-Stable tag: 0.14.1
-License: GPL-2.0-or-later
+# Divi 5 MCP
+
+- Requires at least: 6.5
+- Requires PHP: 7.4
+- Stable tag: 0.14.1
+- License: GPL-2.0-or-later
 
 Lets AI assistants such as Claude Code and Codex build and manage a Divi 5 site through the Model Context Protocol.
 
-== Description ==
+## Description
 
 The plugin adds one REST endpoint that speaks the Model Context Protocol. An AI client connects either through a consent
 screen in wp-admin (the administrator clicks Allow; no password is shared) or with a WordPress application password,
@@ -14,7 +15,7 @@ and acts as that user. Tools are grouped; dangerous groups are off by default an
 dangerous change needs a preview and a confirmation. Settings, the connect command and the audit log are under
 Settings > Divi 5 MCP.
 
-== Supported plugins ==
+## Supported plugins
 
 Besides Divi 5 itself, the tools work with these plugins (the version is the one the integration was tested with). A plugin that is not active is simply reported as such.
 
@@ -36,76 +37,76 @@ Besides Divi 5 itself, the tools work with these plugins (the version is the one
 * WP Mail SMTP (4.10.5): Reads the mail setup with a list of problems and fixes (mailer, sender, SMTP fields, DNS check, last error), changes the sender and the non-secret SMTP fields with a restorable snapshot, and sends the plugin's test e-mail to the site administrator or the connected user; passwords and API keys are never read or written.
 * Yoast SEO (28.9): Per-page SEO fields (one focus keyphrase; additional keyphrases are a Premium feature and are reported as not supported), the SEO audit, the site-wide basics and the settings of the free plugin (site features, site basics, site representation, verification codes, content types, taxonomies, archives, RSS, breadcrumbs, crawl optimization, llms.txt) with snapshots and restore. Yoast SEO Premium features are not changed and were not tested.
 
-== Changelog ==
+## Changelog
 
-= 0.14.1 =
+### 0.14.1
 Settings > Divi 5 MCP has a new look: a status header, tabs (Connect, Tool groups, Plugins, Activity, Updates and system), an app chooser with copy buttons, switches for the tool groups with a name and a description for each group, and the dangerous groups listed last. Nothing was removed.
 
-= 0.14.0 =
+### 0.14.0
 Connect without an application password: Claude, ChatGPT, Claude Code, Codex and Cursor can connect with only the MCP address; an administrator approves on a consent screen, and Settings > Divi 5 MCP lists the connected apps with a Revoke button and has a master switch for all MCP access. Application passwords keep working. New tools: canvases (side panels, popups, mobile menus), clean-up of unused presets and variables, icon search, lock and duplicate a module, Divi components and slots, Advanced Custom Fields and Secure Custom Fields, moving a design from one site to another, and check_page_ready, the check before a page goes live. The guide knows Divi 5.3 to 5.18 and all seven breakpoints.
 
-= 0.13.0 =
+### 0.13.0
 The SEO tools now follow the SEO plugin of the site: Yoast SEO and Rank Math next to All in One SEO, including their settings. New integrations: WP Mail SMTP, WP Activity Log, Wordfence Security, Site Kit by Google, GTM4WP, Gravity Forms with its Google Analytics add-on, 301 Redirects and SVG Support. The supported plugins are listed here, in the details window and on Settings > Divi 5 MCP.
 
-= 0.12.2 =
+### 0.12.2
 A new version shows up within an hour instead of after up to twelve, and right away after "Check for updates". A short outage of the release location no longer hides an update that was already known.
 
-= 0.12.1 =
+### 0.12.1
 Settings > Divi 5 MCP now opens with "Version and updates": the installed version, the latest version with its notes, a button to update right there and a button to check for updates. The Plugins list has a "Check for updates" link next to Deactivate.
 
-= 0.12.0 =
+### 0.12.0
 Updates now arrive through WordPress itself: a new version shows up under Plugins and installs with one click, or automatically when you enable auto-updates for this plugin. Every download is checked against the checksum of the release. Settings > Divi 5 MCP has a "Check for updates now" button.
 
-= 0.11.1 =
+### 0.11.1
 Tokens survive an object-cache flush (translation hashes, upload and preview links). The language may be left out when the site has one translation language. set_translations matches an original that was sent with other markup.
 
-= 0.11.0 =
+### 0.11.0
 New: duplicate_page, structured data per page (FAQ, service, how-to, article or custom JSON-LD), list_themes and update_theme, code in the head and footer, child theme files with a health check and automatic rollback, text files such as llms.txt, the PHP error log, full Lighthouse reports in parts and the Divi performance settings.
 
-= 0.10.1 =
+### 0.10.1
 Fixes from the review of 0.10.0 in the TranslatePress settings, the SiteGround settings and the hardening tools (restore with a dry run, stricter flags, confirmation before a URL change).
 
-= 0.10.0 =
+### 0.10.0
 New: TranslatePress settings, the language switcher and the translation status of the site; SiteGround Speed Optimizer settings with profiles and SiteGround Security settings; plugin search on wordpress.org; header and footer examples for the Theme Builder.
 
-= 0.9.0 =
+### 0.9.0
 New: update_self installs a new version of this plugin from an uploaded zip, with a health check and automatic rollback; the hardening audit and its apply and restore tools; set_user_password. Protected accounts replace the earlier administrator limits. Dangerous tools use one two-step confirmation; the owner-only codes and the application-password lock-down were removed.
 
-= 0.8.0 =
+### 0.8.0
 New: Divi design variables and presets, the Theme Builder tools with a dry run, the site administration tools (plugins, users, settings) behind confirmation codes, an hourly limit and the audit log, menus and site identity, the local business profile and trashing media. The authoring guide is split into a core guide and topics.
 
-= 0.7.0 =
+### 0.7.0
 New: module starters, a module chooser and structure hints, so content lands in the right Divi module. Page CSS stays safe when storage drops characters or a minifier strips comments.
 
-= 0.6.3 =
+### 0.6.3
 The CSS filter validates URLs with a single tokenizer that follows the CSS specification.
 
-= 0.6.2 =
+### 0.6.2
 The CSS filter normalises newlines and refuses ambiguous input.
 
-= 0.6.1 =
+### 0.6.1
 New: upload local media through a one-time upload link, a read-only lookup in the Divi source, and a fuller SEO audit on every created or reviewed page. Fixes from the security review of 0.6.0 (CSS url bypass, SEO scope, WebP metadata).
 
-= 0.6.0 =
+### 0.6.0
 New: the attribute reference, page CSS, the media list and richer design examples. Preview links can no longer poison caches, and set_seo always reports what was stored.
 
-= 0.5.0 =
+### 0.5.0
 New: the design system, design rules, preview links, the SEO audit and the All in One SEO fields per page. Media imports are stricter.
 
-= 0.4.0 =
+### 0.4.0
 New: the design cookbook, module fields, media import and awareness of the active plugins. Edits need the hash of what they change and always leave a restore point.
 
-= 0.3.1 =
+### 0.3.1
 Exact restore points, template handling, a safe replace_page and stricter structure validation.
 
-= 0.3.0 =
+### 0.3.0
 New: the page, module, guide and version tools on a lossless Divi layout core (parse, edit and write back without losing markup), with a layout validator that follows the conventions of the site.
 
-= 0.2.1 =
+### 0.2.1
 The inspection tools report every meta field, and clone_as_draft checks the rights for each post.
 
-= 0.2.0 =
+### 0.2.0
 New: read-only inspection tools and clone_as_draft.
 
-= 0.1.0 =
+### 0.1.0
 First version: the MCP endpoint (initialize, ping, tools/list, tools/call) with tool groups and capability checks.
