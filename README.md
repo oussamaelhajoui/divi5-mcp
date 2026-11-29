@@ -7,7 +7,7 @@
 ![Divi](https://img.shields.io/badge/Divi-5.1%2B-7e3bd0)
 ![WordPress](https://img.shields.io/badge/WordPress-6.5%2B-21759b)
 ![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4)
-![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
+[![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-blue)](LICENSE)
 
 A WordPress plugin that lets an AI assistant build, design and manage a Divi 5 site through the [Model Context Protocol](https://modelcontextprotocol.io). It works with Claude (web, desktop and Claude Code), ChatGPT, Codex and Cursor.
 
@@ -29,7 +29,7 @@ New pages are always drafts. Every change can be undone with `list_versions` and
 
 Requirements: WordPress 6.5+, PHP 7.4+, Divi 5.1+ and HTTPS.
 
-**More:** [Features](#features) · [All tools](TOOLS.md) · [Connecting, with or without a password](#connecting) · [Working with several sites](#working-with-several-sites) · [Installing the skill](#installing-the-skill) · [First use on a new site](#first-use-on-a-new-site) · [Supported plugins](#supported-plugins) · [Safety](#safety) · [Updates](#updates) · [Changelog](#changelog) · [Development](#development)
+**More:** [Features](#features) · [All tools](TOOLS.md) · [Connecting, with or without a password](#connecting) · [Working with several sites](#working-with-several-sites) · [Installing the skill](#installing-the-skill) · [First use on a new site](#first-use-on-a-new-site) · [Supported plugins](#supported-plugins) · [Safety](#safety) · [Updates](#updates) · [License](#license) · [Changelog](#changelog) · [Development](#development)
 
 ## Features
 
@@ -267,6 +267,16 @@ Login security of SiteGround Security (two-factor login, a custom login address,
 A new release shows up under Plugins as "Update available", like any other plugin, and installs with one click or automatically when you enable auto-updates for Divi 5 MCP. Every download is compared with the checksum of the release; on a mismatch nothing is installed. "Check for updates now" on the settings page checks at once. To switch update checks off or use your own location: `define('DIVI5_MCP_UPDATE_URL', '');` (or your own https address) in `wp-config.php`.
 
 The site profile and the design system are stored per site and survive an update.
+
+## License
+
+[MIT with the Commons Clause](LICENSE), from version 0.14.3.
+
+- You may use the plugin for free, also for client work, and you may change the code.
+- The copyright notice and the licence text must stay in every copy.
+- You may not sell the plugin, or a product or service whose value comes mainly from it, without a commercial licence. For that, get in touch through [oussamaelhajoui.nl](https://oussamaelhajoui.nl).
+
+Versions up to and including 0.14.2 were released under GPL-2.0-or-later and stay available under that licence.
 
 ## Changelog
 

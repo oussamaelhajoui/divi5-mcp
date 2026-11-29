@@ -2,6 +2,10 @@
 
 What changed in each version of Divi 5 MCP, newest first. The same notes ship inside the plugin as `divi5-mcp/readme.md`.
 
+## 0.14.3 - 2026-11-29
+
+The licence is now MIT with the Commons Clause: free to use and to change, with the copyright notice kept; selling the plugin, or a product or service built mainly on it, needs a commercial licence from the author. Versions up to 0.14.2 stay available under GPL-2.0-or-later. The repository has a TOOLS.md with every tool per group.
+
 ## 0.14.2 - 2026-11-29
 
 Settings > Divi 5 MCP also lists the clients that connect with a WordPress application password (name, user, last used) and counts them in the header; before, only apps connected through the consent screen were shown. A tab opened through its address starts at the top of the page. "View details" under Plugins now shows the author, a clear description, how to get started, screenshots, a readable list of the supported plugins and the changelog of every version, also when no update is waiting; the plugin has a banner and an icon.
