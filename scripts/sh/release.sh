@@ -3,7 +3,7 @@
 # GitHub release with both files attached. Installed sites then see the update under Plugins.
 # Needs: gh (signed in) and push access to the repository. Before running: raise the version in divi5-mcp.php
 # (header and DIVI5_MCP_VERSION), in readme.md (Stable tag and a changelog entry) and in CHANGELOG.md, and commit.
-# Usage:  ./scripts/release.sh [--repo OWNER/REPO]
+# Usage:  ./scripts/sh/release.sh [--repo OWNER/REPO]
 . "$(dirname "$0")/lib.sh"
 REPO="oussamaelhajoui/divi5-mcp"
 while [ $# -gt 0 ]; do
@@ -17,7 +17,7 @@ cd "$ROOT" || exit 1
 
 if [ -n "$(git status --porcelain)" ]; then echo 'There are uncommitted changes: commit them first.' >&2; exit 1; fi
 
-sh "$ROOT/scripts/build.sh" --base-url "https://github.com/$REPO/releases/latest/download" || exit 1
+sh "$ROOT/scripts/sh/build.sh" --base-url "https://github.com/$REPO/releases/latest/download" || exit 1
 
 VERSION="$(plugin_version)"
 TAG="v$VERSION"

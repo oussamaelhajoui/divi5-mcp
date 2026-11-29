@@ -4,7 +4,7 @@
 # (header and DIVI5_MCP_VERSION) and in readme.md (Stable tag and a changelog entry), and commit your work.
 param([string]$Repo = 'oussamaelhajoui/divi5-mcp')
 $ErrorActionPreference = 'Stop'
-$root = Split-Path $PSScriptRoot -Parent
+$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 Set-Location $root
 
 if (git status --porcelain) { throw 'There are uncommitted changes: commit them first.' }

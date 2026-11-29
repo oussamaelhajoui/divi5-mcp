@@ -1,5 +1,5 @@
 <?php
-// Prints the release file (divi5-mcp.json) for build.sh: checks that the version in the plugin header, the
+// Prints the release file (divi5-mcp.json) for scripts/sh/build.sh: checks that the version in the plugin header, the
 // DIVI5_MCP_VERSION constant and the Stable tag of readme.md agree, and takes the notes of that version from readme.md.
 // Usage: php scripts/release-file.php <base url> <sha256 of the zip>
 $root = dirname(__DIR__);

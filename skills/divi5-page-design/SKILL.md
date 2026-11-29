@@ -30,7 +30,7 @@ Read [design-principles.md](design-principles.md) first. When the user has given
 ## 3. Images
 
 1. `list_media` first and **look** at the candidates. Real photos of the business beat stock. Fix a missing alt with `update_media`.
-2. Files on the user's computer: view them, give each a descriptive name and alt, `get_upload_link`, then upload with the shell command it returns (or `scripts/upload-media` with a manifest; the shell version needs python3, and neither helper puts values on a command line). Never ask for or use a WordPress password.
+2. Files on the user's computer: view them, give each a descriptive name and alt, `get_upload_link`, then upload with the shell command it returns (or `scripts/powershell/upload-media.ps1` or `scripts/sh/upload-media.sh` with a manifest; the shell version needs python3, and neither helper puts values on a command line). Never ask for or use a WordPress password.
 3. Public URLs: `import_media`, licence-compatible only.
 4. View every photo before using it: relevant, sharp, and compatible with any text over it. Text never sits on a bright or busy part of a photo.
 

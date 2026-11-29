@@ -284,36 +284,36 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in every version. The same not
 
 ## Development
 
-Everything runs in Docker; you need no PHP or Composer on your machine. Every script exists twice: `.sh` for macOS, Linux and Git Bash, `.ps1` for Windows PowerShell.
+Everything runs in Docker; you need no PHP or Composer on your machine. Every script exists twice: in `scripts/sh/` for macOS, Linux and Git Bash, and in `scripts/powershell/` for Windows PowerShell. The PHP helpers both use are in `scripts/` itself.
 
 macOS, Linux, Git Bash:
 
 ```sh
-./scripts/lint.sh            # every PHP file against PHP 7.4
-./scripts/test.sh            # unit tests
+./scripts/sh/lint.sh            # every PHP file against PHP 7.4
+./scripts/sh/test.sh            # unit tests
 ./tests/integration/run.sh   # WordPress with a stand-in for Divi and the real third-party plugins (about 5 minutes)
-./scripts/build.sh           # lint and unit tests, then build/divi5-mcp.zip and build/divi5-mcp.json
-./scripts/update-test.sh     # WordPress installs the zip and updates from a local update server
+./scripts/sh/build.sh           # lint and unit tests, then build/divi5-mcp.zip and build/divi5-mcp.json
+./scripts/sh/update-test.sh     # WordPress installs the zip and updates from a local update server
 ```
 
 Windows PowerShell:
 
 ```powershell
-.\scripts\lint.ps1
-.\scripts\test.ps1
+.\scripts\powershell\lint.ps1
+.\scripts\powershell\test.ps1
 .\tests\integration\run.ps1
-.\scripts\build.ps1
-.\scripts\update-test.ps1
+.\scripts\powershell\build.ps1
+.\scripts\powershell\update-test.ps1
 ```
 
 The shell scripts need Docker and `zip` (or bsdtar). GitHub runs `lint.sh`, `test.sh`, `build.sh` and `update-test.sh` on Linux for every push.
 
 The integration test takes `--filter text` / `-Filter text` (only scenarios with that text in their name), `--keep` / `-Keep` (the stack stays up on http://localhost:8089) and `--no-aioseo`, `--no-trp` / `-WithoutAioseo`, `-WithoutTranslatePress`. A scenario marked `known_failure` does not count as a failure.
 
-`scripts/upload-media.sh` and `scripts/upload-media.ps1` upload many media files at once from a CSV manifest through a one-time upload link. The shell version needs bash, curl and python3.
+`scripts/sh/upload-media.sh` and `scripts/powershell/upload-media.ps1` upload many media files at once from a CSV manifest through a one-time upload link. The shell version needs bash, curl and python3.
 
 ### Releasing a version
 
 1. Raise the version in `divi5-mcp/divi5-mcp.php` (the header and `DIVI5_MCP_VERSION`) and in `divi5-mcp/readme.md` (`Stable tag` and a new block `### x.y.z` under Changelog; users see that text with the update). Put the same text at the top of `CHANGELOG.md` as `## x.y.z - YYYY-MM-DD`; a test fails when the two differ.
 2. Commit your work.
-3. `./scripts/release.sh` (or `.\scripts\release.ps1`) builds, pushes, tags and creates a GitHub release with `divi5-mcp.zip` and `divi5-mcp.json`. Sites read `releases/latest/download/divi5-mcp.json` and then offer the update.
+3. `./scripts/sh/release.sh` (or `.\scripts\powershell\release.ps1`) builds, pushes, tags and creates a GitHub release with `divi5-mcp.zip` and `divi5-mcp.json`. Sites read `releases/latest/download/divi5-mcp.json` and then offer the update.

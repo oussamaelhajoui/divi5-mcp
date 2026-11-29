@@ -16,9 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: PHP 7.4 syntax of every plugin file
-        run: sh scripts/lint.sh
+        run: sh scripts/sh/lint.sh
       - name: Unit tests
-        run: sh scripts/test.sh
+        run: sh scripts/sh/test.sh
 
   update:
     name: Build and update test
@@ -26,6 +26,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build the zip and the release file
-        run: sh scripts/build.sh --skip-checks --base-url https://example.invalid
+        run: sh scripts/sh/build.sh --skip-checks --base-url https://example.invalid
       - name: WordPress installs the zip and updates from a local update server
-        run: sh scripts/update-test.sh
+        run: sh scripts/sh/update-test.sh

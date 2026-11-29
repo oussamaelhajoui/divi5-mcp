@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds build/divi5-mcp.zip and the release file build/divi5-mcp.json that installed sites read to find updates.
-# Usage:  ./scripts/build.sh [--base-url https://github.com/OWNER/REPO/releases/latest/download] [--skip-checks]
+# Usage:  ./scripts/sh/build.sh [--base-url https://github.com/OWNER/REPO/releases/latest/download] [--skip-checks]
 #   The base url is the folder where the zip and the json are published; the json points at the zip there.
 # Lint and unit tests run first, so a broken zip is never built. --skip-checks leaves them out.
 . "$(dirname "$0")/lib.sh"
@@ -16,8 +16,8 @@ while [ $# -gt 0 ]; do
 done
 
 if [ "$SKIP" -eq 0 ]; then
-  sh "$ROOT/scripts/lint.sh" || { echo 'Lint failed' >&2; exit 1; }
-  sh "$ROOT/scripts/test.sh" || { echo 'Unit tests failed' >&2; exit 1; }
+  sh "$ROOT/scripts/sh/lint.sh" || { echo 'Lint failed' >&2; exit 1; }
+  sh "$ROOT/scripts/sh/test.sh" || { echo 'Unit tests failed' >&2; exit 1; }
 fi
 
 mkdir -p "$ROOT/build"

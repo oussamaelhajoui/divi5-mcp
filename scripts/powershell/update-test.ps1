@@ -1,13 +1,13 @@
 # End-to-end test of the updater: a throw-away WordPress with the built zip installed and a local update server that
 # offers newer versions. Runs entirely in Docker and never writes to the source tree (the plugin is installed from
-# the zip, not mounted). Needs build/divi5-mcp.zip: run .\scripts\build.ps1 first.
+# the zip, not mounted). Needs build/divi5-mcp.zip: run .\scripts\powershell\build.ps1 first.
 # Exit code 0 when every check passed. -Keep leaves the containers and the .wp-test folder for debugging.
 param([switch]$Keep)
 $ErrorActionPreference = 'Continue'
-$root = Split-Path $PSScriptRoot -Parent
+$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $t = Join-Path $root '.wp-test'
 $utf8 = New-Object Text.UTF8Encoding $false
-if (-not (Test-Path "$root\build\divi5-mcp.zip")) { Write-Host 'build/divi5-mcp.zip is missing: run scripts\build.ps1 first.'; exit 2 }
+if (-not (Test-Path "$root\build\divi5-mcp.zip")) { Write-Host 'build/divi5-mcp.zip is missing: run scripts\powershell\build.ps1 first.'; exit 2 }
 
 Remove-Item -Recurse -Force $t -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force "$t\zips", "$t\updates", "$t\next", "$t\mu" | Out-Null
@@ -34,10 +34,10 @@ function Publish-Version([string]$version, [string]$hash = '') {
 
 # Test only: an mu-plugin points the plugin at the local update server and lets WordPress download from that internal
 # address; the other files are small PHP helpers for wp-cli. They live in scripts/update-test and are shared with
-# update-test.sh.
-Copy-Item "$PSScriptRoot\update-test\mu-update-test.php" "$t\mu\update-test.php"
+# scripts/sh/update-test.sh.
+Copy-Item "$root\scripts\update-test\mu-update-test.php" "$t\mu\update-test.php"
 foreach ($helper in 'refresh.php', 'details.php', 'auto-update.php', 'screen.php', 'stale.php', 'outage.php') {
-    Copy-Item "$PSScriptRoot\update-test\$helper" "$t\zips\$helper"
+    Copy-Item "$root\scripts\update-test\$helper" "$t\zips\$helper"
 }
 
 $net = 'divi5mcp-update-test'

@@ -61,7 +61,7 @@ final class MediaTools extends AbstractToolProvider
             'title' => '10. Images',
             'order' => 1000,
             'text' => "- Before importing anything, call list_media and LOOK at the candidates (open thumbnail_url). Reuse a suitable existing photo (real photos of the business beat stock); add a missing alt with update_media. trash_media removes an unused item.\n"
-                . "- Files on the user's computer: get_upload_link, then ONE shell command per file (example_curl / example_powershell) or scripts/upload-media.ps1 / .sh with a manifest. Never ask for a WordPress password.\n"
+                . "- Files on the user's computer: get_upload_link, then ONE shell command per file (example_curl / example_powershell) or scripts/powershell/upload-media.ps1 / scripts/sh/upload-media.sh with a manifest. Never ask for a WordPress password.\n"
                 . "- Images and videos must live in THIS site's media library: import_media first, then use the returned url and attachment_id. Never hotlink external URLs.\n"
                 . "- File names: 3-6 lowercase hyphenated ASCII words in the site's language describing the picture; place, material or brand only when true for that picture; never the same keyword prefix on every file.\n"
                 . "- Use the image close to its display size (smaller max_width for small images); avoid large background videos; the hero image is not lazy-loaded.\n"

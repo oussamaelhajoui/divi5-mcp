@@ -1,10 +1,10 @@
 # Builds build/divi5-mcp.zip and the release file build/divi5-mcp.json that installed sites read to find updates.
-# Usage:  .\scripts\build.ps1 -BaseUrl https://github.com/OWNER/REPO/releases/latest/download
+# Usage:  .\scripts\powershell\build.ps1 -BaseUrl https://github.com/OWNER/REPO/releases/latest/download
 #   BaseUrl is the folder where the zip and the json are published; the json points at the zip there.
 # Lint and unit tests run first, so a broken zip is never built. -SkipChecks leaves them out.
 param([string]$BaseUrl = '', [switch]$SkipChecks)
 $ErrorActionPreference = 'Stop'
-$root = Split-Path $PSScriptRoot -Parent
+$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 
 if (-not $SkipChecks) {
     & "$PSScriptRoot\lint.ps1"

@@ -1,7 +1,7 @@
 #!/bin/sh
 # End-to-end test of the updater: a throw-away WordPress with the built zip installed and a local update server that
 # offers newer versions. Runs entirely in Docker and never writes to the source tree (the plugin is installed from
-# the zip, not mounted). Needs build/divi5-mcp.zip: run ./scripts/build.sh first.
+# the zip, not mounted). Needs build/divi5-mcp.zip: run ./scripts/sh/build.sh first.
 # Exit code 0 when every check passed. --keep leaves the containers and the .wp-test folder for debugging.
 . "$(dirname "$0")/lib.sh"
 KEEP=0
@@ -11,7 +11,7 @@ NET="divi5mcp-update-test"
 NAMES="divi5mcp-ut-db divi5mcp-ut-wp divi5mcp-ut-up"
 FAILED=0
 
-[ -f "$ROOT/build/divi5-mcp.zip" ] || { echo 'build/divi5-mcp.zip is missing: run scripts/build.sh first.'; exit 2; }
+[ -f "$ROOT/build/divi5-mcp.zip" ] || { echo 'build/divi5-mcp.zip is missing: run scripts/sh/build.sh first.'; exit 2; }
 
 rm -rf "$T"
 mkdir -p "$T/zips" "$T/updates" "$T/next" "$T/mu"

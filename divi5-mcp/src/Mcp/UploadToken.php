@@ -81,7 +81,7 @@ final class UploadToken
     }
 
     /** Said next to the example commands. No sprintf placeholders: it is appended after formatting. */
-    const COMMAND_LINE_WARNING = 'Values typed on a command line must not contain double quotes (") or backslashes, and Windows PowerShell 5.1 passes embedded quotes on wrongly, which can send the token and the file to another address. For such values, or for several files, use scripts/upload-media.ps1 or scripts/upload-media.sh with a manifest instead: they read the values from a file and never put them on a command line.';
+    const COMMAND_LINE_WARNING = 'Values typed on a command line must not contain double quotes (") or backslashes, and Windows PowerShell 5.1 passes embedded quotes on wrongly, which can send the token and the file to another address. For such values, or for several files, use scripts/powershell/upload-media.ps1 or scripts/sh/upload-media.sh with a manifest instead: they read the values from a file and never put them on a command line.';
 
     public static function curlExample(string $url, string $token): string
     {

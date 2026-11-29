@@ -1,6 +1,6 @@
 #!/bin/sh
 # Shared helpers of the shell scripts (macOS, Linux, Git Bash on Windows). Source it; do not run it.
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 export MSYS_NO_PATHCONV=1   # Git Bash on Windows must not rewrite /app-style paths
 
 # A path as Docker wants it for a volume: unchanged on macOS and Linux, a Windows path under Git Bash.
