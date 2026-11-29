@@ -29,9 +29,11 @@ New pages are always drafts. Every change can be undone with `list_versions` and
 
 Requirements: WordPress 6.5+, PHP 7.4+, Divi 5.1+ and HTTPS.
 
-**More:** [Features](#features) · [Connecting, with or without a password](#connecting) · [Working with several sites](#working-with-several-sites) · [Installing the skill](#installing-the-skill) · [First use on a new site](#first-use-on-a-new-site) · [Supported plugins](#supported-plugins) · [Safety](#safety) · [Updates](#updates) · [Changelog](#changelog) · [Development](#development)
+**More:** [Features](#features) · [All tools](TOOLS.md) · [Connecting, with or without a password](#connecting) · [Working with several sites](#working-with-several-sites) · [Installing the skill](#installing-the-skill) · [First use on a new site](#first-use-on-a-new-site) · [Supported plugins](#supported-plugins) · [Safety](#safety) · [Updates](#updates) · [Changelog](#changelog) · [Development](#development)
 
 ## Features
+
+The full list of all 251 tools, per group and with what each one does, is in [TOOLS.md](TOOLS.md).
 
 **Pages and design**
 - Create and edit pages, insert, move, duplicate and lock modules, restore earlier versions, publish on request.
