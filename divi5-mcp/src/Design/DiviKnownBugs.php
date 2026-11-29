@@ -2,7 +2,7 @@
 namespace Divi5Mcp\Design;
 
 /**
- * Divi 5 bugs that Divi's own changelog (changelog.txt of Divi 5.18.2) names as fixed in a version, and what to do
+ * Divi 5 bugs that Divi's own changelog (up to Divi 5.19.1) names as fixed in a version, and what to do
  * on a site that still runs an older Divi. Only entries that affect what this server writes. Pure.
  */
 final class DiviKnownBugs
@@ -25,6 +25,18 @@ final class DiviKnownBugs
         ['5.18.1', 'a background image disappears when a global (variable) gradient lies above it', 'use a plain gradient over images, not a gradient variable', []],
         ['5.18.1', 'a user who may only edit posts could publish a Theme Builder layout from the Visual Builder (a security fix)', 'advise a Divi update', []],
         ['5.18.2', 'gradient directions that use a number variable are not applied', 'write the gradient direction as a plain value', []],
+        ['5.19.0', 'the front end can flash with wrong styles because the global CSS variables load after the page content', 'run diagnose_style_flash when this server lists it and tell the user that Divi 5.19 fixes it', []],
+        ['5.19.0', 'a button loses its background when a gradient text effect is set on it', 'do not combine a button background with gradient text', []],
+        ['5.19.0', 'Force Fullwidth of divi/image, when on at desktop, ignores the tablet and phone values', 'give Force Fullwidth one value for all breakpoints', ['divi/image']],
+        ['5.19.0', 'an apostrophe in a custom attribute value is saved and shown as an HTML entity', 'avoid apostrophes in custom attribute values', []],
+        ['5.19.0', 'divi/group-carousel breaks its layout when an interaction shows it, and interactions set through an option-group preset fail on the front end', 'do not put a group carousel in a canvas or hidden block that an interaction opens, and set interactions on the module itself', []],
+        ['5.19.0', 'deleting a component leaves stale instances, and detaching one leaves orphaned slot modules on the page', 'do not delete or detach components; ask the user to update Divi first', []],
+        ['5.19.0', 'loop and dynamic excerpts can show password-protected content, and a user without Theme Builder access can change live header, body and footer layouts from the Visual Builder (security fixes)', 'advise a Divi update', []],
+        ['5.19.1', 'a background image disappears on the front end when its parallax settings are stored without an enabled value', 'always write the parallax enabled value (on or off) together with a background image', []],
+        ['5.19.1', 'column widths at tablet or phone and grid layouts that come from a preset are not applied on published pages', 'set responsive column widths and grid settings on the row itself, not in a preset', []],
+        ['5.19.1', 'a transform value that was cleared prints invalid CSS, which stops the other transforms of that element', 'write only the transform values you use, and remove the whole transform when it is not needed', []],
+        ['5.19.1', 'an entrance animation breaks sticky positioning of the same element', 'do not put an entrance animation on a sticky element', []],
+        ['5.19.1', 'a user who may only edit posts can delete or change global canvases, Divi Library items and Theme Builder templates, and custom attributes can carry event handlers (security fixes)', 'advise a Divi update', []],
     ];
 
     /**

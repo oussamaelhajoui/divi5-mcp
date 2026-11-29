@@ -38,7 +38,7 @@ The full list of all 251 tools, per group and with what each one does, is in [TO
 **Pages and design**
 - Create and edit pages, insert, move, duplicate and lock modules, restore earlier versions, publish on request.
 - A design system per site (colours, fonts, spacing), Divi design variables, global colours and presets, effects, page CSS, and examples and starters per module.
-- All seven Divi 5 breakpoints, and guidance on Divi 5.3 to 5.18 features, so the AI uses a native module or option instead of custom CSS.
+- All seven Divi 5 breakpoints, and guidance on Divi 5.3 to 5.19 features, so the AI uses a native module or option instead of custom CSS.
 - Canvases: side panels, popups and mobile menus, with the interaction that opens them.
 - Divi components and slots (Divi 5.15+): list, read and insert them; the page tools refuse a change that would break one.
 - Theme Builder: view, create and assign headers, footers and templates, always with a dry run first; ready-made header and footer layouts.

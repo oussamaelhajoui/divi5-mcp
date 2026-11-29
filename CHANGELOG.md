@@ -2,6 +2,10 @@
 
 What changed in each version of Divi 5 MCP, newest first. The same notes ship inside the plugin as `divi5-mcp/readme.md`.
 
+## 0.14.5 - 2026-11-29
+
+The guide for the AI knows Divi 5.19.1: three new options (static positioning, backgrounds for menu links, excluding sticky and current posts from a list) and twelve bugs that Divi 5.19 fixed, with what to do on a site that still runs an older Divi. A site on Divi 5.18.2 or older now gets that list.
+
 ## 0.14.4 - 2026-11-29
 
 The upload instructions the AI gets name the helper scripts at their new place, scripts/sh/upload-media.sh and scripts/powershell/upload-media.ps1. For developers: every script now has a shell version for macOS and Linux next to the PowerShell one, and GitHub runs them on Linux for every push.

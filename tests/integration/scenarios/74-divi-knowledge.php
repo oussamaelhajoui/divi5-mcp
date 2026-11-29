@@ -3,7 +3,7 @@
 // reports the version of the option it_fake_divi_version (ET_BUILDER_VERSION); what the topics say comes from Divi's
 // changelog, not from a rendered page.
 
-/** Runs $body with the fake Divi reporting $version, then puts 5.18.2 back. */
+/** Runs $body with the fake Divi reporting $version, then puts the stack's own version (5.18.2) back. */
 function kn74_with_version(string $version, callable $body): void
 {
     update_option('it_fake_divi_version', $version);
@@ -11,7 +11,7 @@ function kn74_with_version(string $version, callable $body): void
     try {
         $body();
     } finally {
-        update_option('it_fake_divi_version', '5.18.2');
+        delete_option('it_fake_divi_version');
         flush_plugin_caches();
     }
 }
@@ -24,15 +24,14 @@ function kn74_modules_in(string $text): array
 }
 
 scenario('knowledge.features_on_current_divi', function () {
-    update_option('it_fake_divi_version', '5.18.2');
-    flush_plugin_caches();
+  kn74_with_version('5.19.1', function () {
     $text = ok_call('admin', 'get_authoring_guide', ['topic' => 'divi_features'])->text;
     has($text, '## Topic divi_features: Native Divi features');
-    has($text, 'for the Divi 5.18.2 of this site');
-    foreach (['aspectRatio in the sizing group', 'textEffects', 'backdropBlur', 'variable math', 'Icon Manager', 'Components with Slots', '(Divi 5.5+)', '(Divi 5.18+)'] as $needle) {
+    has($text, 'for the Divi 5.19.1 of this site');
+    foreach (['aspectRatio in the sizing group', 'textEffects', 'backdropBlur', 'variable math', 'Icon Manager', 'Components with Slots', '(Divi 5.5+)', '(Divi 5.18+)', 'the Static option of the position setting', '(Divi 5.19.1+)'] as $needle) {
         has($text, $needle);
     }
-    lacks($text, 'NOT on this site', 'nothing is newer than 5.18.2');
+    lacks($text, 'NOT on this site', 'nothing is newer than 5.19.1');
 
     // The topic never names a module this site cannot build: every module in it is served by get_module_schema.
     $named = kn74_modules_in($text);
@@ -45,11 +44,23 @@ scenario('knowledge.features_on_current_divi', function () {
         not_in_list($absent, $named, 'the fake Divi has no ' . $absent);
     }
 
-    // No bug of an older Divi applies to 5.18.2, so there is no such topic.
+    // No bug of an older Divi applies to 5.19.1, so there is no such topic.
     $core = ok_call('admin', 'get_authoring_guide')->text;
     has($core, '- divi_features: Native Divi features');
     lacks($core, '- divi_bugs:');
     err_call('admin', 'get_authoring_guide', ['topic' => 'divi_bugs'], 'Unknown topic "divi_bugs"');
+  });
+
+    // The stack's own Divi 5.18.2 misses what 5.19 added and still has the bugs 5.19 fixed.
+    $text = ok_call('admin', 'get_authoring_guide', ['topic' => 'divi_features'])->text;
+    has($text, 'NOT on this site until Divi is updated');
+    has($text, '(Divi 5.19.1)');
+    lacks($text, '- An element that must stay in the normal flow', 'a 5.19.1 option is not offered on 5.18.2');
+    $bugs = ok_call('admin', 'get_authoring_guide', ['topic' => 'divi_bugs'])->text;
+    has($bugs, 'Bugs of the Divi 5.18.2 on this site');
+    has($bugs, '- Before 5.19.0: the front end can flash with wrong styles');
+    has($bugs, '- Before 5.19.1: a background image disappears on the front end');
+    lacks($bugs, 'Before 5.18.2');
 });
 
 scenario('knowledge.features_and_bugs_on_older_divi', function () {
@@ -86,6 +97,8 @@ scenario('knowledge.features_and_bugs_on_older_divi', function () {
         has($text, 'backdropBlur', '5.11.1 feature on 5.13');
     });
 
-    $bugsGone = err_call('admin', 'get_authoring_guide', ['topic' => 'divi_bugs'], 'Unknown topic');
-    ok($bugsGone->isError, 'back on 5.18.2 the bugs topic is gone');
+    kn74_with_version('5.19.1', function () {
+        $bugsGone = err_call('admin', 'get_authoring_guide', ['topic' => 'divi_bugs'], 'Unknown topic');
+        ok($bugsGone->isError, 'on 5.19.1 the bugs topic is gone');
+    });
 });

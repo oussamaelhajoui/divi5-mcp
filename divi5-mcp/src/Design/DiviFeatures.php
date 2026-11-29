@@ -3,9 +3,9 @@ namespace Divi5Mcp\Design;
 
 /**
  * Native Divi 5 options and modules that replace custom CSS or a code module, with the Divi version that added
- * each one. The versions come from Divi's own changelog (changelog.txt of Divi 5.18.2) and the names from its
- * source (module.json files, *PresetAttrsMap.php); an entry without a version exists in every Divi this plugin
- * supports. Pure: the site's Divi version and module names come in.
+ * each one. The versions come from Divi's own changelog (up to Divi 5.19.1) and the names from its source
+ * (module.json files, *PresetAttrsMap.php of Divi 5.18.2; the 5.19 entries are from the changelog alone); an entry
+ * without a version exists in every Divi this plugin supports. Pure: the site's Divi version and module names come in.
  */
 final class DiviFeatures
 {
@@ -26,6 +26,9 @@ final class DiviFeatures
         ['Visible labels above contact form fields', 'the Show Labels option of divi/contact-form (module.advanced.showLabels)', '5.13.0', ['divi/contact-form']],
         ['Sizes computed from other sizes', 'number variables nested in other number variables and in calc(), clamp(), min(), max(), plus variable math (+ - * /) in number fields; text variables composed of other text variables', '5.18.0', []],
         ['Custom icons (own SVGs or an icon font)', 'the Icon Manager: icon collections that every icon picker offers; pick icons with search_icons when this server lists it', '5.17.0', []],
+        ['An element that must stay in the normal flow although a preset or parent positions it', 'the Static option of the position setting, next to Default (position group)', '5.19.1', []],
+        ['Video, pattern or mask as the background of menu links', 'the background of the Menu Text element of divi/menu', '5.19.1', ['divi/menu']],
+        ['A post list in a Theme Builder template without sticky posts or without the post being shown', 'the sticky-post and current-post exclusion options of the Loop Builder query', '5.19.1', []],
         ['A block reused on many pages with per-page texts', 'Components with Slots: see the components topic when the topic list has one', '5.15.0', []],
         ['Popups, off-canvas panels, mobile menus', 'canvases with interactions: see the canvas topic when the topic list has one', '', []],
         ['Breadcrumb trail', 'divi/breadcrumbs', '5.4.0', ['divi/breadcrumbs']],

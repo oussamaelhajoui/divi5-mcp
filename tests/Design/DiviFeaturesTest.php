@@ -37,11 +37,11 @@ final class DiviFeaturesTest extends TestCase
 
     public function testNewestDiviWithEveryModuleHasEverything(): void
     {
-        foreach (DiviFeatures::rows('5.18.2', self::ALL) as $row) {
+        foreach (DiviFeatures::rows('5.19.1', self::ALL) as $row) {
             $this->assertSame('available', $row['state'], $row['need']);
         }
-        $text = DiviFeatures::text('5.18.2', self::ALL);
-        $this->assertStringContainsString('for the Divi 5.18.2 of this site', $text);
+        $text = DiviFeatures::text('5.19.1', self::ALL);
+        $this->assertStringContainsString('for the Divi 5.19.1 of this site', $text);
         $this->assertStringContainsString('aspectRatio in the sizing group', $text);
         $this->assertStringContainsString('(Divi 5.5+)', $text);
         $this->assertStringContainsString('divi/charts', $text);
@@ -98,15 +98,17 @@ final class DiviFeaturesTest extends TestCase
 
     public function testBugsOnlyForAffectedVersions(): void
     {
-        $this->assertSame([], DiviKnownBugs::affecting('5.18.2'));
-        $this->assertSame('', DiviKnownBugs::text('5.18.2'));
-        $this->assertSame([], DiviKnownBugs::affecting('5.19.0'));
+        $this->assertSame([], DiviKnownBugs::affecting('5.19.1'));
+        $this->assertSame('', DiviKnownBugs::text('5.19.1'));
+        $this->assertSame([], DiviKnownBugs::affecting('5.20.0'));
+        $this->assertNotSame([], DiviKnownBugs::affecting('5.18.2'), 'Divi 5.19 fixed bugs that 5.18.2 still has');
+        $this->assertSame(['5.19.1'], array_values(array_unique(array_column(DiviKnownBugs::affecting('5.19.0'), 'fixed_in'))));
         $this->assertSame([], DiviKnownBugs::affecting(null), 'nothing is claimed about an unknown version');
         $this->assertSame('', DiviKnownBugs::text(''));
 
-        $one = DiviKnownBugs::affecting('5.18.1');
-        $this->assertCount(1, $one);
-        $this->assertSame('5.18.2', $one[0]['fixed_in']);
+        $first = DiviKnownBugs::affecting('5.18.1');
+        $this->assertSame('5.18.2', $first[0]['fixed_in']);
+        $this->assertCount(count(DiviKnownBugs::affecting('5.18.2')) + 1, $first);
 
         $this->assertCount(count(DiviKnownBugs::BUGS), DiviKnownBugs::affecting('5.1.0'));
         $fixedIn = array_column(DiviKnownBugs::affecting('5.12.0'), 'fixed_in');
