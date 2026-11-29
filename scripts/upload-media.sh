@@ -33,7 +33,12 @@ case "$url" in http://*|https://*) ;; *) echo "the upload url must start with ht
 case "$url" in *[[:space:]\"\\]*) echo "the upload url must not contain spaces, quotes or backslashes" >&2; exit 2 ;; esac
 case "$token" in ''|*[!0-9A-Za-z._~-]*) echo "the token has unexpected characters; use it exactly as get_upload_link returned it" >&2; exit 2 ;; esac
 command -v curl >/dev/null || { echo "curl is required" >&2; exit 2; }
-command -v python3 >/dev/null || { echo "python3 is required to parse the CSV manifest" >&2; exit 2; }
+# python3, or python where that is Python 3 (Windows often has only "python"; its "python3" can be a stub that does nothing).
+py=""
+for candidate in python3 python; do
+  if "$candidate" -I -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1; then py="$candidate"; break; fi
+done
+[ -n "$py" ] || { echo "python3 is required to parse the CSV manifest" >&2; exit 2; }
 
 folder="$(cd "$(dirname "$manifest")" && pwd)"
 results="$folder/upload-results.csv"
@@ -49,7 +54,7 @@ parsed="$(mktemp "${TMPDIR:-/tmp}/divi5-manifest.XXXXXX")" || { echo "could not 
 chmod 600 "$parsed"
 
 # CSV -> NUL-separated records (file, filename, alt, title, max_width), five fields per row.
-python3 -I -c '
+"$py" -I -c '
 import csv, sys
 with open(sys.argv[1], newline="", encoding="utf-8-sig") as fh:
     header = None
