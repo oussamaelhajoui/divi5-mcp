@@ -2,6 +2,10 @@
 
 What changed in each version of Divi 5 MCP, newest first. The same notes ship inside the plugin as `divi5-mcp/readme.md`.
 
+## 0.14.4 - 2026-11-29
+
+The upload instructions the AI gets name the helper scripts at their new place, scripts/sh/upload-media.sh and scripts/powershell/upload-media.ps1. For developers: every script now has a shell version for macOS and Linux next to the PowerShell one, and GitHub runs them on Linux for every push.
+
 ## 0.14.3 - 2026-11-29
 
 The licence is now MIT with the Commons Clause: free to use and to change, with the copyright notice kept; selling the plugin, or a product or service built mainly on it, needs a commercial licence from the author. Versions up to 0.14.2 stay available under GPL-2.0-or-later. The repository has a TOOLS.md with every tool per group.
