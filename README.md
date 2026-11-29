@@ -29,6 +29,8 @@ New pages are always drafts. Every change can be undone with `list_versions` and
 
 Requirements: WordPress 6.5+, PHP 7.4+, Divi 5.1+ and HTTPS.
 
+**More:** [Features](#features) · [Connecting, with or without a password](#connecting) · [Working with several sites](#working-with-several-sites) · [Installing the skill](#installing-the-skill) · [First use on a new site](#first-use-on-a-new-site) · [Supported plugins](#supported-plugins) · [Safety](#safety) · [Updates](#updates) · [Changelog](#changelog) · [Development](#development)
+
 ## Features
 
 **Pages and design**
@@ -121,26 +123,62 @@ If you get a 401, the host strips the authorization header. Add this to `.htacce
 SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 ```
 
-### Several sites
-
-`claude mcp add` without `--scope` ties the server to the folder you run it in. The safest setup is one folder per site, each with only that site added; a session opened there cannot pick the wrong site. To work on several sites in one session, add them under different names and name the site in every request. Remove a connection with `claude mcp remove divi5-mysite`.
-
 ### After an update
 
-An AI client reads the list of tools once, when it connects. After every plugin update, reconnect (`/mcp` in Claude Code) and ask for `site_info` to check the version.
+An AI client reads the list of tools once, when it connects. After every plugin update, reconnect (`/mcp` in Claude Code, choose the server, reconnect) or restart the app, then ask for `site_info` to check the version.
 
-## The skill
+## Working with several sites
 
-`skills/divi5-page-design/` teaches the AI how to work: plan, build, look at the result, improve, and take care of SEO. Copy the folder to `.claude/skills/` in the folder of a site, or to `~/.claude/skills/` for all your projects. For Codex, point to `skills/divi5-page-design/SKILL.md` from `AGENTS.md`.
+There are two ways. The first is the safest.
+
+### A. One folder per site (recommended)
+
+`claude mcp add` without `--scope` ties the server to **the folder you run the command in**. Make a working folder for each site and add only that one site there:
+
+```
+C:\Sites\tile-company\   ->  divi5-tile-company
+C:\Sites\bakery\         ->  divi5-bakery
+```
+
+Open Claude Code in the folder of the site you want to work on. That session sees only that one site and cannot pick the wrong one. Two sites at the same time means two sessions in two folders.
+
+### B. Several sites in one session
+
+Add the sites under different names (with `--scope user` if you want them available everywhere). The AI then sees a separate set of tools per site, for example `divi5-tile-company` and `divi5-bakery`. Rules for working this way:
+
+- Always name the site in your request: "create a Services page on **tile-company**".
+- The AI first calls `site_info` on the chosen server and names the site address before it changes anything. The skill prescribes this.
+- When in doubt it asks. It does not choose for itself.
+
+Remove a connection with:
+
+```powershell
+claude mcp remove divi5-mysite
+```
+
+## Installing the skill
+
+The skill in `skills/divi5-page-design/` teaches the AI how to work: plan, build, look at the result, improve, take care of SEO, and build from a Figma design. Without it the tools work, but the pages are plainer.
+
+- **For one project:** copy the folder `skills/divi5-page-design/` to `.claude/skills/` in the working folder of that site.
+- **For all your projects:** copy it to `C:\Users\<you>\.claude\skills\` (on macOS and Linux: `~/.claude/skills/`).
+- **For Codex:** point to `skills/divi5-page-design/SKILL.md` from your `AGENTS.md`.
+
+A new session picks the skill up by itself. After a new version of the skill, copy the folder again.
 
 ## First use on a new site
 
-1. `site_info`: are the site and versions right, and are the page tools available?
-2. Set the site profile: brand, main keyword, service area.
-3. Record the design system: the AI proposes one from the existing pages and you approve it.
-4. Have a draft page made and look at the preview.
+1. **`site_info`**: are the site and the versions right, and are the page tools available?
+2. **Set the site profile**: brand, main keyword, service area.
+3. **Record the design system**: the AI proposes one from the existing pages and you approve it.
+4. **Have a draft page made** and look at the preview.
 
-The plugin refuses to write when the site keeps fewer than two revisions per page (`WP_POST_REVISIONS`). At least one existing Divi 5 page helps: the plugin learns from it how your site uses modules.
+Good to know:
+
+- New pages are always drafts. Changes to a published page are live at once. Every change can be undone with `list_versions` and `restore_version`.
+- The plugin refuses to write when the site keeps fewer than two revisions per page (`WP_POST_REVISIONS` in `wp-config.php`).
+- At least one existing Divi 5 page helps: the plugin learns from it how your site uses modules and styling.
+- The site profile and the design system are stored on the site and survive an update.
 
 ## Supported plugins
 
@@ -190,6 +228,37 @@ Besides Divi 5 itself, the tools work with the plugins below. The version is the
 **Updating the plugin through the AI.** The group `self_update` is on by default. `update_self` installs a zip you provide after showing the current and the new version; the new version must prove that the site answers and all tools load, otherwise the previous version comes back. `rollback_self` goes one version back. Whoever holds the AI's credentials can replace the code of this plugin, so treat them like an administrator password.
 
 **Secrets.** Passwords, API keys, tokens and licence keys are never returned by a tool. The PageSpeed Insights key is entered on the settings page and never shown again.
+
+### Users and passwords
+
+- Every user that is not protected, administrators included, can be created, promoted, demoted and deleted by the AI once the `users` group is on.
+- A new user gets WordPress's own e-mail by default. Only on your explicit request does the AI set a given or generated password (`set_user_password`); a generated password is shown once and therefore passes through the chat. Have the user change it at the first login.
+- A password change, a new administrator, a promotion or demotion of an administrator and a deleted user each send an e-mail to the site's administration address.
+
+### Updating the plugin through the AI
+
+Tell the AI: "update Divi 5 MCP with this zip" and give the path to `divi5-mcp.zip`.
+
+1. The AI asks for an upload link (`get_upload_link` with `purpose: plugin_update`) and uploads the zip.
+2. `update_self` shows the current and the new version and what is in the zip; after your go-ahead the plugin is replaced.
+3. The new version must prove that the site answers and that all tools load; otherwise the previous version comes back by itself. `rollback_self` goes one version back.
+4. Reconnect afterwards, because the list of tools has changed.
+
+The zip may hold only the folder `divi5-mcp/` and is at most 20 MB. Keep the previous zip.
+
+### Hardening
+
+`audit_hardening` lists what is in order and what is not. `apply_hardening` applies the points you choose (first as a preview) and `restore_hardening` puts them back. Among other things the AI can close or switch off comments, switch off pingbacks, registration and XML-RPC (this breaks the WordPress app and Jetpack), hide the user list from visitors, hide the version number and switch off the file editor. For what can only be done in `wp-config.php` or at the host, the audit gives an instruction.
+
+### Child theme files (group `theme_files`)
+
+Off by default. Once on, the AI can change `functions.php` and `style.css` of the active child theme, never the parent theme. Every change shows a diff first and asks for your go-ahead. After writing `functions.php` the plugin loads the front page, `wp-login.php` and its own health route; on an error the previous file comes back automatically. Earlier versions are kept outside the theme folder and are removed when the plugin is deleted. With `DISALLOW_FILE_EDIT` or `DISALLOW_FILE_MODS` in `wp-config.php`, or with the hardening setting "file editor off", the tools refuse.
+
+### Speed with SiteGround Speed Optimizer
+
+Ask the AI in this order: measure first (`measure_performance`), preview and apply the profile "safe", look at the site logged out on desktop and phone (menu, sliders, accordions, forms), measure again, and then the settings of "balanced" one by one. Do not switch on "Combine CSS" or "Combine JavaScript" on a Divi site. To go back: `restore_speed_settings`. Note: when GZIP or browser caching is switched on, the SiteGround plugin removes other blocks of the same kind from `.htaccess`; restoring does not bring those back.
+
+Login security of SiteGround Security (two-factor login, a custom login address, access per IP, logging everyone out) is not set by the AI; you do that yourself in wp-admin.
 
 ## Updates
 
