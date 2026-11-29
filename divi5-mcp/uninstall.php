@@ -6,6 +6,7 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 }
 global $wpdb;
 delete_option('divi5_mcp_performance');
+delete_option('divi5_mcp_app_password_clients'); // which application passwords called the endpoint
 delete_option('divi5_mcp_app_password_lockdown');
 delete_option('divi5_mcp_ffmpeg_lock');
 delete_option('divi5_mcp_hardening'); // the switches are not enforced once the plugin is gone

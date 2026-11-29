@@ -145,7 +145,7 @@ try {
     Assert-That ($list -match "divi5-mcp,$([regex]::Escape($installed)),available,$([regex]::Escape($v1))") "WordPress offers the update to $v1" $list
 
     $info = Invoke-Wp eval-file /zips/details.php
-    Assert-That ($info -match "$([regex]::Escape($v1))\|Test update $([regex]::Escape($v1))\|supported:yes") 'the details window shows the version, the changelog and the supported plugins' $info
+    Assert-That ($info -match "(?s)^$([regex]::Escape($v1))\|.*Test update $([regex]::Escape($v1)).*\|supported:yes") 'the details window shows the version, the changelog and the supported plugins' $info
 
     $screen = Invoke-Wp eval-file /zips/screen.php
     Assert-That (($screen -match "Installed version: $([regex]::Escape($installed))") -and ($screen -match "Latest version: $([regex]::Escape($v1))") -and ($screen -match 'button:yes') -and ($screen -match 'row:Check for updates')) 'the settings page shows both versions, an update button and the check link' $screen

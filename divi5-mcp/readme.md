@@ -2,7 +2,7 @@
 
 - Requires at least: 6.5
 - Requires PHP: 7.4
-- Stable tag: 0.14.1
+- Stable tag: 0.14.2
 - License: GPL-2.0-or-later
 
 Lets AI assistants such as Claude Code and Codex build and manage a Divi 5 site through the Model Context Protocol.
@@ -38,6 +38,9 @@ Besides Divi 5 itself, the tools work with these plugins (the version is the one
 * Yoast SEO (28.9): Per-page SEO fields (one focus keyphrase; additional keyphrases are a Premium feature and are reported as not supported), the SEO audit, the site-wide basics and the settings of the free plugin (site features, site basics, site representation, verification codes, content types, taxonomies, archives, RSS, breadcrumbs, crawl optimization, llms.txt) with snapshots and restore. Yoast SEO Premium features are not changed and were not tested.
 
 ## Changelog
+
+### 0.14.2
+Settings > Divi 5 MCP also lists the clients that connect with a WordPress application password (name, user, last used) and counts them in the header; before, only apps connected through the consent screen were shown. A tab opened through its address starts at the top of the page. "View details" under Plugins now shows the author, a clear description, how to get started, screenshots, a readable list of the supported plugins and the changelog of every version, also when no update is waiting; the plugin has a banner and an icon.
 
 ### 0.14.1
 Settings > Divi 5 MCP has a new look: a status header, tabs (Connect, Tool groups, Plugins, Activity, Updates and system), an app chooser with copy buttons, switches for the tool groups with a name and a description for each group, and the dangerous groups listed last. Nothing was removed.

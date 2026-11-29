@@ -149,6 +149,8 @@ final class RestController
             return new \WP_REST_Response(Transport::parseError(), 400);
         }
 
+        AppPasswordClients::seen();
+
         // Second decode without assoc: only objects keep [] and {} apart for the tools.
         $raw = json_decode($request->get_body());
 

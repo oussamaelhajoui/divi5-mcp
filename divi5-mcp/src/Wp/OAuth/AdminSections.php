@@ -150,6 +150,36 @@ final class AdminSections
 
     public static function renderConnections(): void
     {
+        self::renderOAuthConnections();
+        self::renderAppPasswordClients();
+    }
+
+    /** Clients that called the MCP endpoint with a WordPress application password in the last 30 days. */
+    private static function renderAppPasswordClients(): void
+    {
+        try {
+            $rows = \Divi5Mcp\Wp\AppPasswordClients::rows();
+        } catch (\Throwable $e) {
+            $rows = [];
+        }
+        echo '<h3 class="d5m-subhead">Connected with an application password</h3>';
+        if ($rows === []) {
+            echo '<p class="d5m-empty">No client has used an application password in the last 30 days. A client shows up here after its next call.</p>';
+            return;
+        }
+        echo '<p>These clients called the MCP tools with a WordPress application password in the last 30 days. To end one, revoke its application password on the profile of that user.</p>';
+        echo '<table class="widefat striped"><thead><tr><th>Application password</th><th>User</th><th>Last used (UTC)</th><th></th></tr></thead><tbody>';
+        foreach ($rows as $row) {
+            echo '<tr><td>' . esc_html($row['name'] !== '' ? $row['name'] : 'Unnamed') . '</td>';
+            echo '<td>' . esc_html($row['user_login']) . '</td>';
+            echo '<td>' . esc_html(gmdate('Y-m-d H:i', $row['last_used'])) . '</td>';
+            echo '<td><a class="button button-small" href="' . esc_url(get_edit_user_link($row['user_id']) . '#application-passwords-section') . '">Manage</a></td></tr>';
+        }
+        echo '</tbody></table>';
+    }
+
+    private static function renderOAuthConnections(): void
+    {
         echo '<h2>Connected apps</h2>';
         try {
             $connections = OAuthStore::connections();
@@ -158,7 +188,7 @@ final class AdminSections
             return;
         }
         if ($connections === []) {
-            echo '<p class="d5m-empty">No app is connected. (Clients that use an application password are not listed here; manage those under Users &gt; Profile.)</p>';
+            echo '<p class="d5m-empty">No app is connected. Apps that connect through the consent screen appear here.</p>';
             return;
         }
         echo '<p>Each app below can use the MCP tools as the user shown, until you revoke it. The app name is what the app calls itself.</p>';

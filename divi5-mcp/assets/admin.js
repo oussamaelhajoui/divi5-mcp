@@ -23,10 +23,15 @@
 	// Tabs
 	var links = Array.prototype.slice.call(root.querySelectorAll('[data-d5m-tab]'));
 	var panels = Array.prototype.slice.call(root.querySelectorAll('.d5m-panel'));
+	// The panels lose their ids, so the browser has no anchor to jump to when the address names a tab.
+	panels.forEach(function (panel) {
+		panel.setAttribute('data-d5m-panel', panel.id.replace('d5m-', ''));
+		panel.removeAttribute('id');
+	});
 	function show(id) {
 		var found = false;
 		panels.forEach(function (panel) {
-			var on = panel.id === 'd5m-' + id;
+			var on = panel.getAttribute('data-d5m-panel') === id;
 			panel.classList.toggle('is-active', on);
 			found = found || on;
 		});
@@ -73,6 +78,7 @@
 	}
 	// A tab opened through its address must start at the top of the page, not at the panel.
 	if (window.location.hash.indexOf('#d5m-') === 0) {
+		window.scrollTo(0, 0);
 		window.addEventListener('load', function () {
 			window.scrollTo(0, 0);
 		});

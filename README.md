@@ -1,264 +1,222 @@
 # Divi 5 MCP
 
-Een WordPress-plugin waarmee Claude Code (en Codex) een Divi 5-site kan bouwen, vormgeven en op SEO afstemmen via het Model Context Protocol.
+[![Release](https://img.shields.io/github/v/release/oussamaelhajoui/divi5-mcp?label=release&color=6c3bf5)](https://github.com/oussamaelhajoui/divi5-mcp/releases/latest)
+[![Tests](https://github.com/oussamaelhajoui/divi5-mcp/actions/workflows/tests.yml/badge.svg)](https://github.com/oussamaelhajoui/divi5-mcp/actions/workflows/tests.yml)
+[![Downloads](https://img.shields.io/github/downloads/oussamaelhajoui/divi5-mcp/total?label=downloads&color=2ea44f)](https://github.com/oussamaelhajoui/divi5-mcp/releases)
+![MCP tools](https://img.shields.io/badge/MCP%20tools-250%2B-6c3bf5)
+![Divi](https://img.shields.io/badge/Divi-5.1%2B-7e3bd0)
+![WordPress](https://img.shields.io/badge/WordPress-6.5%2B-21759b)
+![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4)
+![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
 
-- **Plugin:** `divi5-mcp/`; de installeerbare zip staat bij elke [release](https://github.com/oussamaelhajoui/divi5-mcp/releases/latest) als `divi5-mcp.zip`
-- **Skill voor de AI:** `skills/divi5-page-design/`
-- **Vereisten op de site:** WordPress 6.5+, PHP 7.4+, Divi 5.1+, HTTPS
+A WordPress plugin that lets an AI assistant build, design and manage a Divi 5 site through the [Model Context Protocol](https://modelcontextprotocol.io). It works with Claude (web, desktop and Claude Code), ChatGPT, Codex and Cursor.
 
-## 1. Installeren op een site (nieuw of bestaand)
+![The settings page of Divi 5 MCP: connect an app, tool groups, supported plugins, activity and updates](.github/media/settings-tour.gif)
 
-Doe dit per website één keer.
+## Getting started
 
-1. **Plugin uploaden.** Download `divi5-mcp.zip` van de [laatste release](https://github.com/oussamaelhajoui/divi5-mcp/releases/latest). wp-admin → Plugins → Nieuwe plugin → Plugin uploaden → de zip kiezen → activeren. Nieuwe versies komen daarna vanzelf binnen als update (zie "Updates" hieronder).
-2. **Applicatiewachtwoord maken.** wp-admin → Gebruikers → Profiel → Applicatiewachtwoorden → naam bijvoorbeeld `Claude Code` → toevoegen. Het wachtwoord wordt één keer getoond. Gebruik een beheerdersaccount en deel het wachtwoord met niemand; plak het ook niet in een chat.
-3. **Controleren dat revisies aanstaan.** De plugin weigert te schrijven als de site minder dan twee versies per pagina bewaart (`WP_POST_REVISIONS` in `wp-config.php`).
-4. **Minstens één Divi 5-pagina** op de site helpt: de plugin leert van bestaande pagina's hoe jouw site modules en opmaak gebruikt.
+1. **Install the plugin.** Download `divi5-mcp.zip` from the [latest release](https://github.com/oussamaelhajoui/divi5-mcp/releases/latest) and upload it under Plugins > Add New > Upload Plugin. Activate it.
+2. **Connect your AI app.** Open Settings > Divi 5 MCP > Connect, pick your app and copy the address or command shown there. For Claude Code:
 
-**Updates.** De plugin kijkt bij elke updatecontrole van WordPress of er een nieuwe release is, en in wp-admin hooguit een uur later. Die verschijnt dan onder wp-admin → Plugins als "Update beschikbaar", net als bij elke andere plugin, en is met één klik te installeren. Wil je dat het vanzelf gaat, klik dan bij Divi 5 MCP op "Automatische updates inschakelen". Elke download wordt vergeleken met de controlesom van de release; klopt die niet, dan wordt er niets geïnstalleerd. Direct controleren kan met de knop "Check for updates now" op wp-admin → Instellingen → Divi 5 MCP. Uitzetten of een eigen locatie gebruiken: `define('DIVI5_MCP_UPDATE_URL', '');` (of een eigen https-adres) in `wp-config.php`.
+   ```
+   claude mcp add --transport http divi5-mysite https://YOUR-SITE/wp-json/divi5-mcp/v1/mcp
+   ```
 
-**Na elke update van de plugin:** Claude Code haalt de lijst met tools één keer op bij het verbinden. Verbind daarom opnieuw (`/mcp` → de server kiezen → opnieuw verbinden) of sluit Claude Code af en start het opnieuw; hervatten van een eerder gesprek mag, zolang het programma opnieuw is gestart. Vraag daarna `site_info` en controleer het versienummer.
+   Then type `/mcp`, choose the server and **Authenticate**. Your browser opens wp-admin; log in as an administrator and click **Allow**. No password is copied anywhere.
+3. **Ask for something.** Start with `give me the site_info`, then for example: "Create a draft landing page for our kitchen renovation service, in the style of the existing pages."
 
-De plugin slaat per site zelf op: het siteprofiel (merk, zoekwoord, werkgebied) en het ontwerpsysteem (kleuren, lettertypes, afstanden). Die gaan niet verloren bij een update.
+New pages are always drafts. Every change can be undone with `list_versions` and `restore_version`.
 
-## 2. Koppelen aan Claude Code
+Requirements: WordPress 6.5+, PHP 7.4+, Divi 5.1+ and HTTPS.
 
-Geef elke site een **eigen naam**. Die naam komt terug in elke toolnaam, zodat altijd zichtbaar is op welke site een actie plaatsvindt.
+## Features
 
-In PowerShell (vervang de waarden; de naam mag letters, cijfers en streepjes bevatten):
+**Pages and design**
+- Create and edit pages, insert, move, duplicate and lock modules, restore earlier versions, publish on request.
+- A design system per site (colours, fonts, spacing), Divi design variables, global colours and presets, effects, page CSS, and examples and starters per module.
+- All seven Divi 5 breakpoints, and guidance on Divi 5.3 to 5.18 features, so the AI uses a native module or option instead of custom CSS.
+- Canvases: side panels, popups and mobile menus, with the interaction that opens them.
+- Divi components and slots (Divi 5.15+): list, read and insert them; the page tools refuse a change that would break one.
+- Theme Builder: view, create and assign headers, footers and templates, always with a dry run first; ready-made header and footer layouts.
+- Icon search, including your own Icon Manager collections.
+- Clean-up of presets, variables and colours that are no longer used, after a preview and with a restore point.
+- `check_page_ready`: links to "#", buttons without a target, empty modules, placeholder text and placeholder images, before a page goes live.
+- A Figma workflow in the skill: the AI reads the design through its own Figma connection or a screenshot and builds it in Divi.
 
-```powershell
-$url  = "https://JOUW-SITE.nl/wp-json/divi5-mcp/v1/mcp"
-$auth = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("INLOGNAAM:APPLICATIEWACHTWOORD"))
-claude mcp add --transport http divi5-JOUWSITE $url --header "Authorization: Basic $auth"
-```
+**Content and media**
+- Upload images, video and SVG through one-time links, WebP and WebM conversion, alt texts, removing media.
+- Menus, the front page, site title, logo and favicon.
+- Duplicate a page as a draft, with its layout, CSS, featured image, SEO fields and structured data.
+- Custom fields of Advanced Custom Fields and Secure Custom Fields: field groups, field values and binding a field to Divi dynamic content.
+- Translations with TranslatePress: languages, the language switcher and the texts of a page.
 
-- `INLOGNAAM` is de WordPress-inlognaam (of het e-mailadres), niet de weergavenaam.
-- Spaties in het applicatiewachtwoord mogen blijven staan.
-- Gebruik **geen** `--scope project`: dan komt het wachtwoord in een bestand in de projectmap.
+**SEO and speed**
+- SEO fields per page with the SEO plugin of the site (All in One SEO, Yoast SEO or Rank Math), an audit per page and site-wide settings.
+- Structured data: FAQ, service, how-to, article or your own JSON-LD, and a local business profile.
+- Redirects, the 404 log, and `llms.txt`, `humans.txt`, `security.txt` and `ads.txt` served through WordPress.
+- PageSpeed measurements, full Lighthouse reports in parts, Divi performance settings and cache purging.
+- Code in the head and footer, site-wide or per page.
 
-Controleren:
+**Site management**
+- Move a design from one site to another: variables, presets, library, Theme Builder, design system and field groups, first as a preview.
+- Forms (Gravity Forms), analytics and tags (Site Kit by Google, GTM4WP), e-mail (WP Mail SMTP), the activity log (WP Activity Log), Wordfence and the SiteGround optimizers.
+- A hardening audit with apply and restore.
+- Plugins, themes, users, WordPress settings and child theme files. These groups are off until you switch them on.
+- The PHP error log, without paths, e-mail addresses or keys.
 
-```powershell
-claude mcp list
-```
+**Control**
+- Tools are grouped. A group that is off does not exist for the AI; dangerous groups are off by default.
+- Every dangerous change is two steps: the AI shows a preview and carries it out after your go-ahead in the chat.
+- An audit log of every write, a list of connected clients with a Revoke button, and one switch that turns all MCP access off.
+- Updates through WordPress itself, checked against the checksum of the release.
 
-Start daarna een nieuwe Claude Code-sessie en vraag: `geef me de site_info`. In het antwoord staat de site-URL en of de paginatools beschikbaar zijn.
+## Connecting
 
-Krijg je een 401, dan haalt de host de aanmeldheader weg. Zet dan in `.htaccess`, boven de WordPress-regels:
+Give every site its own name (`divi5-mysite`). The name is part of every tool name, so it is always clear which site an action is for.
+
+### Without a password (recommended)
+
+The app needs only the address of the MCP endpoint, `https://YOUR-SITE/wp-json/divi5-mcp/v1/mcp`. It opens your site in the browser, you log in as an administrator and click **Allow**. The app then acts as that administrator, within the tool groups that are on.
+
+| App | How |
+|---|---|
+| Claude (web and desktop) | Customize > Connectors > Add custom connector, paste the address, then Connect |
+| ChatGPT | Add a custom MCP server with the address and OAuth as authentication (needs developer mode) |
+| Claude Code | `claude mcp add --transport http divi5-mysite <address>`, then `/mcp` > Authenticate |
+| Codex | `codex mcp add divi5-mysite --url <address>`, then `codex mcp login divi5-mysite` |
+| Cursor | Add `{"mcpServers": {"divi5-mysite": {"url": "<address>"}}}` to `.cursor/mcp.json` |
+
+The exact steps for each app, with the address of your site filled in and a copy button, are on Settings > Divi 5 MCP > Connect.
+
+- Claude on the web and ChatGPT connect from their own servers, so the site must be reachable from the internet over HTTPS.
+- This way of connecting needs HTTPS and pretty permalinks. Otherwise use an application password.
+- Connected apps are listed on the settings page; **Revoke** ends one at once.
+
+### With an application password
+
+For any other MCP client, for scripts, or when the consent screen is not available.
+
+1. In wp-admin go to Users > Profile > Application Passwords, enter a name such as `Claude Code` and add it. The password is shown once. Do not paste it in a chat.
+2. In PowerShell:
+
+   ```powershell
+   $url  = "https://YOUR-SITE/wp-json/divi5-mcp/v1/mcp"
+   $auth = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("USERNAME:APPLICATION PASSWORD"))
+   claude mcp add --transport http divi5-mysite $url --header "Authorization: Basic $auth"
+   ```
+
+   `USERNAME` is the WordPress login name. Do not use `--scope project`: that writes the password to a file in the project folder.
+
+   For Codex, in `~/.codex/config.toml`:
+
+   ```toml
+   [mcp_servers.divi5-mysite]
+   url = "https://YOUR-SITE/wp-json/divi5-mcp/v1/mcp"
+   http_headers = { "Authorization" = "Basic <base64 of username:application password>" }
+   ```
+
+If you get a 401, the host strips the authorization header. Add this to `.htaccess`, above the WordPress rules:
 
 ```
 SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 ```
 
-### Koppelen zonder applicatiewachtwoord (vanaf 0.14)
+### Several sites
 
-Op een site met https kan een AI-app ook koppelen met alleen het adres `https://JOUW-SITE.nl/wp-json/divi5-mcp/v1/mcp`. De browser opent wp-admin, je logt in als beheerder en klikt op **Toestaan**. Er wordt geen wachtwoord gedeeld.
+`claude mcp add` without `--scope` ties the server to the folder you run it in. The safest setup is one folder per site, each with only that site added; a session opened there cannot pick the wrong site. To work on several sites in one session, add them under different names and name the site in every request. Remove a connection with `claude mcp remove divi5-mysite`.
 
-```powershell
-claude mcp add --transport http divi5-JOUWSITE https://JOUW-SITE.nl/wp-json/divi5-mcp/v1/mcp
-```
+### After an update
 
-Kies daarna in Claude Code `/mcp`, de server, en **Authenticate**. Voor Claude op het web en de desktop-app, ChatGPT, Codex en Cursor staan de stappen op **Instellingen → Divi 5 MCP → Connect an app**.
+An AI client reads the list of tools once, when it connects. After every plugin update, reconnect (`/mcp` in Claude Code) and ask for `site_info` to check the version.
 
-- **Connected apps** toont elke gekoppelde app met een knop om de toegang in te trekken.
-- **MCP access** zet alle toegang in één keer uit, ook die met een applicatiewachtwoord.
-- Een app krijgt de rechten van de beheerder die op Toestaan klikte, binnen de toolgroepen die op de site aanstaan.
-- Dit werkt niet op een site zonder https of met "gewone" permalinks; gebruik dan een applicatiewachtwoord.
+## The skill
 
-## 3. Meerdere websites tegelijk
+`skills/divi5-page-design/` teaches the AI how to work: plan, build, look at the result, improve, and take care of SEO. Copy the folder to `.claude/skills/` in the folder of a site, or to `~/.claude/skills/` for all your projects. For Codex, point to `skills/divi5-page-design/SKILL.md` from `AGENTS.md`.
 
-Er zijn twee manieren. De eerste is de veiligste.
+## First use on a new site
 
-### A. Eén map per website (aanbevolen)
+1. `site_info`: are the site and versions right, and are the page tools available?
+2. Set the site profile: brand, main keyword, service area.
+3. Record the design system: the AI proposes one from the existing pages and you approve it.
+4. Have a draft page made and look at the preview.
 
-`claude mcp add` zonder `--scope` koppelt de server aan **de map waarin je het commando uitvoert**. Maak daarom per website een eigen werkmap en voeg daar alleen die ene site toe:
+The plugin refuses to write when the site keeps fewer than two revisions per page (`WP_POST_REVISIONS`). At least one existing Divi 5 page helps: the plugin learns from it how your site uses modules.
 
-```
-C:\Sites\tegelbedrijf\      → divi5-tegelbedrijf
-C:\Sites\bakkerij\      → divi5-bakkerij
-```
+## Supported plugins
 
-Open Claude Code in de map van de site waaraan je wilt werken. Die sessie ziet dan alleen die ene site en kan zich niet vergissen. Twee sites tegelijk betekent twee sessies in twee mappen.
+Besides Divi 5 itself, the tools work with the plugins below. The version is the one the integration was tested with. A plugin that is not active is simply reported as such. The same list is on Settings > Divi 5 MCP > Plugins, with for each plugin whether it is active on that site.
 
-### B. Meerdere sites in één sessie
-
-Voeg ze toe met verschillende namen (eventueel met `--scope user` om ze overal beschikbaar te maken). Claude ziet dan per site een eigen set tools, bijvoorbeeld `divi5-tegelbedrijf` en `divi5-bakkerij`. Regels voor deze werkwijze:
-
-- Noem in je opdracht altijd de site: "maak op **tegelbedrijf** een pagina Diensten".
-- Claude roept eerst `site_info` aan op de gekozen server en noemt de site-URL voordat hij iets wijzigt. De skill schrijft dat voor.
-- Twijfelt hij, dan vraagt hij het. Hij kiest niet zelf.
-
-Een koppeling verwijderen:
-
-```powershell
-claude mcp remove divi5-JOUWSITE
-```
-
-## 4. De skill installeren
-
-De skill legt de werkwijze vast: plannen, bouwen, het resultaat bekijken, verbeteren, SEO.
-
-- **Voor één project:** kopieer `skills/divi5-page-design/` naar `.claude/skills/` in de werkmap van die site.
-- **Voor al je projecten:** kopieer hem naar `C:\Users\<jij>\.claude\skills\`.
-
-Een nieuwe sessie pakt de skill vanzelf op. Bij een nieuwe versie van de skill: de map opnieuw kopiëren.
-
-## 5. Codex
-
-Codex gebruikt dezelfde plugin en dezelfde URL. In `~/.codex/config.toml`:
-
-```toml
-[mcp_servers.divi5-JOUWSITE]
-url = "https://JOUW-SITE.nl/wp-json/divi5-mcp/v1/mcp"
-http_headers = { "Authorization" = "Basic <base64 van inlognaam:applicatiewachtwoord>" }
-```
-
-Verwijs in `AGENTS.md` naar `skills/divi5-page-design/SKILL.md`.
-
-## 6. Eerste gebruik op een nieuwe site
-
-1. `site_info` — kloppen de site en de versies, en zijn de paginatools beschikbaar?
-2. Siteprofiel instellen: merk, belangrijkste zoekwoord, werkgebied.
-3. Ontwerpsysteem vastleggen: Claude doet een voorstel op basis van bestaande pagina's; jij keurt het goed.
-4. Een conceptpagina laten maken en de voorvertoning bekijken.
-
-Nieuwe pagina's zijn altijd concepten. Wijzigingen aan een gepubliceerde pagina staan direct live. Elke wijziging is terug te draaien met `list_versions` en `restore_version`.
-
-## 7. Wat de plugin kan (vanaf 0.10.0)
-
-| Onderdeel | Wat de AI ermee kan |
-|---|---|
-| Pagina's | maken, bewerken, modules invoegen en verplaatsen, versies terugzetten, publiceren op verzoek |
-| Ontwerp | ontwerpsysteem, Divi Design Variables en globale kleuren, presets, effecten, pagina-CSS, voorbeelden en startopzetten per module |
-| Theme Builder | header, footer en sjablonen bekijken, maken en toewijzen; altijd eerst een proef (`dry_run`), daarna pas schrijven |
-| Menu's en site | menu's, startpagina, sitetitel, logo en favicon |
-| Media | uploaden via een eenmalige link, WebP, video naar WebM, SVG (met een SVG-plugin), alt-teksten, verwijderen |
-| SEO | SEO per pagina met de SEO-plugin van de site (All in One SEO, Yoast SEO of Rank Math), controle per pagina, sitebrede instellingen, instellingen van Yoast en Rank Math, lokaal bedrijfsprofiel |
-| Snelheid en cache | meten via Google PageSpeed, SiteGround-cache legen |
-| Vertalingen | TranslatePress instellen (standaardtaal, extra taal, taalwisselaar als zwevende knop of in het menu), teksten opvragen, vertalen, terugzetten. Vanaf 0.11 komen de teksten van een pagina uit TranslatePress zelf: ook alinea's met vet of links (als vertaalblok), header en footer. Alt-teksten, metabeschrijving/Open Graph en paginatitel alleen als je dat aanzet (`translate_alt_and_meta`, standaard uit: het geldt voor elke pagina en met automatisch vertalen aan kost het quota) |
-| SiteGround | Speed Optimizer en Security Optimizer bekijken en instellen, met de profielen "safe" en "balanced"; elke wijziging is terug te zetten |
-| Plugins zoeken | zoeken op wordpress.org met beoordeling, installaties en waarschuwingen (groep plugins, standaard uit) |
-| Sitebeheer | plugins, gebruikers en WordPress-instellingen; **staat standaard uit** |
-| Hardening | beveiligingscontrole en instellingen toepassen of terugzetten |
-| Zelf bijwerken | updates via WordPress zelf (één klik of automatisch, met controlesom); daarnaast kan de AI een zip installeren, met automatisch terugzetten |
-| Header en footer | kant-en-klare opzetten voor de Theme Builder (lichte balk, transparant, gedeeld, footer) |
-| Pagina kopiëren (0.11) | `duplicate_page`: een conceptkopie met opmaak, pagina-CSS, uitgelichte afbeelding, SEO-velden en gestructureerde data |
-| Gestructureerde data (0.11) | FAQ (uit de accordeon van de pagina), dienst, stappenplan, artikel of eigen JSON-LD per pagina; `audit_seo` meldt wat ontbreekt |
-| Thema bijwerken (0.11) | `list_themes` en `update_theme` (groep plugins): Divi bijwerken zoals wp-admin dat doet, met de licentie die in Divi is ingesteld |
-| Code in head en footer | stukjes HTML (preload, meta, scripts, stijlen) in de head, na de body-opening of voor de body-sluiting, sitebreed of per pagina; een zoombare viewport in plaats van die van Divi; alleen aan de voorkant, terug te zetten (groep site_code) |
-| Child theme | `functions.php` en `style.css` van het actieve child theme bewerken, met syntaxcontrole, gezondheidscheck en automatisch terugzetten; **staat standaard uit** (groep theme_files) |
-| Tekstbestanden | `llms.txt`, `llms-full.txt`, `humans.txt`, `security.txt` en `ads.txt` via WordPress, zonder bestanden in de webroot; een echt bestand gaat altijd voor; controle van robots.txt en sitemap |
-| Foutlog | de PHP-foutlog van de site (alleen binnen de WordPress-map, zonder paden, e-mailadressen en sleutels) en meldingen die tijdens een tool-aanroep ontstaan |
-| Lighthouse | volledige PageSpeed-rapporten in delen (scores, kansen, console, netwerk, toegankelijkheid, SEO) met per fout de tool die het oplost; Divi-prestatie-instellingen en een diagnose van "eerst standaardstijlen, dan het ontwerp" |
-| Koppelen zonder wachtwoord (0.14) | Claude, ChatGPT, Claude Code, Codex en Cursor koppelen met alleen het adres; een beheerder klikt in wp-admin op Toestaan. Verbonden apps zijn per stuk in te trekken en er is een hoofdschakelaar voor alle toegang |
-| Canvas (0.14) | zijpanelen, pop-ups en mobiele menu's bekijken, maken, wijzigen, dupliceren en naar de prullenbak, met de interactie die ze opent |
-| Opruimen (0.14) | ongebruikte presets, variabelen en kleuren vinden en na een proef verwijderen; terug te zetten |
-| Iconen (0.14) | iconen zoeken op trefwoord, ook in eigen collecties van de Icon Manager |
-| Vergrendelen en dupliceren (0.14) | een module vergrendelen, ontgrendelen of dupliceren; een vergrendelde module wordt niet gewijzigd zonder `force` |
-| Components en Slots (0.14) | herbruikbare onderdelen van Divi 5.15+ bekijken en invoegen; de paginatools weigeren een wijziging die een onderdeel breekt |
-| Eigen velden (0.14) | veldgroepen en veldwaarden van Advanced Custom Fields en Secure Custom Fields |
-| Overzetten (0.14) | variabelen, presets, bibliotheek, Theme Builder, ontwerpsysteem en veldgroepen exporteren en op een andere site inlezen, eerst als proef; **staat standaard uit** (groep `transfer`) |
-| Oplevercontrole (0.14) | `check_page_ready`: links naar "#", knoppen zonder doel, lege modules, voorbeeldtekst en tijdelijke afbeeldingen, voordat een pagina live gaat |
-| Schermbreedtes (0.14) | alle zeven schermbreedtes van Divi 5; `site_info` toont welke op de site aanstaan |
-
-### Ondersteunde plugins
-
-Naast Divi 5 zelf werkt de plugin met de plugins hieronder. De versie is die waarmee de koppeling is getest. Staat een plugin niet aan, dan melden de tools dat gewoon. Dezelfde lijst staat in WordPress bij Plugins → Divi 5 MCP → "Details bekijken" en op Instellingen → Divi 5 MCP, daar met per plugin of hij op de site actief is.
-
-| Plugin | Getest met | Wat de AI ermee kan |
+| Plugin | Tested with | What the AI can do |
 |---|---|---|
-| All in One SEO | 5.0.6.1 | SEO per pagina, SEO-controle, sitebrede basis (titel en beschrijving van de home, organisatie, sociale profielen) |
-| Yoast SEO | 28.9 | SEO per pagina, SEO-controle, sitebrede basis en de instellingen van de gratis plugin, met terugzetten. Functies van Yoast SEO Premium zijn niet getest en worden niet gewijzigd |
-| Rank Math | 1.0.283 | SEO per pagina, SEO-controle, sitebrede basis, instellingen van de gratis plugin (modules, titels, sitemap) en de redirects van Rank Math. Rank Math PRO is niet getest |
-| TranslatePress | 3.4.1 | Talen en taalwisselaar instellen, teksten van een pagina vertalen en terugzetten |
-| SiteGround Speed Optimizer | 7.8.6 | Cache-, front-end- en media-instellingen met profielen voor Divi 5, cache legen, terugzetten |
-| SiteGround Security Optimizer | 1.7.1 | Beveiligingsinstellingen lezen, wijzigen en terugzetten; inlogbeveiliging blijft bij de eigenaar |
-| Wordfence Security | 9.1.1 | Status van firewall en scans, scanproblemen, scan starten, scan- en meldingsinstellingen, bescherming strenger maken na bevestiging. Losser maken, blokkades en tweestapsverificatie blijven bij de eigenaar |
-| WP Mail SMTP | 4.10.5 | E-mailinstellingen met problemen en oplossingen, afzender en niet-geheime SMTP-velden wijzigen, testmail naar de beheerder. Wachtwoorden en sleutels worden nooit gelezen of geschreven |
-| WP Activity Log | 5.7.0 | Logboek lezen (gebruikers als nummer en rol, nooit IP- of e-mailadressen), instellingen wijzigen, controle van de logging. Legen of uitzetten kan niet |
-| Site Kit by Google | 1.192.0 | Gekoppelde Google-onderdelen en hun ID's, dubbele of ontbrekende tags op de voorpagina, plaatsing van snippets, toestemmingsmodus, rapporten uit Search Console en Analytics. Accounts en koppelingen blijven bij de eigenaar |
-| GTM4WP (Google Tag Manager for WordPress) | 2.1.1 | Alle instellingen van de plugin (containers, plaatsing, data layer, events, toestemmingsmodus), met terugzetten |
-| Gravity Forms | 3.2.3.1 | Formulieren bekijken, maken en wijzigen, meldingen en bevestigingen, tellingen van inzendingen; inzendingen zelf alleen in een groep die standaard uitstaat, en dan gemaskeerd. **Gebouwd op de documentatie en nog niet tegen de echte plugin gedraaid** |
-| Gravity Forms Google Analytics Add-On | 2.4.1 | Koppelingsstatus en feeds per formulier bekijken en wijzigen. **Nog niet tegen de echte add-on gedraaid** |
-| 301 Redirects | 2.85 | Redirects bekijken met problemen (lussen, ketens, dode doelen), toevoegen, wijzigen, verwijderen, importeren, 404-lijst, en testen of een redirect echt afgaat |
-| SVG Support | 2.6.4 | SVG-uploads via de mediatool, instellingen wijzigen met bevestiging voor alles wat de veiligheid verlaagt, controle van SVG-bestanden op scripts |
-| Advanced Custom Fields | 6.8.12 | Veldgroepen bekijken, maken, wijzigen, verwijderen en terugzetten; veldwaarden van een pagina lezen en zetten (groep `acf_values`, standaard uit); de koppeling van een veld aan dynamische inhoud in Divi |
-| Secure Custom Fields | 6.9.10 | Hetzelfde als bij Advanced Custom Fields |
+| 301 Redirects | 2.85 | List redirects with problems (loops, chains, duplicates, dead targets, hidden pages), add, change, delete and import them with validation and table snapshots, read the 404 log without visitor data, suggest redirects from it and test whether a redirect really fires. |
+| Advanced Custom Fields | 6.8.12 | Lists, creates, changes, deletes and restores field groups from a checked definition; reads and sets the field values of a post (switched off by default); gives the Divi dynamic-content token for a field. |
+| All in One SEO | 5.0.6.1 | Per-page SEO fields (title, description, focus and additional keyphrases, canonical, social fields, noindex/nofollow), the SEO audit, and the site-wide basics (home title and description, organization, social profiles, default social image). |
+| Gravity Forms | 3.2.3.1 | List, read, create and change forms (fields, settings, notifications, confirmations) with snapshots, switch forms on and off, read entry counts and (in a group that is off by default) masked entries, change plugin settings from a closed list, and audit the forms. Written against the documented GFAPI and tested with a stand-in; not yet run against the real plugin. |
+| Gravity Forms Google Analytics Add-On | 2.4.1 | Show whether the add-on is connected and in which mode, list the feeds per form and create or change a feed (name, event parameters, conditional logic) with a snapshot. Connecting Google stays with the site owner. Not yet run against the real add-on. |
+| GTM4WP (Google Tag Manager for WordPress) | 2.1.1 | Reads and changes every setting of its settings screens (containers, placement, data layer, events, integrations, consent mode) through the plugin's own settings code, with snapshots to undo; environment parameters and the Google Data Manager stay with the owner. |
+| Rank Math | 1.0.283 | Per-page SEO fields (focus keyphrase plus up to four additional ones), the SEO audit, the site-wide basics, the settings of the free plugin (modules, general settings, titles and meta, sitemap) with snapshots and restore, and the redirects of its Redirections module. Rank Math PRO features are not changed and were not tested. |
+| Secure Custom Fields | 6.9.10 | Lists, creates, changes, deletes and restores field groups from a checked definition; reads and sets the field values of a post (switched off by default); gives the Divi dynamic-content token for a field. |
+| Site Kit by Google | 1.192.0 | Shows which Google modules are connected and their IDs, finds double or missing tags on the front page, switches snippet placement, excluded users, consent mode and conversion tracking, and reads Search Console and Analytics reports through Site Kit; accounts, properties and tokens stay with the owner. |
+| SiteGround Security Optimizer | 1.7.1 | Reads and changes the site-security settings and restores them; login security stays with the site owner. |
+| SiteGround Speed Optimizer | 7.8.6 | Reads and changes caching, front-end and media settings with profiles tuned for Divi 5, purges the cache, restores earlier settings. |
+| SVG Support | 2.6.4 | Makes import_media accept safe SVG files; read, change and restore the plugin's settings (upload roles, sanitising, inline rendering) with a confirmation step for anything that weakens upload safety, and audit the SVG files in the media library for scripts and external references. |
+| TranslatePress | 3.4.1 | Sets up languages and the language switcher, lists the texts of a page with their translations, writes and restores translations. |
+| Wordfence Security | 9.1.1 | Reports the firewall, brute-force, rate-limiting and scan status with problems and fixes, lists scan issues, starts a scan, changes scan, alert, display and live-traffic settings with snapshots, and can make blocking stricter (never looser) after a two-step confirmation; two-factor login, blocks, allowlists and the licence stay with the owner. |
+| WP Activity Log | 5.7.0 | Reads recent events with filters (users as ID and role, never IP or e-mail addresses), audits the logging setup, and changes retention, log level, single events, the login page notice, front-end events and excluded post types or custom fields with a restorable snapshot; it cannot switch logging off, purge the log or delete events. |
+| WP Mail SMTP | 4.10.5 | Reads the mail setup with a list of problems and fixes (mailer, sender, SMTP fields, DNS check, last error), changes the sender and the non-secret SMTP fields with a restorable snapshot, and sends the plugin's test e-mail to the site administrator or the connected user; passwords and API keys are never read or written. |
+| Yoast SEO | 28.9 | Per-page SEO fields (one focus keyphrase; additional keyphrases are a Premium feature and are reported as not supported), the SEO audit, the site-wide basics and the settings of the free plugin (site features, site basics, site representation, verification codes, content types, taxonomies, archives, RSS, breadcrumbs, crawl optimization, llms.txt) with snapshots and restore. Yoast SEO Premium features are not changed and were not tested. |
 
-De handleiding die de AI leest (`get_authoring_guide`) bestaat uit een kern en losse onderwerpen. De AI haalt een onderwerp op wanneer hij het nodig heeft.
+## Safety
 
-## 8. Veiligheid
+- The AI acts as a WordPress user, with that user's rights. Prefer a dedicated account for the AI.
+- End a connection you no longer use: Revoke on the settings page, or remove the application password on the user's profile.
+- Every write is logged under Settings > Divi 5 MCP > Activity.
+- A preview link (`get_preview_link`) shows one draft, read-only, for 30 minutes.
+- The two-step confirmation protects against mistakes and simple manipulation. It is not human approval: a misled AI session can confirm its own action. There is a limit of twenty dangerous actions per hour.
 
-- De AI handelt als de WordPress-gebruiker van het applicatiewachtwoord, met diens rechten. Gebruik bij voorkeur een apart account voor de AI.
-- Trek het applicatiewachtwoord in (Gebruikers → Profiel) als je de koppeling niet meer gebruikt.
-- Een voorbeeldlink (`get_preview_link`) toont één concept, alleen-lezen, 30 minuten lang.
-- Elke schrijfactie komt in een logboek: wp-admin → Instellingen → Divi 5 MCP.
+**Groups that are off by default.** Only you can switch them on, under Settings > Divi 5 MCP > Tool groups; the AI cannot.
 
-### Sitebeheer aanzetten
+| Group | What it allows |
+|---|---|
+| `plugins` | Install, activate, update and delete plugins and update the theme. In effect this lets the AI run any code a plugin can run. Only plugins from wordpress.org |
+| `users` | Create, change and delete users, including administrators. Protected accounts cannot be touched |
+| `settings` | Change general WordPress settings |
+| `theme_files` | Write `functions.php` and `style.css` of the active child theme, with a diff first, a health check afterwards and automatic rollback |
+| `transfer` | Export the design of the site and import one from another site |
+| `acf_values`, `form_entries` | Read data that can be personal: custom field values and masked form entries |
 
-De groepen **plugins**, **gebruikers** en **instellingen** staan uit. Alleen jij kunt ze aanzetten, in wp-admin → Instellingen → Divi 5 MCP; de AI kan dat niet.
+**Protected accounts.** The account the AI is connected with, the account of the site's administration e-mail address, and the accounts you tick under "Protected accounts" can never be deleted, demoted, edited or given a new password by the AI.
 
-- Elke zware actie verloopt in twee stappen: de AI toont eerst wat er gaat gebeuren en voert het uit na jouw akkoord in de chat. Dat is een rem tegen vergissingen, geen menselijke goedkeuring: een misleide AI-sessie kan zijn eigen actie bevestigen.
-- Er geldt een limiet van twintig zware acties per uur, en alles staat in het logboek.
-- Wie de groep plugins aanzet, laat de AI in feite elke code draaien die een plugin kan draaien. Alleen plugins van wordpress.org; een zip van een betaalde plugin installeer je zelf.
+**Updating the plugin through the AI.** The group `self_update` is on by default. `update_self` installs a zip you provide after showing the current and the new version; the new version must prove that the site answers and all tools load, otherwise the previous version comes back. `rollback_self` goes one version back. Whoever holds the AI's credentials can replace the code of this plugin, so treat them like an administrator password.
 
-### Gebruikers en beschermde accounts
+**Secrets.** Passwords, API keys, tokens and licence keys are never returned by a tool. The PageSpeed Insights key is entered on the settings page and never shown again.
 
-- Beschermd zijn: het account waarmee de AI verbonden is, het account met het beheerders-e-mailadres van de site (Instellingen → Algemeen), en de accounts die je aanvinkt onder "Protected accounts" op het instellingenscherm. De AI kan die niet verwijderen, degraderen, bewerken of van een nieuw wachtwoord voorzien, en kan de lijst niet wijzigen.
-- Alle andere gebruikers, ook beheerders, kan de AI aanmaken, promoveren, degraderen en verwijderen.
-- Wachtwoorden: standaard krijgt een nieuwe gebruiker de e-mail van WordPress. Op uitdrukkelijk verzoek stelt de AI een opgegeven of gegenereerd wachtwoord in (`set_user_password`); een gegenereerd wachtwoord wordt één keer getoond en gaat dus door de chat. Laat de gebruiker het bij de eerste keer inloggen wijzigen.
-- Bij een wachtwoordwijziging, een nieuwe beheerder, een promotie of degradatie van een beheerder en een verwijderde gebruiker gaat er een e-mail naar het beheerdersadres van de site.
+## Updates
 
-### Hardening
+A new release shows up under Plugins as "Update available", like any other plugin, and installs with one click or automatically when you enable auto-updates for Divi 5 MCP. Every download is compared with the checksum of the release; on a mismatch nothing is installed. "Check for updates now" on the settings page checks at once. To switch update checks off or use your own location: `define('DIVI5_MCP_UPDATE_URL', '');` (or your own https address) in `wp-config.php`.
 
-`audit_hardening` geeft een lijst van wat goed staat en wat niet. `apply_hardening` past de punten toe die jij kiest (eerst als proef), `restore_hardening` zet ze terug. De AI kan onder meer: reacties sluiten of helemaal uitzetten, pingbacks uit, registratie uit, XML-RPC uit (breekt de WordPress-app en Jetpack), de gebruikerslijst afschermen voor bezoekers, het versienummer verbergen en de bestandseditor uitzetten. Voor wat alleen in `wp-config.php` of bij de host kan, geeft de controle een instructie.
+The site profile and the design system are stored per site and survive an update.
 
-### De plugin bijwerken via de AI
+## Changelog
 
-Zeg tegen de AI: "werk de Divi 5 MCP bij met deze zip" en geef het pad naar `divi5-mcp.zip`.
+See [CHANGELOG.md](CHANGELOG.md) for what changed in every version. The same notes ship inside the plugin as `divi5-mcp/readme.md`.
 
-1. De AI vraagt een uploadlink aan (`get_upload_link` met `purpose: plugin_update`) en uploadt de zip.
-2. `update_self` toont de huidige en de nieuwe versie en wat er in de zip zit; na jouw akkoord wordt de plugin vervangen.
-3. De nieuwe versie moet bewijzen dat de site antwoordt en dat alle tools laden; anders komt de oude versie vanzelf terug. `rollback_self` gaat één versie terug.
-4. Verbind daarna opnieuw (`/mcp`), want de lijst met tools is veranderd.
+## Development
 
-De zip mag alleen de map `divi5-mcp/` bevatten en is hooguit 20 MB. De groep `self_update` staat aan en is uit te zetten op het instellingenscherm. Let op: hiermee kan wie het applicatiewachtwoord van de AI heeft, de code van deze plugin vervangen. Behandel dat wachtwoord als een beheerderswachtwoord en bewaar altijd de vorige zip.
-
-### Child theme bewerken (groep theme_files)
-
-Staat standaard uit; aanzetten in wp-admin → Instellingen → Divi 5 MCP met "I understand the risk". De AI kan dan `functions.php` en `style.css` van het actieve child theme wijzigen, nooit het parent theme. Elke wijziging toont eerst een diff en vraagt jouw akkoord. Na het schrijven van `functions.php` laadt de plugin de voorpagina, `wp-login.php` en de eigen gezondheidsroute; geeft dat een fout, dan komt het vorige bestand automatisch terug. Vorige versies staan buiten de themamap (`wp-content/divi5-mcp-rollback/theme-files`, als `.php`-bestanden die direct stoppen, dus ook onder nginx niet leesbaar) en worden bij het verwijderen van de plugin opgeruimd. Een vorige versie terugzetten (`restore_child_theme_file`) toont ook eerst de diff en vraagt jouw akkoord. Met `DISALLOW_FILE_EDIT` of `DISALLOW_FILE_MODS` in `wp-config.php`, of met de hardening-instelling "file editor uit", weigeren de tools.
-
-### PageSpeed-sleutel
-
-Een Google API-sleutel voor PageSpeed Insights vul je in op wp-admin → Instellingen → Divi 5 MCP. De sleutel wordt nooit getoond, niet aan de AI en niet op dat scherm.
-
-### Snelheid instellen met SiteGround Speed Optimizer
-
-Vraag de AI in deze volgorde: eerst meten (`measure_performance`), dan het profiel "safe" als proef en toepassen, dan de site uitgelogd bekijken op desktop en telefoon (menu, sliders, accordeons, formulieren), opnieuw meten, en daarna de instellingen van "balanced" één voor één. Zet "Combine CSS" en "Combine JavaScript" niet aan op een Divi-site. Terugzetten: `restore_speed_settings`. Let op: als GZIP of browsercaching wordt aangezet, verwijdert de SiteGround-plugin andere blokken van dezelfde soort uit `.htaccess`; terugzetten brengt die niet terug.
-
-Inlogbeveiliging van SiteGround Security (tweestapsverificatie, eigen inlogadres, toegang per IP, iedereen uitloggen) stelt de AI niet in; dat doe je zelf in wp-admin.
-
-## 9. Wijzigingen per versie
-
-Wat er in elke versie is veranderd, vanaf 0.1.0, staat in [CHANGELOG.md](CHANGELOG.md). Dezelfde tekst zit in de plugin zelf als `divi5-mcp/readme.md`; de notitie van de nieuwste versie zie je in WordPress bij de update. Een test bewaakt dat beide gelijk blijven.
-
-## 10. Voor ontwikkelaars
-
-Alles draait in Docker; PHP of Composer op je eigen machine is niet nodig.
+Everything runs in Docker; you need no PHP or Composer on your machine.
 
 ```powershell
-.\scripts\lint.ps1           # alle PHP-bestanden tegen PHP 7.4
-.\scripts\test.ps1           # unit-tests
-.\tests\integration\run.ps1  # WordPress met nagebootste Divi en de echte All in One SEO, TranslatePress en SiteGround-plugins (ongeveer 5 minuten)
-.\scripts\build.ps1          # lint en unit-tests, daarna build/divi5-mcp.zip en build/divi5-mcp.json
-.\scripts\update-test.ps1    # WordPress installeert de zip en werkt bij vanaf een lokale updateserver
+.\scripts\lint.ps1           # every PHP file against PHP 7.4
+.\scripts\test.ps1           # unit tests
+.\tests\integration\run.ps1  # WordPress with a stand-in for Divi and the real third-party plugins (about 5 minutes)
+.\scripts\build.ps1          # lint and unit tests, then build/divi5-mcp.zip and build/divi5-mcp.json
+.\scripts\update-test.ps1    # WordPress installs the zip and updates from a local update server
 ```
 
-De integratietest kent `-Filter tekst` (alleen scenario's met die tekst in de naam), `-Keep` (de stack blijft staan op http://localhost:8089) en `-WithoutAioseo` / `-WithoutTranslatePress`. Een scenario met `known_failure` telt niet als fout. Onder Git Bash, Linux en macOS: `./tests/integration/run.sh`.
+The integration test takes `-Filter text` (only scenarios with that text in their name), `-Keep` (the stack stays up on http://localhost:8089) and `-WithoutAioseo` / `-WithoutTranslatePress`. A scenario marked `known_failure` does not count as a failure. On Git Bash, Linux and macOS: `./tests/integration/run.sh`.
 
-### Een nieuwe versie uitbrengen
+### Releasing a version
 
-1. Verhoog het versienummer in `divi5-mcp/divi5-mcp.php` (de kop en `DIVI5_MCP_VERSION`) en in `divi5-mcp/readme.md` (`Stable tag` en een nieuw blok `### x.y.z` onder Changelog; die tekst zien gebruikers bij de update). Zet dezelfde tekst bovenaan in `CHANGELOG.md` als `## x.y.z - JJJJ-MM-DD`; een test faalt als de twee verschillen.
-2. Commit je werk.
-3. `.\scripts\release.ps1` bouwt, pusht, zet een tag en maakt een GitHub-release met `divi5-mcp.zip` en `divi5-mcp.json`. Sites lezen `releases/latest/download/divi5-mcp.json` en bieden de update dan aan.
+1. Raise the version in `divi5-mcp/divi5-mcp.php` (the header and `DIVI5_MCP_VERSION`) and in `divi5-mcp/readme.md` (`Stable tag` and a new block `### x.y.z` under Changelog; users see that text with the update). Put the same text at the top of `CHANGELOG.md` as `## x.y.z - YYYY-MM-DD`; a test fails when the two differ.
+2. Commit your work.
+3. `.\scripts\release.ps1` builds, pushes, tags and creates a GitHub release with `divi5-mcp.zip` and `divi5-mcp.json`. Sites read `releases/latest/download/divi5-mcp.json` and then offer the update.

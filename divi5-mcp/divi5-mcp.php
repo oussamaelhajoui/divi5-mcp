@@ -1,8 +1,11 @@
 <?php
 /**
  * Plugin Name: Divi 5 MCP
- * Description: Lets AI assistants such as Claude Code and Codex build and manage this Divi 5 site through the Model Context Protocol.
- * Version: 0.14.1
+ * Description: Lets your AI assistant (Claude, ChatGPT, Codex, Cursor) build, design and manage this Divi 5 site through the Model Context Protocol. Connect it under Settings > Divi 5 MCP.
+ * Plugin URI: https://github.com/oussamaelhajoui/divi5-mcp
+ * Version: 0.14.2
+ * Author: oussamaelhajoui
+ * Author URI: https://oussamaelhajoui.nl
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -12,7 +15,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('DIVI5_MCP_VERSION', '0.14.1');
+define('DIVI5_MCP_VERSION', '0.14.2');
 
 spl_autoload_register(function ($class) {
     $prefix = 'Divi5Mcp\\';

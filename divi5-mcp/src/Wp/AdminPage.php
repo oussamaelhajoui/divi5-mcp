@@ -202,13 +202,18 @@ final class AdminPage
         } catch (\Throwable $e) {
             $apps = 0;
         }
+        try {
+            $apps += count(AppPasswordClients::rows());
+        } catch (\Throwable $e) {
+            // the count stays at the apps connected through the consent screen
+        }
         $enabled = count(array_filter($groups));
         echo '<div class="d5m-header">';
         echo '<div class="d5m-brand"><span class="d5m-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="40" height="40"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M9 9h6.2c4.4 0 7.3 2.8 7.3 7s-2.9 7-7.3 7H9V9zm3.4 3v8h2.7c2.4 0 3.9-1.6 3.9-4s-1.5-4-3.9-4h-2.7z" fill="#fff"/></svg></span>';
         echo '<div><h1>Divi 5 MCP</h1><p>Let your AI assistant build and manage this Divi site.</p></div></div>';
         echo '<div class="d5m-pills">';
         echo '<span class="d5m-pill ' . ($access ? 'd5m-ok' : 'd5m-off') . '"><i></i>' . ($access ? 'MCP access on' : 'MCP access off') . '</span>';
-        echo '<span class="d5m-pill"><b>' . esc_html((string) $apps) . '</b> ' . ($apps === 1 ? 'connected app' : 'connected apps') . '</span>';
+        echo '<span class="d5m-pill"><b>' . esc_html((string) $apps) . '</b> ' . ($apps === 1 ? 'connected client' : 'connected clients') . '</span>';
         echo '<span class="d5m-pill"><b>' . esc_html((string) $enabled) . '</b> of ' . esc_html((string) count($groups)) . ' groups on</span>';
         echo '<span class="d5m-pill ' . (!empty($divi['available']) ? 'd5m-ok' : 'd5m-warn') . '"><i></i>' . (!empty($divi['available']) ? 'Page tools ready' : 'Page tools unavailable') . '</span>';
         echo '<span class="d5m-pill">v' . esc_html(defined('DIVI5_MCP_VERSION') ? DIVI5_MCP_VERSION : '?') . '</span>';

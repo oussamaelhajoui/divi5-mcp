@@ -1,6 +1,7 @@
 <?php
 namespace Divi5Mcp\Wp;
 
+use Divi5Mcp\Admin\PluginDetails;
 use Divi5Mcp\Admin\ReleaseInfo;
 use Divi5Mcp\Admin\SupportedPlugins;
 use Divi5Mcp\Tools\Providers;
@@ -113,10 +114,10 @@ final class Updater
             'slug' => self::SLUG,
             'plugin' => $file,
             'new_version' => $info['version'],
-            'url' => '',
+            'url' => PluginDetails::HOMEPAGE,
             'package' => $info['download_url'],
             'requires_php' => '7.4',
-            'icons' => [],
+            'icons' => self::icons(),
         ];
         if (ReleaseInfo::isNewer(DIVI5_MCP_VERSION, $info)) {
             $transient->response[$file] = $item;
@@ -141,23 +142,62 @@ final class Updater
         if ($action !== 'plugin_information' || !is_object($args) || ($args->slug ?? '') !== self::SLUG) {
             return $result;
         }
-        $info = self::remote();
-        if ($info === null) {
-            return $result;
+        try {
+            $info = self::remote();
+        } catch (\Throwable $e) {
+            $info = null;
         }
-        return (object) [
+        try {
+            $supported = PluginDetails::supportedPlugins(Providers::collectSupportedPlugins(Providers::all()));
+        } catch (\Throwable $e) {
+            $supported = '<p>The list of supported plugins could not be built.</p>';
+        }
+        $readme = @file_get_contents(dirname(__DIR__, 2) . '/readme.md');
+        $shots = [];
+        foreach (self::SCREENSHOTS as $file => $caption) {
+            $shots[] = ['url' => self::asset('screenshots/' . $file), 'caption' => $caption];
+        }
+        $details = [
             'name' => 'Divi 5 MCP',
             'slug' => self::SLUG,
-            'version' => $info['version'],
-            'download_link' => $info['download_url'],
+            'version' => $info !== null && ReleaseInfo::isNewer(DIVI5_MCP_VERSION, $info) ? $info['version'] : DIVI5_MCP_VERSION,
+            'author' => '<a href="' . esc_url(PluginDetails::AUTHOR_URL) . '">' . esc_html(PluginDetails::AUTHOR) . '</a>',
+            'homepage' => PluginDetails::HOMEPAGE,
             'requires' => '6.5',
             'requires_php' => '7.4',
+            'banners' => ['low' => self::asset('banner-772x250.png'), 'high' => self::asset('banner-1544x500.png')],
             'sections' => [
-                'description' => '<p>Lets AI assistants such as Claude Code and Codex build and manage a Divi 5 site through the Model Context Protocol: pages, design, Theme Builder, media, SEO, speed, translations and the settings of the plugins listed under "Supported plugins". Tools are grouped; dangerous groups are off by default and every dangerous change needs a preview and a confirmation.</p>',
-                'supported_plugins' => self::supportedPluginsHtml(false),
-                'changelog' => nl2br(esc_html($info['changelog'] !== '' ? $info['changelog'] : 'No notes for this release.')),
+                'description' => PluginDetails::description(),
+                'installation' => PluginDetails::installation(rest_url(RestController::REST_NAMESPACE . RestController::ROUTE)),
+                'screenshots' => PluginDetails::screenshots($shots),
+                'supported_plugins' => $supported,
+                'changelog' => PluginDetails::changelog(is_string($readme) ? $readme : '', $info !== null ? ['version' => $info['version'], 'changelog' => $info['changelog']] : null),
             ],
         ];
+        if ($info !== null) {
+            $details['download_link'] = $info['download_url'];
+        }
+        return (object) $details;
+    }
+
+    /** Screenshots shipped with the plugin, shown in the details window: file => caption. */
+    const SCREENSHOTS = [
+        'connect.jpg' => 'Connect an app: pick Claude, ChatGPT, Claude Code, Codex or Cursor and copy the address.',
+        'tool-groups.jpg' => 'Tool groups: switch on only what the AI may use; dangerous groups are listed last.',
+        'plugins.jpg' => 'Supported plugins, with for each one whether it is active on this site.',
+        'activity.jpg' => 'Activity: every write the AI made, with the user, the tool and the outcome.',
+    ];
+
+    /** The address of a file in the plugin's assets folder. */
+    public static function asset(string $path): string
+    {
+        return plugins_url('assets/' . $path, dirname(__DIR__, 2) . '/divi5-mcp.php');
+    }
+
+    /** @return array<string, string> the icons WordPress shows next to the plugin on the Updates screen */
+    private static function icons(): array
+    {
+        return ['1x' => self::asset('icon-128x128.png'), '2x' => self::asset('icon-256x256.png'), 'default' => self::asset('icon-256x256.png')];
     }
 
     /**

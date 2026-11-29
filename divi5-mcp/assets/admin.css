@@ -239,3 +239,5 @@ pre.d5m-cmd code { padding: 0; background: none; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
 	.d5m * { transition: none !important; }
 }
+
+.d5m-subhead { margin: 22px 0 10px !important; padding-top: 18px; border-top: 1px solid var(--d5m-line); }
