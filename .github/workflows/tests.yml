@@ -8,27 +8,24 @@ on:
 permissions:
   contents: read
 
+# The same shell scripts a developer runs on macOS or Linux; everything runs in Docker.
 jobs:
-  lint:
-    name: PHP 7.4 syntax
+  lint-and-unit:
+    name: Lint and unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '7.4'
-          coverage: none
-      - name: Check every PHP file of the plugin
-        run: find divi5-mcp -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: PHP 7.4 syntax of every plugin file
+        run: sh scripts/lint.sh
+      - name: Unit tests
+        run: sh scripts/test.sh
 
-  unit:
-    name: Unit tests
+  update:
+    name: Build and update test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          coverage: none
-      - run: composer install --no-interaction --no-progress
-      - run: vendor/bin/phpunit
+      - name: Build the zip and the release file
+        run: sh scripts/build.sh --skip-checks --base-url https://example.invalid
+      - name: WordPress installs the zip and updates from a local update server
+        run: sh scripts/update-test.sh

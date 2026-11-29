@@ -32,71 +32,13 @@ function Publish-Version([string]$version, [string]$hash = '') {
     [IO.File]::WriteAllText("$t\updates\divi5-mcp.json", $j, $utf8)
 }
 
-# Test only: point the plugin at the local update server, and let WordPress download from that internal address.
-[IO.File]::WriteAllText("$t\mu\update-test.php", @'
-<?php
-define('DIVI5_MCP_UPDATE_URL', 'http://updates.test/divi5-mcp.json');
-add_filter('http_request_host_is_external', function ($external, $host) { return $host === 'updates.test' ? true : $external; }, 10, 2);
-'@, $utf8)
-
-# Small PHP helpers for wp-cli (files, because quotes do not survive PowerShell's argument passing).
-[IO.File]::WriteAllText("$t\zips\refresh.php", "<?php`nwp_update_plugins();`n", $utf8)
-[IO.File]::WriteAllText("$t\zips\details.php", @'
-<?php
-require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
-$info = plugins_api('plugin_information', ['slug' => 'divi5-mcp']);
-echo is_wp_error($info) ? 'error' : $info->version . '|' . wp_strip_all_tags($info->sections['changelog'])
-    . '|supported:' . (strpos((string) ($info->sections['supported_plugins'] ?? ''), 'TranslatePress') !== false ? 'yes' : 'no');
-'@, $utf8)
-[IO.File]::WriteAllText("$t\zips\auto-update.php", @'
-<?php
-// What wp-cron does twice a day, limited to plugins. Runs inside the web container: after updating an active plugin
-// WordPress requests the site itself and puts the old version back when that request fails.
-$_SERVER['HTTP_HOST'] = 'localhost';
-require '/var/www/html/wp-load.php';
-require_once ABSPATH . 'wp-admin/includes/admin.php';
-require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-add_filter('automatic_updater_disabled', '__return_false');
-add_filter('auto_update_core', '__return_false');
-add_filter('auto_update_theme', '__return_false');
-add_filter('auto_update_translation', '__return_false');
-$updater = new WP_Automatic_Updater();
-$updates = get_site_transient('update_plugins');
-$item = $updates->response['divi5-mcp/divi5-mcp.php'] ?? null;
-echo 'offered: ' . ($item ? $item->new_version : 'nothing') . '; enabled for: ' . implode(',', (array) get_site_option('auto_update_plugins', []));
-echo '; disabled: ' . var_export($updater->is_disabled(), true) . '; should update: ' . var_export($item ? $updater->should_update('plugin', $item, WP_PLUGIN_DIR) : null, true) . "
-";
-$updater->run();
-'@, $utf8)
-
-[IO.File]::WriteAllText("$t\zips\screen.php", @'
-<?php
-// The update block of the settings page and the link in the Plugins list, as an administrator sees them.
-wp_set_current_user(1);
-ob_start();
-Divi5Mcp\Wp\Updater::render();
-$block = (string) ob_get_clean();
-$links = apply_filters('plugin_action_links_' . Divi5Mcp\Wp\Updater::basename(), []);
-echo wp_strip_all_tags($block) . '|button:' . (strpos($block, 'action=upgrade-plugin') !== false ? 'yes' : 'no') . '|row:' . wp_strip_all_tags(implode(' ', $links));
-'@, $utf8)
-
-[IO.File]::WriteAllText("$t\zips\stale.php", @'
-<?php
-// WordPress's own list of updates is up to 12 hours old; the plugin's release cache (1 hour) has just expired.
-require_once ABSPATH . 'wp-admin/includes/admin.php';
-set_current_screen('plugins');
-delete_transient('divi5_mcp_release');
-$file = Divi5Mcp\Wp\Updater::basename();
-$stored = get_site_option('_site_transient_update_plugins');
-$seen = get_site_transient('update_plugins');
-echo 'stored:' . ($stored->response[$file]->new_version ?? 'none') . '|seen:' . ($seen->response[$file]->new_version ?? 'none');
-'@, $utf8)
-[IO.File]::WriteAllText("$t\zips\outage.php", @'
-<?php
-// A forced check while the release location answers nonsense.
-$info = Divi5Mcp\Wp\Updater::remote(true);
-echo 'known:' . ($info['version'] ?? 'none');
-'@, $utf8)
+# Test only: an mu-plugin points the plugin at the local update server and lets WordPress download from that internal
+# address; the other files are small PHP helpers for wp-cli. They live in scripts/update-test and are shared with
+# update-test.sh.
+Copy-Item "$PSScriptRoot\update-test\mu-update-test.php" "$t\mu\update-test.php"
+foreach ($helper in 'refresh.php', 'details.php', 'auto-update.php', 'screen.php', 'stale.php', 'outage.php') {
+    Copy-Item "$PSScriptRoot\update-test\$helper" "$t\zips\$helper"
+}
 
 $net = 'divi5mcp-update-test'
 $names = 'divi5mcp-ut-db', 'divi5mcp-ut-wp', 'divi5mcp-ut-up'
