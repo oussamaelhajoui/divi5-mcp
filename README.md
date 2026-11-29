@@ -239,7 +239,11 @@ Vraag de AI in deze volgorde: eerst meten (`measure_performance`), dan het profi
 
 Inlogbeveiliging van SiteGround Security (tweestapsverificatie, eigen inlogadres, toegang per IP, iedereen uitloggen) stelt de AI niet in; dat doe je zelf in wp-admin.
 
-## 9. Voor ontwikkelaars
+## 9. Wijzigingen per versie
+
+Wat er in elke versie is veranderd, vanaf 0.1.0, staat in [divi5-mcp/readme.txt](divi5-mcp/readme.txt) onder "Changelog". WordPress toont dezelfde tekst bij de plugin onder "Details bekijken", en elke release op GitHub heeft de notities van die versie.
+
+## 10. Voor ontwikkelaars
 
 Alles draait in Docker; PHP of Composer op je eigen machine is niet nodig.
 
