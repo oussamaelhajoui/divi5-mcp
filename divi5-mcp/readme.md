@@ -2,7 +2,7 @@
 
 - Requires at least: 6.5
 - Requires PHP: 7.4
-- Stable tag: 0.16.0
+- Stable tag: 0.17.0
 - License: MIT with Commons Clause (see LICENSE.txt)
 
 Lets AI assistants such as Claude Code and Codex build and manage a Divi 5 site through the Model Context Protocol.
@@ -40,6 +40,10 @@ Besides Divi 5 itself, the tools work with these plugins (the version is the one
 * Yoast SEO (29.1): Per-page SEO fields (one focus keyphrase; additional keyphrases are a Premium feature and are reported as not supported), the SEO audit, the site-wide basics and the settings of the free plugin (site features, site basics, site representation, verification codes, content types, taxonomies, archives, RSS, breadcrumbs, crawl optimization, llms.txt) with snapshots and restore. Yoast SEO Premium features are not changed and were not tested.
 
 ## Changelog
+
+### 0.17.0
+
+New: tools for the settings of Elho Modules for Divi 5. Per page the AI can read and change the plugin's SEO fields, design style, image and preload rules, with a snapshot to go back to, and it says for every SEO tag which system prints it on the front end (the plugin, the SEO plugin or WordPress) and warns when a value would be printed twice or not at all. Site-wide it can change the SEO defaults; switching on "delete all data on uninstall" is a dangerous tool with a preview of what would be lost. The plugin's code fields (head, after body, before the end of the body) are in the group site_code under the same rules as set_site_code. There is an audit with a fix for each finding and counts of the quote requests; a masked list of requests is in a group that is off by default. Safer: a write that would change the address a quote form mails its requests to is refused until the user agreed (confirm_recipient_change), whichever tool writes the layout; a plugin can declare such fields for its own modules. Fixed: the delivery check no longer reports missing alt texts for the before/after module when they are filled in.
 
 ### 0.16.0
 New: Divi 5 modules that come from other plugins are first-class. The AI can list them (list_third_party_modules), read their fields and defaults, start from a starter, and read, build and edit pages that use them, with the same rules for parent and child modules as Divi's own; extra settings that a plugin stores on Divi sections, rows and columns survive every edit. A plugin can describe its modules to the AI through the filter divi5_mcp_module_descriptors (see the README). Built in: descriptions of all 51 module definitions of Elho Modules for Divi 5, which is now a supported plugin. The integrations were run against the newest versions of the supported plugins: Yoast SEO 29.1, WP Mail SMTP 4.11.0, Wordfence 9.2.1, Rank Math 1.0.285, All in One SEO 5.0.6.2, TranslatePress 3.4.3, Advanced Custom Fields 6.8.13.1, Secure Custom Fields 6.9.12, SiteGround Speed Optimizer 7.8.7 and SVG Support 2.6.5.
