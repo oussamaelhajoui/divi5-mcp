@@ -2,7 +2,7 @@
 
 - Requires at least: 6.5
 - Requires PHP: 7.4
-- Stable tag: 0.15.0
+- Stable tag: 0.16.0
 - License: MIT with Commons Clause (see LICENSE.txt)
 
 Lets AI assistants such as Claude Code and Codex build and manage a Divi 5 site through the Model Context Protocol.
@@ -40,6 +40,9 @@ Besides Divi 5 itself, the tools work with these plugins (the version is the one
 * Yoast SEO (28.9): Per-page SEO fields (one focus keyphrase; additional keyphrases are a Premium feature and are reported as not supported), the SEO audit, the site-wide basics and the settings of the free plugin (site features, site basics, site representation, verification codes, content types, taxonomies, archives, RSS, breadcrumbs, crawl optimization, llms.txt) with snapshots and restore. Yoast SEO Premium features are not changed and were not tested.
 
 ## Changelog
+
+### 0.16.0
+New: Divi 5 modules that come from other plugins are first-class. The AI can list them (list_third_party_modules), read their fields and defaults, start from a starter, and read, build and edit pages that use them, with the same rules for parent and child modules as Divi's own; extra settings that a plugin stores on Divi sections, rows and columns survive every edit. A plugin can describe its modules to the AI through the filter divi5_mcp_module_descriptors (see the README). Built in: descriptions of all 51 module definitions of Elho Modules for Divi 5, which is now a supported plugin.
 
 ### 0.15.0
 New: support for the Offerte Wizard plugin. The AI can read and change all its settings through the plugin's own validation, with snapshots to go back to: prices, texts, mails, colours, the floor plan mode and every tracking option (mode, event name, what is sent, the parameter mapping, the extra GA4 event, the data layer name, the personal-data switch, the currency and the Tag Manager container). A preview shows exactly which event and parameters the wizard would send. There is an audit with fixes, a tool that finds the pages the wizard is on, and counts of the quote requests; a masked list of requests is in a group that is off by default. The AI key and the update address cannot be changed, and a new recipient or sending personal data to analytics needs an explicit confirmation.
