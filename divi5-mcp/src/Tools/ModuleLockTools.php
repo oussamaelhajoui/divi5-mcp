@@ -1,6 +1,7 @@
 <?php
 namespace Divi5Mcp\Tools;
 
+use Divi5Mcp\Layout\ModuleNames;
 use Divi5Mcp\Layout\Interactions;
 use Divi5Mcp\Layout\Layout;
 use Divi5Mcp\Layout\ModuleClone;
@@ -89,7 +90,7 @@ final class ModuleLockTools extends AbstractToolProvider
             ContentTools::assertExpected($args, $layout, $path);
 
             $node = $layout->find($path);
-            if (strpos((string) $node->name, 'divi/') !== 0) {
+            if (!ModuleNames::isModule($node->name)) {
                 throw new ToolException(sprintf('Only Divi modules can be locked; "%s" at path "%s" is not one.', (string) $node->name, $path));
             }
             $was = ModuleLock::isLocked($node);

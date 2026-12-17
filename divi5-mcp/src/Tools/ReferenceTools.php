@@ -57,6 +57,9 @@ final class ReferenceTools extends AbstractToolProvider
         $paths = $attributes === null ? [] : AttributeReference::settablePaths($attributes);
         if ($group === '') {
             $out = ['module' => $name, 'groups' => $groups, 'count' => count($groups)];
+            if (\Divi5Mcp\Layout\ModuleNames::isThirdParty($name)) {
+                $out['third_party_note'] = \Divi5Mcp\Wp\ThirdPartyModules::DERIVED_NOTE;
+            }
             $out['breakpoints'] = ['enabled' => \Divi5Mcp\Wp\DiviBreakpoints::enabledNames(), 'all' => \Divi5Mcp\Layout\Breakpoints::names()];
             if (count($groups) === 0) {
                 $out['note'] = 'This module has no registered attribute metadata on this site, so no groups can be listed. Use get_module_schema for what it does have.';

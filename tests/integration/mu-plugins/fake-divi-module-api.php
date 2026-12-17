@@ -4,7 +4,8 @@
  * Description: Stands in for Divi's ModuleRegistration class (get_module_settings, get_default_attrs) for the container
  *              modules of the fake Divi (accordion, icon list) and a few others, with the keys of the real module
  *              metadata: title, description, category, keywords, childrenName. Modules it does not know give null,
- *              like the missing class did before.
+ *              like the missing class did before. The modules of another plugin (fake-third-party-modules.php)
+ *              are answered from that file, and get_custom_metadata_folder knows them, like Divi's registry does.
  */
 namespace ET\Builder\Packages\ModuleLibrary {
     if (!class_exists(__NAMESPACE__ . '\\ModuleRegistration')) {
@@ -46,12 +47,29 @@ namespace ET\Builder\Packages\ModuleLibrary {
                 ];
             }
 
+            /** @return array<string, array> the invented module set of fake-third-party-modules.php, while it is switched on */
+            private static function thirdParty(): array
+            {
+                return function_exists('it_fake_third_party_meta') ? \it_fake_third_party_meta() : [];
+            }
+
+            /** Like Divi: the metadata folder of a module that was registered by another plugin, else null. */
+            public static function get_custom_metadata_folder($name)
+            {
+                $other = self::thirdParty();
+                return isset($other[$name]['folder']) ? $other[$name]['folder'] : null;
+            }
+
             public static function get_module_settings($name)
             {
                 $all = self::settings();
                 $extra = function_exists('it_fake_contact_form_meta') && \get_option('it_fake_contact_form') === 'on' ? \it_fake_contact_form_meta() : [];
                 if (isset($extra[$name]['settings'])) {
                     return $extra[$name]['settings'];
+                }
+                $other = self::thirdParty();
+                if (isset($other[$name]['settings'])) {
+                    return $other[$name]['settings'];
                 }
                 return isset($all[$name]) ? $all[$name] : null;
             }
@@ -62,6 +80,10 @@ namespace ET\Builder\Packages\ModuleLibrary {
                 $extra = function_exists('it_fake_contact_form_meta') && \get_option('it_fake_contact_form') === 'on' ? \it_fake_contact_form_meta() : [];
                 if (isset($extra[$name]['default_attrs'])) {
                     return $extra[$name]['default_attrs'];
+                }
+                $other = self::thirdParty();
+                if (isset($other[$name]['default_attrs'])) {
+                    return $other[$name]['default_attrs'];
                 }
                 return isset($all[$name]) ? $all[$name] : [];
             }

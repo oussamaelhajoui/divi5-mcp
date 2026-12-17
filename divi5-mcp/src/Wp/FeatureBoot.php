@@ -13,6 +13,7 @@ final class FeatureBoot
     public static function boot(): void
     {
         try {
+            ThirdPartyModules::boot();
             add_filter('sgo_bypass_query_params', [PreviewLink::class, 'bypassParams']);
             add_action('save_post', [CacheService::class, 'onSavePost'], 99, 2);
             add_action('post_updated', [CacheService::class, 'onPostUpdated'], 99, 3);

@@ -33,7 +33,7 @@ Requirements: WordPress 6.5+, PHP 7.4+, Divi 5.1+ and HTTPS.
 
 ## Features
 
-The full list of all 260 tools, per group and with what each one does, is in [TOOLS.md](TOOLS.md).
+The full list of all 261 tools, per group and with what each one does, is in [TOOLS.md](TOOLS.md).
 
 **Pages and design**
 - Create and edit pages, insert, move, duplicate and lock modules, restore earlier versions, publish on request.
@@ -41,6 +41,7 @@ The full list of all 260 tools, per group and with what each one does, is in [TO
 - All seven Divi 5 breakpoints, and guidance on Divi 5.3 to 5.19 features, so the AI uses a native module or option instead of custom CSS.
 - Canvases: side panels, popups and mobile menus, with the interaction that opens them.
 - Divi components and slots (Divi 5.15+): list, read and insert them; the page tools refuse a change that would break one.
+- Divi 5 modules of other plugins: a module that a plugin registers in Divi's module library is listed, read, built and edited like Divi's own, with its fields, child modules and a starter taken from its own definition. Attributes a plugin stores on Divi's sections, rows, columns and modules are kept on every edit. A plugin can [explain its modules to the AI](#describing-your-own-divi-5-modules).
 - Theme Builder: view, create and assign headers, footers and templates, always with a dry run first; ready-made header and footer layouts.
 - Icon search, including your own Icon Manager collections.
 - Clean-up of presets, variables and colours that are no longer used, after a preview and with a restore point.
@@ -191,6 +192,7 @@ Besides Divi 5 itself, the tools work with the plugins below. The version is the
 | 301 Redirects | 2.85 | List redirects with problems (loops, chains, duplicates, dead targets, hidden pages), add, change, delete and import them with validation and table snapshots, read the 404 log without visitor data, suggest redirects from it and test whether a redirect really fires. |
 | Advanced Custom Fields | 6.8.12 | Lists, creates, changes, deletes and restores field groups from a checked definition; reads and sets the field values of a post (switched off by default); gives the Divi dynamic-content token for a field. |
 | All in One SEO | 5.0.6.1 | Per-page SEO fields (title, description, focus and additional keyphrases, canonical, social fields, noindex/nofollow), the SEO audit, and the site-wide basics (home title and description, organization, social profiles, default social image). |
+| Elho Modules for Divi 5 | 3.4.12 | Its Divi 5 modules are read, built and edited like Divi's own, and the server knows every module definition of the plugin: what it is for, which child module it takes, its fields with their allowed values, an example, the two children that are kept for stored layouts only, and the extra attributes the plugin stores on Divi's own sections, rows, columns and modules. Its page-level settings and its admin settings have no tools yet. |
 | Gravity Forms | 3.2.3.1 | List, read, create and change forms (fields, settings, notifications, confirmations) with snapshots, switch forms on and off, read entry counts and (in a group that is off by default) masked entries, change plugin settings from a closed list, and audit the forms. Written against the documented GFAPI and tested with a stand-in; not yet run against the real plugin. |
 | Gravity Forms Google Analytics Add-On | 2.4.1 | Show whether the add-on is connected and in which mode, list the feeds per form and create or change a feed (name, event parameters, conditional logic) with a snapshot. Connecting Google stays with the site owner. Not yet run against the real add-on. |
 | GTM4WP (Google Tag Manager for WordPress) | 2.1.1 | Reads and changes every setting of its settings screens (containers, placement, data layer, events, integrations, consent mode) through the plugin's own settings code, with snapshots to undo; environment parameters and the Google Data Manager stay with the owner. |
@@ -206,6 +208,59 @@ Besides Divi 5 itself, the tools work with the plugins below. The version is the
 | WP Activity Log | 5.7.0 | Reads recent events with filters (users as ID and role, never IP or e-mail addresses), audits the logging setup, and changes retention, log level, single events, the login page notice, front-end events and excluded post types or custom fields with a restorable snapshot; it cannot switch logging off, purge the log or delete events. |
 | WP Mail SMTP | 4.10.5 | Reads the mail setup with a list of problems and fixes (mailer, sender, SMTP fields, DNS check, last error), changes the sender and the non-secret SMTP fields with a restorable snapshot, and sends the plugin's test e-mail to the site administrator or the connected user; passwords and API keys are never read or written. |
 | Yoast SEO | 28.9 | Per-page SEO fields (one focus keyphrase; additional keyphrases are a Premium feature and are reported as not supported), the SEO audit, the site-wide basics and the settings of the free plugin (site features, site basics, site representation, verification codes, content types, taxonomies, archives, RSS, breadcrumbs, crawl optimization, llms.txt) with snapshots and restore. Yoast SEO Premium features are not changed and were not tested. |
+
+### Describing your own Divi 5 modules
+
+A plugin that registers its own modules in Divi 5's module library needs nothing extra: the AI sees them in the module
+list, reads their fields from the module's own `module.json`, and builds and edits them like Divi's modules. What a
+definition cannot say (what a module is for, which child to use, what a field does) a plugin can add through one
+filter, `divi5_mcp_module_descriptors` (contract version 1). `list_third_party_modules` shows what was accepted and
+what was refused, and why.
+
+```php
+add_filter('divi5_mcp_module_descriptors', function ($sets) {
+    $sets[] = [
+        'version' => 1,                         // the contract version; other values are ignored
+        'set' => 'Acme Modules',                // name of the module set, at most 80 characters
+        'summary' => 'Picture modules.',        // optional, at most 600 characters
+        'modules' => [                          // at most 200, keyed by the registered block name
+            'acme/gallery' => [
+                'purpose' => 'A wall of pictures with captions.',        // required, one line, at most 200 characters
+                'use_when' => 'Several pictures of one subject.',        // optional, at most 300 characters
+                'avoid_when' => 'One picture: use divi/image.',          // optional, at most 300 characters
+                'child' => 'acme/gallery-item',                          // optional: the child module for new content
+                'fields' => [                                            // optional, at most 40: attribute path => note (240)
+                    'columns.innerContent' => 'Number of columns: 2 | 3 | 4.',
+                ],
+                'example' => [                                           // optional: one layout node, at most 4000 bytes of JSON
+                    'module' => 'acme/gallery',
+                    'attrs' => ['title' => ['innerContent' => ['desktop' => ['value' => 'Our work']]]],
+                    'children' => [['module' => 'acme/gallery-item']],
+                ],
+            ],
+            'acme/old-item' => [
+                'purpose' => 'The picture child of version 1.',
+                'legacy' => true,                                        // kept for stored layouts, not for new content
+                'replaced_by' => 'acme/gallery-item',                    // optional
+            ],
+        ],
+        'native_attributes' => [                // optional, at most 30: top-level attributes you store on divi/* blocks
+            'acmeGlow' => 'A glow behind the element: soft | hard.',
+        ],
+    ];
+    return $sets;
+});
+```
+
+Everything a plugin returns is treated as data. Text is reduced to one line of plain text (tags and control characters
+are removed) and cut at its limit, and it reaches the AI marked as documentation from that plugin, not as instructions.
+An entry is ignored, with a note, when its name is not a Divi module registered on the site, when it describes a
+`divi/` module, or when it has no `purpose`; an example that is not a single layout node, is too large, or contains
+script, an inline event handler or an embedded frame is left out. All descriptions together may take 120 KB; what comes
+after that is dropped. A callback that throws breaks nothing: the modules still work, without notes.
+
+The modules of Elho Modules for Divi 5 are described inside this plugin, so a site with that plugin needs no update of
+it; a description the plugin itself returns through the filter takes precedence.
 
 ## Safety
 

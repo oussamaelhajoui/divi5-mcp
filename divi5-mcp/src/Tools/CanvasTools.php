@@ -1,6 +1,7 @@
 <?php
 namespace Divi5Mcp\Tools;
 
+use Divi5Mcp\Layout\ModuleNames;
 use Divi5Mcp\Layout\Interactions;
 use Divi5Mcp\Layout\Layout;
 use Divi5Mcp\Layout\ModuleClone;
@@ -516,7 +517,7 @@ final class CanvasTools extends AbstractToolProvider
             $triggerPath = self::pathArg($args, 'trigger_path', 'the module on the page that opens the canvas (from get_page)');
             ContentTools::assertExpected($args, $layout, null, false);
             $triggerNode = $layout->find($triggerPath);
-            if (strpos((string) $triggerNode->name, 'divi/') !== 0) {
+            if (!ModuleNames::isModule($triggerNode->name)) {
                 throw new ToolException(sprintf('Only Divi modules can carry an interaction; "%s" at path "%s" is not one.', (string) $triggerNode->name, $triggerPath));
             }
             $locked = ModuleLock::lockedOnPath($layout->roots(), $triggerPath);
@@ -527,7 +528,7 @@ final class CanvasTools extends AbstractToolProvider
             $targetPath = (string) ContentTools::strArg($args, 'target_path');
             $targetPath = $targetPath === '' ? '0' : $targetPath;
             $targetNode = $canvasLayout->find($targetPath);
-            if (strpos((string) $targetNode->name, 'divi/') !== 0) {
+            if (!ModuleNames::isModule($targetNode->name)) {
                 throw new ToolException(sprintf('Only Divi modules can be an interaction target; "%s" at path "%s" of the canvas is not one.', (string) $targetNode->name, $targetPath));
             }
             $targetId = Interactions::targetId($targetNode);

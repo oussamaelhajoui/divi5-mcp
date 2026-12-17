@@ -1,6 +1,7 @@
 <?php
 namespace Divi5Mcp\Tools;
 
+use Divi5Mcp\Layout\ModuleNames;
 use Divi5Mcp\Layout\Layout;
 use Divi5Mcp\Layout\LayoutException;
 use Divi5Mcp\Layout\Node;
@@ -599,7 +600,7 @@ final class ContentTools extends AbstractToolProvider
     }
 
     /**
-     * Gives every divi/* node that lacks a top-level builderVersion the site's Divi version.
+     * Gives every Divi module node (divi/*, or a module of another plugin) that lacks a top-level builderVersion the site's Divi version.
      * Without a known version nothing is added.
      *
      * @param Node[] $nodes
@@ -640,7 +641,7 @@ final class ContentTools extends AbstractToolProvider
             if (!$node->isBlock()) {
                 continue;
             }
-            if (strpos((string) $node->name, 'divi/') === 0) {
+            if (ModuleNames::isModule($node->name)) {
                 if ($node->attrs === null) {
                     $node->attrs = new \stdClass();
                 }
@@ -704,7 +705,7 @@ final class ContentTools extends AbstractToolProvider
     {
         foreach ($layout->topNodes() as $node) {
             if ($node->isBlock()) {
-                if (strpos((string) $node->name, 'divi/') !== 0) {
+                if (!ModuleNames::isModule($node->name)) {
                     return true;
                 }
             } elseif (trim($node->raw) !== '') {
@@ -717,7 +718,7 @@ final class ContentTools extends AbstractToolProvider
     private static function containsDivi(Layout $layout): bool
     {
         foreach ($layout->roots() as $node) {
-            if (strpos((string) $node->name, 'divi/') === 0) {
+            if (ModuleNames::isModule($node->name)) {
                 return true;
             }
         }

@@ -7,6 +7,7 @@ use Divi5Mcp\Design\GuideTopics;
 use Divi5Mcp\Design\ModuleChooser;
 use Divi5Mcp\Wp\ModuleMeta;
 use Divi5Mcp\Layout\FieldWalker;
+use Divi5Mcp\Layout\ModuleNames;
 use Divi5Mcp\Mcp\Tool;
 use Divi5Mcp\Mcp\ToolException;
 use Divi5Mcp\Mcp\ToolRegistry;
@@ -14,6 +15,7 @@ use Divi5Mcp\Wp\Conventions;
 use Divi5Mcp\Wp\DesignSystem;
 use Divi5Mcp\Wp\SiteCatalog;
 use Divi5Mcp\Wp\SiteProfile;
+use Divi5Mcp\Wp\ThirdPartyModules;
 
 /**
  * The authoring guide and the per-module schema: what an AI client needs to
@@ -279,6 +281,20 @@ final class GuideTools extends AbstractToolProvider
         }
         if ($settings !== null && isset($settings['description']) && is_string($settings['description']) && $settings['description'] !== '') {
             $out['description'] = $settings['description'];
+        }
+
+        if (ModuleNames::isThirdParty($name)) {
+            // A module of another plugin: what its own definition says, and what its plugin explains about it.
+            $out['third_party'] = ThirdPartyModules::schemaBlock($name);
+            $notes = ThirdPartyModules::notesFor($name);
+            if ($notes !== null) {
+                $out['plugin_notes'] = $notes;
+            }
+        } elseif (strpos($name, ModuleNames::CORE) === 0) {
+            $native = ThirdPartyModules::nativeAttributes();
+            if (count($native) > 0) {
+                $out['plugin_attributes'] = $native;
+            }
         }
 
         $usage = $catalog->usage();

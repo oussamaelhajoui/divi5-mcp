@@ -35,10 +35,14 @@ final class ModuleStarter
     /**
      * The item module of a container: from settings.childrenName, else (marked as such) from a small fallback map.
      *
+     * With several child types the first is used, unless the module's own childModuleName or the caller names
+     * another ($preferred); the children in $avoid (kept for stored layouts only) are never chosen while another exists.
+     *
      * @param array<string, mixed> $settings
+     * @param string[] $avoid
      * @return array{name: ?string, others: string[], fallback: bool}
      */
-    public static function childModule(string $module, array $settings): array
+    public static function childModule(string $module, array $settings, ?string $preferred = null, array $avoid = []): array
     {
         $names = [];
         if (isset($settings['childrenName']) && is_array($settings['childrenName'])) {
@@ -48,8 +52,21 @@ final class ModuleStarter
                 }
             }
         }
+        if (count($names) === 0 && isset($settings['childModuleName']) && is_string($settings['childModuleName']) && $settings['childModuleName'] !== '' && !ModuleRelations::isStructure($settings['childModuleName'])) {
+            $names[] = $settings['childModuleName'];
+        }
         if (count($names) > 0) {
-            return ['name' => $names[0], 'others' => array_slice($names, 1), 'fallback' => false];
+            $first = $names[0];
+            $own = isset($settings['childModuleName']) && is_string($settings['childModuleName']) ? $settings['childModuleName'] : null;
+            $usable = array_values(array_diff($names, $avoid));
+            if ($preferred !== null && in_array($preferred, $names, true)) {
+                $first = $preferred;
+            } elseif ($own !== null && in_array($own, $usable, true)) {
+                $first = $own;
+            } elseif (count($usable) > 0) {
+                $first = $usable[0];
+            }
+            return ['name' => $first, 'others' => array_values(array_diff($names, [$first])), 'fallback' => false];
         }
         if (isset(ModuleRelations::FALLBACK_CHILDREN[$module]) && !isset($settings['childrenName'])) {
             return ['name' => ModuleRelations::FALLBACK_CHILDREN[$module], 'others' => [], 'fallback' => true];
@@ -61,7 +78,8 @@ final class ModuleStarter
      * @param array<string, mixed> $meta metadata of $module
      * @param array<string, mixed> $options items (int, containers only), design (stored design system array),
      *        child_meta (metadata of the item module), containers (string[]: where this module must sit when it is an item),
-     *        labels (element => word used in the placeholders of that element, for example ["title" => "question"])
+     *        labels (element => word used in the placeholders of that element, for example ["title" => "question"]),
+     *        child (the child module to use when the container has several), avoid_children (children not to choose)
      * @return array{module: string, title: string, description: string, node: array, content_fields: array, optional_fields: array, children_module?: string, child_content_fields?: array, notes: string[], warnings: string[]}
      * @throws \InvalidArgumentException for a structure module or a number of items outside 1-12
      */
@@ -81,7 +99,8 @@ final class ModuleStarter
             $warnings[] = 'The metadata of ' . $module . ' lists no registered attributes (the module was only seen in existing pages), so no field could be filled. Model the attributes on site_examples or on get_module_schema.';
         }
 
-        $child = self::childModule($module, $settings);
+        $avoid = isset($options['avoid_children']) && is_array($options['avoid_children']) ? array_values(array_map('strval', $options['avoid_children'])) : [];
+        $child = self::childModule($module, $settings, isset($options['child']) && is_string($options['child']) ? $options['child'] : null, $avoid);
         $items = null;
         if (array_key_exists('items', $options) && $options['items'] !== null) {
             $items = $options['items'];
@@ -133,7 +152,8 @@ final class ModuleStarter
                 $warnings[] = 'The metadata of ' . $module . ' has no childrenName, so the item module ' . $child['name'] . ' comes from a built-in fallback list. Check it with get_module_schema before relying on it.';
             }
             if (count($child['others']) > 0) {
-                $notes[] = 'Its metadata also names ' . implode(', ', $child['others']) . ' as children.';
+                $notes[] = 'Its metadata also names ' . implode(', ', $child['others']) . ' as children.'
+                    . (count(array_intersect($child['others'], $avoid)) > 0 ? ' Not for new content: ' . implode(', ', array_intersect($child['others'], $avoid)) . '.' : '');
             }
         }
 

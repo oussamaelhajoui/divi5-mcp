@@ -63,6 +63,25 @@ final class ModuleChooser
     }
 
     /**
+     * The same kind of table for the modules of other plugins, from what their plugin says each is for. Child modules
+     * and modules that are kept for stored layouts only are left out: they are never chosen on their own.
+     *
+     * @param array<int, array<string, mixed>> $modules rows with name, purpose and optionally is_child, legacy
+     * @return string "" when no module has a purpose
+     */
+    public static function thirdPartyText(array $modules): string
+    {
+        $text = '';
+        foreach ($modules as $row) {
+            if (!isset($row['name'], $row['purpose']) || !is_string($row['purpose']) || $row['purpose'] === '' || !empty($row['is_child']) || !empty($row['legacy'])) {
+                continue;
+            }
+            $text .= '| ' . str_replace('|', '/', $row['purpose']) . ' | ' . $row['name'] . " |\n";
+        }
+        return $text === '' ? '' : "| Content (as the module's plugin describes it) | Module |\n|---|---|\n" . $text;
+    }
+
+    /**
      * The guide section body (without its heading). Empty when none of the modules exists.
      *
      * @param string[] $available module names on this site

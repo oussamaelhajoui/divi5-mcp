@@ -37,7 +37,7 @@ final class ModuleClone
         $targets = [];
         foreach ($layouts as $layout) {
             Interactions::each($layout->roots()[0]->children, '0.', static function (Node $node, string $path) use ($layout, &$targets, $newId): void {
-                if (strpos((string) $node->name, 'divi/') !== 0) {
+                if (!ModuleNames::isModule($node->name)) {
                     return;
                 }
                 $patch = [];

@@ -57,6 +57,9 @@ final class ModuleMeta
                     }
                 }
             }
+            if (count($children) === 0 && isset($settings['childModuleName']) && is_string($settings['childModuleName']) && $settings['childModuleName'] !== '') {
+                $children[] = $settings['childModuleName'];
+            }
             return [
                 'category' => isset($settings['category']) && is_string($settings['category']) ? $settings['category'] : '',
                 'parent' => !empty($settings['parent']),

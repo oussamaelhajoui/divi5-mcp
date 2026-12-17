@@ -1,6 +1,7 @@
 <?php
 namespace Divi5Mcp\Perf;
 
+use Divi5Mcp\Layout\ModuleNames;
 use Divi5Mcp\Layout\Node;
 
 /** Offline performance hints from a layout: images, fonts, video, animation, size. No request, no WordPress. Pure. */
@@ -79,7 +80,7 @@ final class LayoutHints
                 continue;
             }
             $name = (string) $node->name;
-            if (strpos($name, 'divi/') === 0 && $name !== 'divi/placeholder') {
+            if (ModuleNames::isModule($name) && $name !== 'divi/placeholder') {
                 $s['modules']++;
             }
             if (in_array($name, self::VIDEO_MODULES, true)) {
@@ -91,7 +92,7 @@ final class LayoutHints
                     self::attrs($attrs, [], $s);
                 }
             }
-            if (strpos($name, 'divi/') !== 0) {
+            if (!ModuleNames::isModule($name)) {
                 foreach ($node->inner as $piece) {
                     if (is_string($piece)) {
                         self::html($piece, $s);

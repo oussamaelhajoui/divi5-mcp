@@ -142,7 +142,7 @@ final class Layout
         $target = $this->resolve($path);
         $node = $target['node'];
 
-        if (strpos((string) $node->name, 'divi/') !== 0) {
+        if (!ModuleNames::isModule($node->name)) {
             throw new LayoutException('Attributes can only be changed on Divi blocks; "' . $node->name . '" at path "' . $path . '" is not one.');
         }
         if (!$replace && self::hasUnparsableAttrs($node)) {
@@ -382,7 +382,7 @@ final class Layout
 
     private function assertEditable(?Node $parent, ?string $path): void
     {
-        if ($parent !== null && strpos((string) $parent->name, 'divi/') !== 0) {
+        if ($parent !== null && !ModuleNames::isModule($parent->name)) {
             throw new LayoutException('Structure can only be edited inside Divi blocks; "' . $parent->name . '" at path "' . $path . '" is not one.');
         }
     }

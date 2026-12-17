@@ -1,6 +1,7 @@
 <?php
 namespace Divi5Mcp\Translate;
 
+use Divi5Mcp\Layout\ModuleNames;
 use Divi5Mcp\Layout\Node;
 
 /**
@@ -82,7 +83,7 @@ final class PageStrings
                     self::values($attrs, false, $raw);
                 }
             }
-            if (strpos((string) $node->name, 'divi/') !== 0) {
+            if (!ModuleNames::isModule($node->name)) {
                 foreach ($node->inner as $piece) {
                     if (is_string($piece)) {
                         $raw[] = $piece;

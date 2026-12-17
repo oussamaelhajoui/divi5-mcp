@@ -2,12 +2,14 @@
 namespace Divi5Mcp\Tools;
 
 use Divi5Mcp\Design\ModuleStarter;
+use Divi5Mcp\Layout\ModuleNames;
 use Divi5Mcp\Mcp\Tool;
 use Divi5Mcp\Mcp\ToolException;
 use Divi5Mcp\Mcp\ToolRegistry;
 use Divi5Mcp\Wp\DesignSystem;
 use Divi5Mcp\Wp\ModuleMeta;
 use Divi5Mcp\Wp\SiteCatalog;
+use Divi5Mcp\Wp\ThirdPartyModules;
 
 /** get_module_starter: a minimal, valid layout node for any registered Divi module, ready to adapt and insert. */
 final class StarterTools extends AbstractToolProvider
@@ -67,7 +69,21 @@ final class StarterTools extends AbstractToolProvider
         if ($bundle === null) {
             $bundle = ['settings' => [], 'attributes' => [], 'default_attrs' => []];
         }
-        $child = ModuleStarter::childModule($name, $bundle['settings']);
+        $thirdParty = ModuleNames::isThirdParty($name);
+        $preferred = $thirdParty ? ThirdPartyModules::preferredChild($name) : null;
+        $avoid = [];
+        if ($thirdParty) {
+            foreach (ModuleStarter::childModule($name, $bundle['settings'])['others'] as $other) {
+                if (ThirdPartyModules::isLegacy($other)) {
+                    $avoid[] = $other;
+                }
+            }
+            $first = ModuleStarter::childModule($name, $bundle['settings'])['name'];
+            if ($first !== null && ThirdPartyModules::isLegacy($first)) {
+                $avoid[] = $first;
+            }
+        }
+        $child = ModuleStarter::childModule($name, $bundle['settings'], $preferred, $avoid);
         $childMeta = $child['name'] === null ? null : ModuleMeta::bundle($child['name']);
 
         try {
@@ -82,12 +98,25 @@ final class StarterTools extends AbstractToolProvider
                 'design' => $design,
                 'child_meta' => $childMeta,
                 'containers' => $catalog->containersOf($name),
+                'child' => $preferred,
+                'avoid_children' => $avoid,
             ]);
         } catch (\InvalidArgumentException $e) {
             throw new ToolException($e->getMessage());
         }
         if ($missing) {
             $out['warnings'][] = $name . ' is not a registered block type on this site (it was only seen in existing pages): there are no default attributes to start from.';
+        }
+
+        if ($thirdParty) {
+            $out['third_party'] = ['namespace' => ModuleNames::namespaceOf($name), 'note' => ThirdPartyModules::DERIVED_NOTE];
+            $notes = ThirdPartyModules::notesFor($name);
+            if ($notes !== null) {
+                $out['plugin_notes'] = $notes;
+                if (!empty($notes['legacy'])) {
+                    $out['warnings'][] = $name . ' is kept by its plugin only so that stored layouts stay readable: do not use it for new content.' . (isset($notes['replaced_by']) ? ' Use ' . $notes['replaced_by'] . ' instead.' : '');
+                }
+            }
         }
 
         $examples = array_slice($catalog->examples($name), 0, self::SITE_EXAMPLES);

@@ -52,7 +52,7 @@ final class TextExtractor
             if ($node->attrs !== null) {
                 self::collectValue($node->attrs, false, $found);
             }
-            if (strpos((string) $node->name, 'divi/') !== 0) {
+            if (!ModuleNames::isModule($node->name)) {
                 // Non-Divi blocks (core/paragraph, ...) keep their text in their own HTML.
                 foreach ($node->inner as $piece) {
                     if (is_string($piece)) {

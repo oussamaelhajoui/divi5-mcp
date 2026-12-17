@@ -1,6 +1,7 @@
 <?php
 namespace Divi5Mcp\Seo;
 
+use Divi5Mcp\Layout\ModuleNames;
 use Divi5Mcp\Layout\Layout;
 use Divi5Mcp\Layout\Node;
 
@@ -142,7 +143,7 @@ final class PageFacts
                 continue;
             }
             $path = $prefix === '' ? (string) $i : $prefix . '.' . $i;
-            if (strpos((string) $node->name, 'divi/') === 0) {
+            if (ModuleNames::isModule($node->name)) {
                 $this->visitDivi($node, $path, $rowPath);
             } else {
                 foreach ($node->inner as $piece) {

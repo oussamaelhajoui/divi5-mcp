@@ -3,6 +3,7 @@ namespace Divi5Mcp\Wp;
 
 use Divi5Mcp\Layout\BlockParser;
 use Divi5Mcp\Layout\Catalog;
+use Divi5Mcp\Layout\ModuleNames;
 use Divi5Mcp\Layout\ModuleRelations;
 use Divi5Mcp\Layout\Node;
 
@@ -44,6 +45,7 @@ final class SiteCatalog implements Catalog
     {
         delete_transient(self::TRANSIENT);
         delete_transient(self::RELATIONS_TRANSIENT . self::relationsKey());
+        ThirdPartyModules::flush();
         self::$instance = null;
     }
 
@@ -57,12 +59,15 @@ final class SiteCatalog implements Catalog
         return $module === self::WRAPPER || isset($this->registered()[$module]) || isset($this->observed()['usage'][$module]);
     }
 
-    /** @return string[] sorted names of the divi/ modules that are registered or were observed */
+    /**
+     * @return string[] sorted names of the Divi modules that are registered or were observed: every divi/ block, and
+     *         the blocks of other plugins that Divi's module library registered
+     */
     public function names(): array
     {
         $names = array_merge(array_keys($this->registered()), array_keys($this->observed()['usage']));
         $names = array_values(array_unique(array_filter(array_map('strval', $names), static function (string $name): bool {
-            return strpos($name, 'divi/') === 0;
+            return ModuleNames::isModule($name);
         })));
         sort($names);
         return $names;
@@ -73,7 +78,9 @@ final class SiteCatalog implements Catalog
     {
         $keys = array_merge(
             isset($this->registered()[$module]) ? $this->registered()[$module] : [],
-            isset($this->observed()['keys'][$module]) ? $this->observed()['keys'][$module] : []
+            isset($this->observed()['keys'][$module]) ? $this->observed()['keys'][$module] : [],
+            // Extra attributes that a plugin says it stores on Divi's own blocks are known keys there.
+            strpos($module, ModuleNames::CORE) === 0 && isset($this->registered()[$module]) ? ThirdPartyModules::nativeAttributeKeys() : []
         );
         $keys = array_values(array_unique(array_map('strval', $keys)));
         sort($keys);
@@ -118,7 +125,7 @@ final class SiteCatalog implements Catalog
         }
         $info = [];
         foreach (array_keys($this->registered()) as $name) {
-            if (strpos((string) $name, 'divi/') !== 0 || ModuleRelations::isStructure((string) $name)) {
+            if (!ModuleNames::isModule((string) $name) || ModuleRelations::isStructure((string) $name)) {
                 continue;
             }
             $facts = ModuleMeta::relationInfo((string) $name);
@@ -133,7 +140,9 @@ final class SiteCatalog implements Catalog
 
     private static function relationsKey(): string
     {
-        return md5(defined('ET_BUILDER_VERSION') ? (string) ET_BUILDER_VERSION : 'none');
+        // Modules of other plugins come and go with their plugin: they are part of the key.
+        $extra = ThirdPartyModules::fingerprint();
+        return md5((defined('ET_BUILDER_VERSION') ? (string) ET_BUILDER_VERSION : 'none') . ($extra === '' ? '' : '|' . $extra));
     }
 
     /** @return array<int, \stdClass> at most three example attribute sets seen on this site (objects, so empty maps stay {}) */

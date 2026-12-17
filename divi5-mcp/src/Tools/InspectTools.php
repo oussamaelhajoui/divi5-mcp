@@ -1,6 +1,7 @@
 <?php
 namespace Divi5Mcp\Tools;
 
+use Divi5Mcp\Layout\ModuleNames;
 use Divi5Mcp\Mcp\Tool;
 use Divi5Mcp\Mcp\ToolException;
 use Divi5Mcp\Mcp\ToolRegistry;
@@ -214,7 +215,7 @@ final class InspectTools extends AbstractToolProvider
         if ($name === '') {
             $names = [];
             foreach (array_keys($all) as $blockName) {
-                if (strpos($blockName, 'divi/') === 0) {
+                if (ModuleNames::isModule((string) $blockName)) {
                     $names[] = $blockName;
                 }
             }

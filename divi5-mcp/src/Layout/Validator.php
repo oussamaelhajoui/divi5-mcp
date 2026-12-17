@@ -30,6 +30,9 @@ final class Validator
     /** @var ColorResolver|null the resolver of the running validation */
     private static $colors = null;
 
+    /** @var callable|null fn(string $module): ?string, an extra warning for a module (see useModuleNotes) */
+    private static $moduleNotes = null;
+
     /** @var callable|string[]|null the breakpoints enabled on this site (or a callable returning them); null = not checked */
     private static $enabledBreakpoints = null;
 
@@ -464,10 +467,15 @@ final class Validator
         }
         $name = (string) $node->name;
         if (!$catalog->knows($name)) {
-            if (strpos($name, 'divi/') === 0) {
+            // A name in a namespace that has Divi modules on this site is a misspelt module, not a block of another kind.
+            if (strpos($name, 'divi/') === 0 || self::inModuleNamespace($name, $catalog)) {
                 $out['errors'][] = [$path, $label . 'unknown module "' . $name . '". Closest known modules: ' . implode(', ', self::closest($name, $catalog->names())) . '.'];
             }
             return;
+        }
+        $advice = self::moduleNote($name);
+        if ($advice !== null) {
+            $out['warnings'][] = [$path, $label . $advice];
         }
         $known = $catalog->attrKeys($name);
         if (count($known) === 0 || $node->attrs === null) {
@@ -480,6 +488,45 @@ final class Validator
             $out['warnings'][] = [$path, $label . 'unknown attribute key' . (count($unknown) === 1 ? '' : 's') . ' ' . implode(', ', $unknown)
                 . ' (they may have no effect). Known keys for ' . $name . ': ' . implode(', ', $known) . '.'];
         }
+    }
+
+    /** True when another module of this (non-Divi) namespace is known on the site. */
+    private static function inModuleNamespace(string $name, Catalog $catalog): bool
+    {
+        $namespace = ModuleNames::namespaceOf($name);
+        if ($namespace === '' || $namespace === 'core') {
+            return false;
+        }
+        foreach ($catalog->names() as $known) {
+            if (strpos($known, $namespace . '/') === 0 && ModuleNames::isThirdParty($known)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Lets the site add one warning per module name, for example that a module of another plugin is kept only for
+     * stored layouts and must not be used for new content.
+     *
+     * @param callable|null $notes fn(string $module): ?string
+     */
+    public static function useModuleNotes(?callable $notes): void
+    {
+        self::$moduleNotes = $notes;
+    }
+
+    private static function moduleNote(string $name): ?string
+    {
+        if (self::$moduleNotes === null) {
+            return null;
+        }
+        try {
+            $note = call_user_func(self::$moduleNotes, $name);
+        } catch (\Throwable $e) {
+            return null;
+        }
+        return is_string($note) && $note !== '' ? $note : null;
     }
 
     /**

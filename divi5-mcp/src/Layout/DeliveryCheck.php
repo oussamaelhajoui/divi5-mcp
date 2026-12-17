@@ -79,7 +79,7 @@ final class DeliveryCheck
             $path = $prefix . $i;
             $i++;
             $name = (string) $node->name;
-            if (strpos($name, 'divi/') === 0 && $node->attrs !== null) {
+            if (ModuleNames::isModule($name) && $node->attrs !== null) {
                 $attrs = self::plain($node->attrs);
                 $add = static function (string $level, string $rule, string $message, string $fix) use (&$found, $area, $path, $name): void {
                     $found[] = ['level' => $level, 'rule' => $rule, 'area' => $area, 'path' => $path, 'module' => $name, 'message' => $message, 'fix' => $fix];
