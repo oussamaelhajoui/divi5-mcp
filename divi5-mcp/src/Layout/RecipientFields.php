@@ -18,6 +18,25 @@ final class RecipientFields
 
     /** @var callable|null fn(string $module): string[] attribute paths such as "recipientEmail.innerContent" */
     private static $resolver = null;
+    /** @var bool the caller of the write that comes next confirmed a changed recipient (see confirmNextWrite) */
+    private static $confirmedNext = false;
+
+    /**
+     * A tool that takes the confirmation argument hands its value on right before it saves the layout. The store
+     * that saves (PageStore::save) takes it with takeConfirmation(), which also clears it, so it never carries over to
+     * another write. Tools without the argument never call this: for them a changed recipient is always refused.
+     */
+    public static function confirmNextWrite(bool $confirmed): void
+    {
+        self::$confirmedNext = $confirmed;
+    }
+
+    public static function takeConfirmation(): bool
+    {
+        $confirmed = self::$confirmedNext;
+        self::$confirmedNext = false;
+        return $confirmed;
+    }
 
     public static function useResolver(?callable $resolver): void
     {
@@ -164,6 +183,6 @@ final class RecipientFields
         }
         throw new ToolException('Refused, nothing was saved: this would change where a form mails its entries, which hold the visitors\' personal data. '
             . implode('; ', $lines) . '. Only the site owner decides that address. Show the user the old and the new address; after they agreed, repeat the call with '
-            . self::ARGUMENT . ': true. To leave the address as it is, send the field with its current value or leave it out.');
+            . self::ARGUMENT . ': true (update_module, insert_module, replace_page and create_page take it; another tool cannot confirm it: save the form there without the address, then set it with update_module or let the owner set it in the Visual Builder). To leave the address as it is, send the field with its current value or leave it out.');
     }
 }

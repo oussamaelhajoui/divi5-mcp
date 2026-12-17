@@ -19,6 +19,7 @@ final class RecipientFieldsTest extends TestCase
     protected function tearDown(): void
     {
         RecipientFields::useResolver(null);
+        RecipientFields::takeConfirmation();
     }
 
     private function form(?string $recipient, array $more = []): Node
@@ -106,6 +107,16 @@ final class RecipientFieldsTest extends TestCase
         $tablet = Node::block('acme/form', Values::toObject(['mailTo' => ['innerContent' => ['desktop' => ['value' => 'a@x.test'], 'tablet' => ['value' => 'c@x.test']]]]));
         $changes = RecipientFields::changes($before, $this->page($tablet));
         $this->assertSame('a@x.test | c@x.test', $changes[0]['to']);
+    }
+
+    public function testAConfirmationCountsForOneWriteOnly(): void
+    {
+        $this->assertFalse(RecipientFields::takeConfirmation(), 'nothing is confirmed unless a tool says so');
+        RecipientFields::confirmNextWrite(true);
+        $this->assertTrue(RecipientFields::takeConfirmation());
+        $this->assertFalse(RecipientFields::takeConfirmation(), 'taking it clears it');
+        RecipientFields::confirmNextWrite(false);
+        $this->assertFalse(RecipientFields::takeConfirmation());
     }
 
     public function testAFailingResolverChecksNothing(): void

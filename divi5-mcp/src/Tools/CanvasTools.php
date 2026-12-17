@@ -284,6 +284,8 @@ final class CanvasTools extends AbstractToolProvider
             $layout = Layout::fromContent('');
             $layout->replaceRoots($nodes, true);
             $check = self::validated($layout, null);
+            // A new canvas cannot bring a form with a recipient address: this tool has no way to confirm one.
+            \Divi5Mcp\Layout\RecipientFields::assertConfirmed([], $layout->roots(), false);
 
             $id = CanvasStore::insert([
                 'name' => $name,

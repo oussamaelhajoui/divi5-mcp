@@ -3,6 +3,7 @@ namespace Divi5Mcp\Wp;
 
 use Divi5Mcp\Layout\Layout;
 use Divi5Mcp\Layout\LayoutException;
+use Divi5Mcp\Layout\RecipientFields;
 use Divi5Mcp\Layout\ValidationResult;
 use Divi5Mcp\Layout\Validator;
 use Divi5Mcp\Mcp\ToolException;
@@ -122,11 +123,14 @@ final class PageStore
      */
     public static function save(\WP_Post $post, Layout $layout, ?Layout $before, array $postFields = [], ?string $template = null): array
     {
+        // A form's recipient address never changes as a side effect of a layout write, whichever tool writes it.
+        $recipientConfirmed = RecipientFields::takeConfirmation();
         if (!current_user_can('edit_post', $post->ID)) {
             throw new ToolException(sprintf('You may not edit post %d, so it cannot be changed through this tool.', $post->ID));
         }
         $result = self::validate($layout, $before);
         self::failOnErrors($result);
+        RecipientFields::assertConfirmed($before === null ? [] : $before->roots(), $layout->roots(), $recipientConfirmed);
         $content = self::content($layout);
 
         unset($postFields['ID'], $postFields['post_content'], $postFields['post_type']);

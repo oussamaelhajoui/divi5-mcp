@@ -381,7 +381,7 @@ final class ContentTools extends AbstractToolProvider
             }
             $layout->replaceRoots($nodes, $wrap);
             ComponentTools::assertIntact($before, $layout, $args);
-            RecipientFields::assertConfirmed($before->roots(), $layout->roots(), StrictFlag::arg($args, RecipientFields::ARGUMENT));
+            RecipientFields::confirmNextWrite(StrictFlag::arg($args, RecipientFields::ARGUMENT));
 
             $report = PageStore::save($post, $layout, $before);
 

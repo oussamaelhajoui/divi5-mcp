@@ -151,7 +151,7 @@ final class ModuleTools extends AbstractToolProvider
             }
             $layout->updateAttrs($path, $attrs, $mode === 'replace');
             ComponentTools::assertIntact($before, $layout, $args);
-            RecipientFields::assertConfirmed($before->roots(), $layout->roots(), StrictFlag::arg($args, RecipientFields::ARGUMENT));
+            RecipientFields::confirmNextWrite(StrictFlag::arg($args, RecipientFields::ARGUMENT));
 
             $report = PageStore::save($post, $layout, $before);
             $report['path'] = $path;
@@ -185,7 +185,7 @@ final class ModuleTools extends AbstractToolProvider
             }
             $newPath = $layout->insert($parent === '' ? null : $parent, ContentTools::intArg($args, 'index', -1), $node);
             ComponentTools::assertIntact($before, $layout, $args);
-            RecipientFields::assertConfirmed($before->roots(), $layout->roots(), StrictFlag::arg($args, RecipientFields::ARGUMENT));
+            RecipientFields::confirmNextWrite(StrictFlag::arg($args, RecipientFields::ARGUMENT));
 
             $report = PageStore::save($post, $layout, $before);
             $report['path'] = $newPath;
