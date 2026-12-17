@@ -3,8 +3,10 @@ namespace Divi5Mcp\Wp;
 
 use Divi5Mcp\Design\ElhoModules;
 use Divi5Mcp\Design\ModuleDescriptors;
+use Divi5Mcp\Layout\DeliveryCheck;
 use Divi5Mcp\Layout\ModuleDefinition;
 use Divi5Mcp\Layout\ModuleNames;
+use Divi5Mcp\Layout\RecipientFields;
 use Divi5Mcp\Layout\Validator;
 
 /**
@@ -23,6 +25,8 @@ final class ThirdPartyModules
     private static ?array $names = null;
     /** @var array{sets: array, modules: array, native_attributes: array, notes: string[]}|null */
     private static ?array $descriptors = null;
+    /** @var array<string, string[]>|null module => recipient fields this server knows itself */
+    private static ?array $builtInRecipients = null;
     /** @var array<string, array{slug: string, name: string, version: string}> plugin folder => facts */
     private static array $plugins = [];
 
@@ -31,6 +35,45 @@ final class ThirdPartyModules
     {
         ModuleNames::useResolver([self::class, 'resolve']);
         Validator::useModuleNotes([self::class, 'legacyWarning']);
+        DeliveryCheck::useImageFields([self::class, 'imageFields']);
+        RecipientFields::useResolver([self::class, 'recipientFields']);
+    }
+
+    /**
+     * The pictures a module declares with the field of each alt text ("images" of its description).
+     *
+     * @return array<int, array{src: string, alt: string}>
+     */
+    public static function imageFields(string $name): array
+    {
+        if (strpos($name, 'divi/') === 0) {
+            return [];
+        }
+        $all = self::descriptors();
+        return isset($all['modules'][$name]['images']) ? $all['modules'][$name]['images'] : [];
+    }
+
+    /** @return string[] the fields of a module that decide where a form mails its entries */
+    public static function recipientFields(string $name): array
+    {
+        if (strpos($name, 'divi/') === 0) {
+            return [];
+        }
+        $all = self::descriptors();
+        $fields = isset($all['modules'][$name]['recipient_fields']) ? $all['modules'][$name]['recipient_fields'] : [];
+        // What this server knows itself stays protected when a plugin's own description leaves the field out.
+        if (self::$builtInRecipients === null) {
+            self::$builtInRecipients = [];
+            foreach (ElhoModules::set()['modules'] as $module => $entry) {
+                if (isset($entry['recipient_fields'])) {
+                    self::$builtInRecipients[(string) $module] = $entry['recipient_fields'];
+                }
+            }
+        }
+        if (isset(self::$builtInRecipients[$name]) && isset($all['modules'][$name])) {
+            $fields = array_values(array_unique(array_merge($fields, self::$builtInRecipients[$name])));
+        }
+        return $fields;
     }
 
     public static function flush(): void

@@ -16,6 +16,8 @@
  *   filter divi5_mcp_module_descriptors.
  * - it_fake_third_party_elho = "on": also registers three module names of "Elho Modules for Divi 5" with minimal
  *   definitions, so the descriptions built into divi5-mcp apply; "filter" additionally describes one through the filter.
+ *   "forms" registers, on top of those three, the quote form (elho/quote with its child elho/quote-item) and the
+ *   before/after module (elho-supreme/before-after), for the recipient guard and the delivery check (scenario 86).
  */
 if (!defined('ABSPATH')) {
     return;
@@ -89,7 +91,7 @@ function it_fake_third_party_meta(): array
             'default_attrs' => [],
         ],
     ];
-    if (in_array(get_option('it_fake_third_party_elho'), ['on', 'filter'], true)) {
+    if (in_array(get_option('it_fake_third_party_elho'), ['on', 'filter', 'forms'], true)) {
         $elho = static function (string $slug, string $title, string $category, array $extra, array $fields) use ($module, $field, $base): array {
             $attributes = ['module' => $module];
             foreach ($fields as $key) {
@@ -105,6 +107,11 @@ function it_fake_third_party_meta(): array
         $meta['oedh/cards'] = $elho('cards-module', 'Elho Kaarten', 'module', ['childModuleName' => 'oedh/cards-item', 'childrenName' => ['oedh/cards-item', 'oedh/content-item']], ['kicker', 'title', 'body']);
         $meta['oedh/cards-item'] = $elho('cards-item-module', 'Elho Kaart', 'child-module', ['parentsName' => ['oedh/cards']], ['label', 'title', 'body', 'url']);
         $meta['oedh/content-item'] = $elho('content-item-module', 'Elho Content-item', 'child-module', [], ['itemType', 'title', 'body']);
+        if (get_option('it_fake_third_party_elho') === 'forms') {
+            $meta['elho/quote'] = $elho('quote-module', 'Elho Offerte', 'module', ['childModuleName' => 'elho/quote-item', 'childrenName' => ['elho/quote-item']], ['kicker', 'formTitle', 'submitLabel', 'recipientEmail', 'adminSubject', 'confirmationEnabled']);
+            $meta['elho/quote-item'] = $elho('quote-item-module', 'Elho Offerte-item', 'child-module', ['parentsName' => ['elho/quote']], ['itemType', 'step', 'fieldKey', 'title', 'fieldType', 'required']);
+            $meta['elho-supreme/before-after'] = $elho('before-after-module', 'Elho Voor en na', 'module', [], ['beforeImage', 'afterImage', 'beforeAlt', 'afterAlt', 'beforeLabel', 'afterLabel']);
+        }
     }
     return $meta;
 }

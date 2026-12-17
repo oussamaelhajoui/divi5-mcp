@@ -527,6 +527,7 @@ final class ElhoModules
                     'fields.innerContent' => $old,
                     'sectionStyle.innerContent' => $style,
                 ],
+                'recipient_fields' => ['recipientEmail.innerContent'],
                 'example' => $node(
                     'elho/quote',
                     ['kicker' => 'Request a quote', 'formTitle' => 'Tell us what you want to build.', 'submitLabel' => 'Send request'],
@@ -807,6 +808,10 @@ final class ElhoModules
                     'position.innerContent' => 'Start position of the divider as a percentage, default 50%.',
                     'stageRadius.innerContent' => 'Corner radius: none | small | medium | large.',
                     'sectionStyle.innerContent' => $style,
+                ],
+                'images' => [
+                    ['src' => 'beforeImage.innerContent', 'alt' => 'beforeAlt.innerContent'],
+                    ['src' => 'afterImage.innerContent', 'alt' => 'afterAlt.innerContent'],
                 ],
                 'example' => $node(
                     'elho-supreme/before-after',

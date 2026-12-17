@@ -8,8 +8,13 @@ namespace Divi5Mcp\Design;
  * capped. Pure.
  *
  * A set: {version: 1, set: string, summary?: string, modules: {<block name>: {purpose, use_when?, avoid_when?,
- * child?, fields?: {<attribute path>: note}, example?: {module, attrs?, children?}, legacy?: bool, replaced_by?}},
+ * child?, fields?: {<attribute path>: note}, example?: {module, attrs?, children?}, legacy?: bool, replaced_by?,
+ * images?: [{src: <attribute path>, alt: <attribute path>}], recipient_fields?: [<attribute path>]}},
  * native_attributes?: {<top-level attribute key on divi/* blocks>: note}}.
+ *
+ * "images" and "recipient_fields" were added later and are optional, so every version 1 entry stays valid: images
+ * names the module's pictures and the field that holds each alt text (for the delivery check), recipient_fields the
+ * fields that decide where a form mails its entries (a change of them needs the user's confirmation).
  */
 final class ModuleDescriptors
 {
@@ -29,6 +34,8 @@ final class ModuleDescriptors
     /** Bytes of JSON all accepted entries of all plugins may take together. */
     const BUDGET = 120000;
     const MAX_NOTES = 30;
+    const MAX_IMAGES = 10;
+    const MAX_RECIPIENT_FIELDS = 5;
     const NAME = '/^[a-z][a-z0-9_-]*\/[a-z][a-z0-9_-]*$/';
     const FIELD_KEY = '/^[A-Za-z][A-Za-z0-9_.-]*$/';
     const NATIVE_KEY = '/^[A-Za-z][A-Za-z0-9_-]{0,63}$/';
@@ -257,6 +264,48 @@ final class ModuleDescriptors
                 $clean['example'] = $example;
             }
         }
+        if (isset($entry['images'])) {
+            $images = [];
+            $bad = !is_array($entry['images']);
+            foreach ($bad ? [] : $entry['images'] as $pair) {
+                if (count($images) >= self::MAX_IMAGES) {
+                    $left[] = 'images after the first ' . self::MAX_IMAGES;
+                    break;
+                }
+                if (!is_array($pair) || !self::isPath($pair['src'] ?? null) || !self::isPath($pair['alt'] ?? null)) {
+                    $bad = true;
+                    continue;
+                }
+                $images[] = ['src' => $pair['src'], 'alt' => $pair['alt']];
+            }
+            if ($bad) {
+                $left[] = 'images (not a list of {src: attribute path, alt: attribute path})';
+            }
+            if (count($images) > 0) {
+                $clean['images'] = $images;
+            }
+        }
+        if (isset($entry['recipient_fields'])) {
+            $paths = [];
+            $bad = !is_array($entry['recipient_fields']);
+            foreach ($bad ? [] : $entry['recipient_fields'] as $path) {
+                if (count($paths) >= self::MAX_RECIPIENT_FIELDS) {
+                    $left[] = 'recipient_fields after the first ' . self::MAX_RECIPIENT_FIELDS;
+                    break;
+                }
+                if (!self::isPath($path)) {
+                    $bad = true;
+                    continue;
+                }
+                $paths[] = $path;
+            }
+            if ($bad) {
+                $left[] = 'recipient_fields (not a list of attribute paths)';
+            }
+            if (count($paths) > 0) {
+                $clean['recipient_fields'] = array_values(array_unique($paths));
+            }
+        }
         $clean['legacy'] = isset($entry['legacy']) && $entry['legacy'] === true;
         if (isset($entry['legacy']) && !is_bool($entry['legacy'])) {
             $left[] = 'legacy (not true or false)';
@@ -265,6 +314,12 @@ final class ModuleDescriptors
             $problem = 'left out: ' . implode(', ', $left) . '.';
         }
         return $clean;
+    }
+
+    /** @param mixed $path */
+    private static function isPath($path): bool
+    {
+        return is_string($path) && strlen($path) <= self::MAX_FIELD_KEY && preg_match(self::FIELD_KEY, $path) === 1;
     }
 
     /**

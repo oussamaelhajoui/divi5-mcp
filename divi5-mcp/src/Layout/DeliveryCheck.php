@@ -31,6 +31,63 @@ final class DeliveryCheck
     private const MEDIA_KEYS = ['video', 'audio'];
     private const CLIP = 60;
 
+    /** @var callable|null fn(string $module): array<int, array{src: string, alt: string}> (see useImageFields) */
+    private static $imageFields = null;
+
+    /**
+     * Lets a module say where its pictures and their alt texts are when it does not keep the alt text inside the
+     * image value: a list of {src: attribute path, alt: attribute path}, such as beforeImage.innerContent and
+     * beforeAlt.innerContent. Without this call, and for modules that declare nothing, images are found as before.
+     *
+     * @param callable|null $fields fn(string $module): array<int, array{src: string, alt: string}>
+     */
+    public static function useImageFields(?callable $fields): void
+    {
+        self::$imageFields = $fields;
+    }
+
+    /** @return array<int, array{src: string, alt: string}> */
+    private static function declaredImages(string $name): array
+    {
+        if (self::$imageFields === null) {
+            return [];
+        }
+        try {
+            $pairs = call_user_func(self::$imageFields, $name);
+        } catch (\Throwable $e) {
+            return [];
+        }
+        $out = [];
+        foreach (is_array($pairs) ? $pairs : [] as $pair) {
+            if (is_array($pair) && isset($pair['src'], $pair['alt']) && is_string($pair['src']) && is_string($pair['alt']) && $pair['src'] !== '' && $pair['alt'] !== '') {
+                $out[] = ['src' => $pair['src'], 'alt' => $pair['alt']];
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * The desktop value at a declared attribute path (the first breakpoint when there is no desktop value).
+     *
+     * @return mixed null when nothing is stored there
+     */
+    private static function declaredValue(array $attrs, string $path)
+    {
+        $tree = self::dig($attrs, explode('.', $path));
+        if (!is_array($tree)) {
+            return $tree;
+        }
+        if (isset($tree['desktop']) && is_array($tree['desktop']) && array_key_exists('value', $tree['desktop'])) {
+            return $tree['desktop']['value'];
+        }
+        foreach ($tree as $breakpoint) {
+            if (is_array($breakpoint) && array_key_exists('value', $breakpoint)) {
+                return $breakpoint['value'];
+            }
+        }
+        return null;
+    }
+
     /**
      * @param Node[] $roots the layout roots (sections)
      * @param array<string, mixed> $context area: label of the layout ("page", "header", "footer"; default "page");
@@ -299,6 +356,27 @@ final class DeliveryCheck
             }
         });
         $missing = 0;
+        $emptyAltFields = [];
+        // Pictures the module declares itself: the alt text is in the field it names, not inside the image value.
+        foreach (self::declaredImages($name) as $pair) {
+            $image = self::declaredValue($attrs, $pair['src']);
+            $src = is_array($image) ? (isset($image['src']) && is_string($image['src']) ? $image['src'] : (isset($image['url']) && is_string($image['url']) ? $image['url'] : '')) : (is_string($image) ? $image : '');
+            $src = trim($src);
+            $alt = self::declaredValue($attrs, $pair['alt']);
+            $alt = is_string($alt) ? trim($alt) : '';
+            // The generic search below must not count this picture again.
+            unset($attrs[(string) strtok($pair['src'], '.')]);
+            if ($src === '' || self::isPlaceholderImage($src) || self::isDynamic($src)) {
+                continue;
+            }
+            if ($alt === '' && is_array($image) && isset($image['alt']) && is_string($image['alt'])) {
+                $alt = trim($image['alt']);
+            }
+            if ($alt === '') {
+                $missing++;
+                $emptyAltFields[] = $pair['alt'] . '.desktop.value';
+            }
+        }
         self::eachImage($attrs, [], static function (array $image) use (&$missing): void {
             $src = isset($image['src']) && is_string($image['src']) ? trim($image['src']) : (isset($image['url']) && is_string($image['url']) ? trim($image['url']) : '');
             if ($src === '' || self::isPlaceholderImage($src) || self::isDynamic($src)) {
@@ -316,7 +394,9 @@ final class DeliveryCheck
         });
         if ($missing > 0) {
             $add(self::WARNING, 'image_no_alt', $missing === 1 ? 'An image has no alt text.' : $missing . ' images have no alt text.',
-                'Describe what each picture shows in its alt field (for divi/image: image.innerContent.desktop.value.alt) with update_module.');
+                $emptyAltFields !== []
+                    ? 'Describe what each picture shows with update_module: this module keeps its alt texts in ' . implode(' and ', $emptyAltFields) . '.'
+                    : 'Describe what each picture shows in its alt field (for divi/image: image.innerContent.desktop.value.alt) with update_module.');
         }
     }
 

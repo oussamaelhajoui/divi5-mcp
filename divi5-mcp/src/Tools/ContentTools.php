@@ -6,7 +6,9 @@ use Divi5Mcp\Layout\Layout;
 use Divi5Mcp\Layout\LayoutException;
 use Divi5Mcp\Layout\Node;
 use Divi5Mcp\Layout\NodeFactory;
+use Divi5Mcp\Layout\RecipientFields;
 use Divi5Mcp\Layout\TextExtractor;
+use Divi5Mcp\Mcp\StrictFlag;
 use Divi5Mcp\Mcp\Tool;
 use Divi5Mcp\Mcp\ToolException;
 use Divi5Mcp\Mcp\ToolRegistry;
@@ -122,6 +124,7 @@ final class ContentTools extends AbstractToolProvider
                 'parent' => ['type' => 'integer', 'description' => 'Optional ID of the parent page.'],
                 'template' => ['type' => 'string', 'description' => 'Optional page template file, for example "page-template-blank.php", or "default".'],
                 'reference_post_id' => ['type' => 'integer', 'description' => 'Optional existing Divi page whose storage conventions (wrapper, builder meta) should be copied.'],
+                RecipientFields::ARGUMENT => ['type' => 'boolean', 'description' => RecipientFields::ARGUMENT_HELP],
             ],
             ['title', 'layout'],
             'pages',
@@ -139,6 +142,7 @@ final class ContentTools extends AbstractToolProvider
                 'expected_content_hash' => ['type' => 'string', 'description' => 'Required. The content_hash from your latest get_page call (or from the previous write response). If the page changed since, nothing is saved.'],
                 'allow_empty' => ['type' => 'boolean', 'description' => 'Set true to allow an empty layout (removes all content). Default false: an empty layout is refused.'],
                 'force' => ['type' => 'boolean', 'description' => 'true: replace the page even though that removes or alters a Divi component instance, or removes a slot from a component. Default false: refused.'],
+                RecipientFields::ARGUMENT => ['type' => 'boolean', 'description' => RecipientFields::ARGUMENT_HELP],
             ],
             ['post_id', 'layout', 'expected_content_hash'],
             'pages',
@@ -332,6 +336,7 @@ final class ContentTools extends AbstractToolProvider
             $nodes = self::nodesFrom($args, $raw);
             $layout = Layout::fromContent('');
             $layout->replaceRoots($nodes, $conventions['wrap']);
+            RecipientFields::assertConfirmed([], $layout->roots(), StrictFlag::arg($args, RecipientFields::ARGUMENT));
 
             $fields = [
                 'post_type' => $type,
@@ -376,6 +381,7 @@ final class ContentTools extends AbstractToolProvider
             }
             $layout->replaceRoots($nodes, $wrap);
             ComponentTools::assertIntact($before, $layout, $args);
+            RecipientFields::assertConfirmed($before->roots(), $layout->roots(), StrictFlag::arg($args, RecipientFields::ARGUMENT));
 
             $report = PageStore::save($post, $layout, $before);
 

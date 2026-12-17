@@ -3,6 +3,8 @@ namespace Divi5Mcp\Tools;
 
 use Divi5Mcp\Layout\Layout;
 use Divi5Mcp\Layout\ModuleLock;
+use Divi5Mcp\Layout\RecipientFields;
+use Divi5Mcp\Mcp\StrictFlag;
 use Divi5Mcp\Layout\NodeFactory;
 use Divi5Mcp\Layout\Values;
 use Divi5Mcp\Mcp\Tool;
@@ -46,6 +48,7 @@ final class ModuleTools extends AbstractToolProvider
                 'expected_hash' => $expectedHash,
                 'expected_content_hash' => $expectedContent,
                 'force' => $force,
+                RecipientFields::ARGUMENT => ['type' => 'boolean', 'description' => RecipientFields::ARGUMENT_HELP],
             ],
             ['post_id', 'path', 'attrs'],
             'pages',
@@ -64,6 +67,7 @@ final class ModuleTools extends AbstractToolProvider
                 'index' => $index,
                 'expected_content_hash' => $expectedContent,
                 'force' => $force,
+                RecipientFields::ARGUMENT => ['type' => 'boolean', 'description' => RecipientFields::ARGUMENT_HELP],
             ],
             ['post_id', 'node', 'expected_content_hash'],
             'pages',
@@ -147,6 +151,7 @@ final class ModuleTools extends AbstractToolProvider
             }
             $layout->updateAttrs($path, $attrs, $mode === 'replace');
             ComponentTools::assertIntact($before, $layout, $args);
+            RecipientFields::assertConfirmed($before->roots(), $layout->roots(), StrictFlag::arg($args, RecipientFields::ARGUMENT));
 
             $report = PageStore::save($post, $layout, $before);
             $report['path'] = $path;
@@ -180,6 +185,7 @@ final class ModuleTools extends AbstractToolProvider
             }
             $newPath = $layout->insert($parent === '' ? null : $parent, ContentTools::intArg($args, 'index', -1), $node);
             ComponentTools::assertIntact($before, $layout, $args);
+            RecipientFields::assertConfirmed($before->roots(), $layout->roots(), StrictFlag::arg($args, RecipientFields::ARGUMENT));
 
             $report = PageStore::save($post, $layout, $before);
             $report['path'] = $newPath;
