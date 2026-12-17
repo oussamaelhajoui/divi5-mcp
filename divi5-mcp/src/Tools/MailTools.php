@@ -27,7 +27,7 @@ final class MailTools extends AbstractToolProvider
         return [[
             'name' => 'WP Mail SMTP',
             'slug' => 'wp-mail-smtp',
-            'tested' => '4.10.5',
+            'tested' => '4.11.0',
             'summary' => 'Reads the mail setup with a list of problems and fixes (mailer, sender, SMTP fields, DNS check, last error), changes the sender and the non-secret SMTP fields with a restorable snapshot, and sends the plugin\'s test e-mail to the site administrator or the connected user; passwords and API keys are never read or written.',
         ]];
     }

@@ -26,7 +26,7 @@ final class SvgSupportTools extends AbstractToolProvider
         return [[
             'name' => 'SVG Support',
             'slug' => 'svg-support',
-            'tested' => '2.6.4',
+            'tested' => '2.6.5',
             'summary' => 'Makes import_media accept safe SVG files; read, change and restore the plugin\'s settings (upload roles, sanitising, inline rendering) with a confirmation step for anything that weakens upload safety, and audit the SVG files in the media library for scripts and external references.',
         ]];
     }

@@ -12,7 +12,7 @@ use Divi5Mcp\Wordfence\Redactor;
  */
 final class Wordfence
 {
-    const TESTED = '9.1.1';
+    const TESTED = '9.2.1';
 
     /** Version of the active Wordfence Security, or null. */
     public static function version(): ?string

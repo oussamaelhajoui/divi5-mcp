@@ -27,7 +27,7 @@ final class SiteGroundTools extends AbstractToolProvider
             [
                 'name' => 'SiteGround Speed Optimizer',
                 'slug' => 'sg-cachepress',
-                'tested' => '7.8.6',
+                'tested' => '7.8.7',
                 'summary' => 'Reads and changes caching, front-end and media settings with profiles tuned for Divi 5, purges the cache, restores earlier settings.',
             ],
             [

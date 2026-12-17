@@ -4,7 +4,7 @@ What changed in each version of Divi 5 MCP, newest first. The same notes ship in
 
 ## 0.16.0 - 2026-12-17
 
-New: Divi 5 modules that come from other plugins are first-class. The AI can list them (list_third_party_modules), read their fields and defaults, start from a starter, and read, build and edit pages that use them, with the same rules for parent and child modules as Divi's own; extra settings that a plugin stores on Divi sections, rows and columns survive every edit. A plugin can describe its modules to the AI through the filter divi5_mcp_module_descriptors (see the README). Built in: descriptions of all 51 module definitions of Elho Modules for Divi 5, which is now a supported plugin.
+New: Divi 5 modules that come from other plugins are first-class. The AI can list them (list_third_party_modules), read their fields and defaults, start from a starter, and read, build and edit pages that use them, with the same rules for parent and child modules as Divi's own; extra settings that a plugin stores on Divi sections, rows and columns survive every edit. A plugin can describe its modules to the AI through the filter divi5_mcp_module_descriptors (see the README). Built in: descriptions of all 51 module definitions of Elho Modules for Divi 5, which is now a supported plugin. The integrations were run against the newest versions of the supported plugins: Yoast SEO 29.1, WP Mail SMTP 4.11.0, Wordfence 9.2.1, Rank Math 1.0.285, All in One SEO 5.0.6.2, TranslatePress 3.4.3, Advanced Custom Fields 6.8.13.1, Secure Custom Fields 6.9.12, SiteGround Speed Optimizer 7.8.7 and SVG Support 2.6.5.
 
 ## 0.15.0 - 2026-11-29
 

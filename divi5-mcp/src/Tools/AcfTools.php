@@ -25,8 +25,8 @@ final class AcfTools extends AbstractToolProvider
     {
         $summary = 'Lists, creates, changes, deletes and restores field groups from a checked definition; reads and sets the field values of a post (switched off by default); gives the Divi dynamic-content token for a field.';
         return [
-            ['name' => 'Advanced Custom Fields', 'slug' => 'advanced-custom-fields', 'tested' => '6.8.12', 'summary' => $summary],
-            ['name' => 'Secure Custom Fields', 'slug' => 'secure-custom-fields', 'tested' => '6.9.10', 'summary' => $summary],
+            ['name' => 'Advanced Custom Fields', 'slug' => 'advanced-custom-fields', 'tested' => '6.8.13.1', 'summary' => $summary],
+            ['name' => 'Secure Custom Fields', 'slug' => 'secure-custom-fields', 'tested' => '6.9.12', 'summary' => $summary],
         ];
     }
 
