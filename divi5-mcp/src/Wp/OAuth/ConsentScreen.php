@@ -21,6 +21,7 @@ final class ConsentScreen
     const CAPABILITY = 'manage_options';
     /** A consent form can be answered for ten minutes. */
     const FORM_TTL = 600;
+    const CLOCK_SKEW = 60;
 
     public static function register(): void
     {
@@ -165,7 +166,9 @@ final class ConsentScreen
         $shownAt = isset($_POST['shown_at']) && is_string($_POST['shown_at']) && ctype_digit($_POST['shown_at']) ? (int) $_POST['shown_at'] : 0;
         $nonce = isset($_POST['_wpnonce']) && is_string($_POST['_wpnonce']) ? $_POST['_wpnonce'] : '';
         $now = time();
-        if ($shownAt > $now || $shownAt < $now - self::FORM_TTL || wp_verify_nonce($nonce, self::nonceAction($fields, $shownAt)) === false) {
+        // A form "shown in the future" is allowed up to a minute: the clock of a server can be set back a little between
+        // showing and answering, and two servers behind a load balancer rarely agree to the second.
+        if ($shownAt > $now + self::CLOCK_SKEW || $shownAt < $now - self::FORM_TTL || wp_verify_nonce($nonce, self::nonceAction($fields, $shownAt)) === false) {
             self::page('This form has expired', '<p>Nothing was connected. Go back to the app and start connecting again.</p>', 403);
         }
         $client = self::checked($fields);

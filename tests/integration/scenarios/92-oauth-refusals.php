@@ -206,7 +206,7 @@ scenario('oauth.authorize_refusals', function () {
 
     // Deny.
     $r = it90_answer('admin', it90_form($screen), 'deny');
-    eq(302, $r->status);
+    eq(302, $r->status, 'deny: ' . substr(trim(strip_tags($r->raw)), 0, 200));
     $back = it90_back($r);
     eq('access_denied', $back['error']);
     eq('keep-me', $back['state']);
