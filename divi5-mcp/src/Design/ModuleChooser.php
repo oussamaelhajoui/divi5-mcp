@@ -78,7 +78,7 @@ final class ModuleChooser
             }
             $text .= '| ' . str_replace('|', '/', $row['purpose']) . ' | ' . $row['name'] . " |\n";
         }
-        return $text === '' ? '' : "| Content (as the module's plugin describes it) | Module |\n|---|---|\n" . $text;
+        return $text === '' ? '' : "| Content (as described for the module, not checked here) | Module |\n|---|---|\n" . $text;
     }
 
     /**

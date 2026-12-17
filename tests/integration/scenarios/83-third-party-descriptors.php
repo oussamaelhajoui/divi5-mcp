@@ -124,7 +124,7 @@ scenario('third_party.built_in_descriptions_for_elho_modules', function () {
         has(implode(' ', $legacy['warnings']), 'kept by its plugin only so that stored layouts stay readable');
         $row = ok_call('admin', 'get_module_schema', ['name' => 'divi/row'])->data;
         in_list('elhoSectionStyle', $row['attribute_keys']);
-        has(ok_call('admin', 'get_authoring_guide', ['topic' => 'third_party_modules'])->text, '### Elho Modules for Divi 5');
+        has(ok_call('admin', 'get_authoring_guide', ['topic' => 'third_party_modules'])->text, '### Elho Modules for Divi 5' . "\n" . '[built in] ');
     });
 });
 

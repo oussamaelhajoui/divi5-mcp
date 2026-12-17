@@ -551,7 +551,8 @@ final class GuideTools extends AbstractToolProvider
             set_transient($cacheKey, $info, self::MODINFO_TTL);
         }
         if ($shown < count($names)) {
-            $text .= '(' . (count($names) - $shown) . " more modules not listed; use get_module_schema with a module name to inspect it.)\n";
+            $text .= '(' . (count($names) - $shown) . " more modules not listed; use get_module_schema with a module name to inspect it."
+                . (ThirdPartyModules::fingerprint() !== '' ? ' The modules of other plugins are all in the topic third_party_modules.' : '') . ")\n";
         }
         return $text;
     }

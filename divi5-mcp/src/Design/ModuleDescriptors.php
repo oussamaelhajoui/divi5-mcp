@@ -41,7 +41,7 @@ final class ModuleDescriptors
      * @param mixed $supplied what the filter returned: a list of sets
      * @param array<int, mixed> $builtIn sets shipped with this server; an entry from $supplied wins over them
      * @param callable $isModule fn(string $name): bool, true for a Divi module registered on this site
-     * @return array{sets: array<int, array{set: string, summary: string, source: string, modules: string[]}>, modules: array<string, array<string, mixed>>, native_attributes: array<string, array{note: string, set: string}>, notes: string[]}
+     * @return array{sets: array<int, array{set: string, summary: string, source: string, modules: string[]}>, modules: array<string, array<string, mixed>>, native_attributes: array<string, array{note: string, set: string, source: string}>, notes: string[]}
      */
     public static function parse($supplied, array $builtIn, callable $isModule): array
     {
@@ -162,7 +162,7 @@ final class ModuleDescriptors
                 break;
             }
             $used += $size;
-            $out['native_attributes'][$key] = ['note' => $text, 'set' => $name];
+            $out['native_attributes'][$key] = ['note' => $text, 'set' => $name, 'source' => $source];
             $nativeAccepted++;
         }
 

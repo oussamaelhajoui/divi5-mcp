@@ -120,6 +120,10 @@ final class ThirdPartyModules
         if (self::$descriptors !== null) {
             return self::$descriptors;
         }
+        // Every description must name a module registered here: without such modules there is nothing to ask for.
+        if (count(self::names()) === 0) {
+            return ['sets' => [], 'modules' => [], 'native_attributes' => [], 'notes' => []];
+        }
         $failed = false;
         try {
             $supplied = apply_filters(self::FILTER, []);
@@ -279,6 +283,7 @@ final class ThirdPartyModules
                     }
                 }
                 $row['described_by'] = $entry['set'];
+                $row['described_source'] = $entry['source'];
             }
             if ($groups[$namespace]['plugin'] === null && isset($facts['plugin'])) {
                 $groups[$namespace]['plugin'] = $facts['plugin'];

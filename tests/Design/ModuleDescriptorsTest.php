@@ -53,7 +53,7 @@ final class ModuleDescriptorsTest extends TestCase
         $this->assertFalse($gallery['legacy']);
         $this->assertTrue($out['modules']['acme/old-item']['legacy']);
         $this->assertSame('acme/gallery-item', $out['modules']['acme/old-item']['replaced_by']);
-        $this->assertSame(['acmeGlow' => ['note' => 'soft | hard. A glow behind the element.', 'set' => 'Acme Modules']], $out['native_attributes']);
+        $this->assertSame(['acmeGlow' => ['note' => 'soft | hard. A glow behind the element.', 'set' => 'Acme Modules', 'source' => 'plugin']], $out['native_attributes']);
     }
 
     public function testTextIsDataTagsAndControlCharactersGoAndLongTextIsCut(): void
@@ -244,7 +244,7 @@ final class ModuleDescriptorsTest extends TestCase
                 ['name' => 'acme/gallery', 'title' => 'Gallery', 'category' => 'module', 'is_child' => false, 'children' => ['acme/gallery-item', 'acme/old-item'], 'parents' => [], 'legacy' => false,
                     'purpose' => 'A wall of pictures.', 'use_when' => 'Several pictures of one subject.', 'child' => 'acme/gallery-item'],
                 ['name' => 'acme/gallery-item', 'title' => 'Picture', 'category' => 'child-module', 'is_child' => true, 'children' => [], 'parents' => ['acme/gallery'], 'legacy' => false],
-                ['name' => 'acme/old-item', 'title' => 'Old picture', 'category' => 'child-module', 'is_child' => true, 'children' => [], 'parents' => [], 'legacy' => true, 'purpose' => 'Old picture child.', 'replaced_by' => 'acme/gallery-item'],
+                ['name' => 'acme/old-item', 'title' => 'Old picture', 'category' => 'child-module', 'is_child' => true, 'children' => [], 'parents' => [], 'legacy' => true, 'purpose' => 'Old picture child.', 'replaced_by' => 'acme/gallery-item', 'described_source' => 'built_in'],
             ],
         ]];
         $text = ThirdPartyGuide::text($groups, $descriptors);
@@ -253,7 +253,8 @@ final class ModuleDescriptorsTest extends TestCase
         $this->assertStringContainsString('| A wall of pictures. | acme/gallery |', $text);
         $this->assertStringContainsString('- acme/gallery - Gallery - children: acme/gallery-item, acme/old-item (use acme/gallery-item) [plugin] Use when: Several pictures of one subject.', $text);
         $this->assertStringContainsString('- acme/gallery-item - Picture - child module of acme/gallery', $text);
-        $this->assertStringContainsString('- acme/old-item - Old picture - LEGACY, not for new content (use acme/gallery-item) [plugin] Old picture child.', $text);
+        $this->assertStringContainsString('- acme/old-item - Old picture - LEGACY, not for new content (use acme/gallery-item) [built in] Old picture child.', $text);
+        $this->assertStringContainsString("### Acme Modules\n[plugin] Picture modules.", $text);
         $this->assertStringContainsString('- acme/banner - Banner - no description from its plugin', $text);
         $this->assertStringContainsString('- acmeGlow [plugin, Acme Modules]: soft | hard.', $text);
         $this->assertStringContainsString('### Descriptions that were not used', $text);

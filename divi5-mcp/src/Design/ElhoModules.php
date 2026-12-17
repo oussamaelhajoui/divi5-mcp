@@ -795,7 +795,7 @@ final class ElhoModules
 
             'elho-supreme/before-after' => [
                 'purpose' => 'Before-and-after comparison of two images with a draggable divider.',
-                'use_when' => 'Showing the result of a renovation, a finish or a redesign. It needs both images; give them the same proportions.',
+                'use_when' => 'Showing the result of a renovation, a finish or a redesign. It needs both images, with the same proportions; without them it only shows a notice to select them.',
                 'fields' => [
                     'beforeImage.innerContent' => 'The "before" image ("Voor-afbeelding"). ' . $image,
                     'afterImage.innerContent' => 'The "after" image ("Na-afbeelding"). ' . $image,
@@ -810,7 +810,16 @@ final class ElhoModules
                 ],
                 'example' => $node(
                     'elho-supreme/before-after',
-                    ['beforeLabel' => 'Before', 'afterLabel' => 'After', 'beforeAlt' => 'Wall before the work', 'afterAlt' => 'Wall after the work', 'orientation' => 'horizontal', 'position' => '50%']
+                    [
+                        'beforeImage' => ['src' => 'REPLACE_WITH_IMPORTED_MEDIA_URL'],
+                        'afterImage' => ['src' => 'REPLACE_WITH_IMPORTED_MEDIA_URL'],
+                        'beforeLabel' => 'Before',
+                        'afterLabel' => 'After',
+                        'beforeAlt' => 'Wall before the work',
+                        'afterAlt' => 'Wall after the work',
+                        'orientation' => 'horizontal',
+                        'position' => '50%',
+                    ]
                 ),
             ],
 
