@@ -3,6 +3,7 @@ namespace Divi5Mcp\Wp;
 
 use Divi5Mcp\Admin\HealthCheck;
 use Divi5Mcp\Admin\PluginZip;
+use Divi5Mcp\Admin\ReleaseInfo;
 use Divi5Mcp\Guard\Guard;
 use Divi5Mcp\Mcp\ToolException;
 use Divi5Mcp\Mcp\Transport;
@@ -197,8 +198,81 @@ final class SelfUpdate
         self::sameFilesystem();
     }
 
-    /** @return array{upload_id: string, path: string, report: array, allow_downgrade: bool} */
-    private static function plan(array $args): array
+    // ------------------------------------------------------------------ newest release
+
+    /** update_self without upload_id: the newest published release is the source. */
+    private static function fromRelease(array $args): bool
+    {
+        return !array_key_exists('upload_id', $args) || $args['upload_id'] === null;
+    }
+
+    /**
+     * The private file name of the release download. It has the shape of an upload id and cannot be guessed (it is
+     * derived from the site's secret keys), like the random names of uploaded zips.
+     */
+    private static function releaseId(): string
+    {
+        return substr(hash_hmac('sha256', 'divi5-mcp release download', wp_salt('auth')), 0, 32);
+    }
+
+    /**
+     * The newest release, read fresh from the release location.
+     *
+     * @return array{version:string,download_url:string,sha256:string,changelog:string}
+     */
+    private static function newestRelease(): array
+    {
+        if (Updater::url() === '') {
+            throw new ToolException('Update checks are switched off on this site (DIVI5_MCP_UPDATE_URL), so the newest release cannot be looked up. Update with a zip instead: get_upload_link {"purpose": "plugin_update"}, then update_self {"upload_id": ...}.');
+        }
+        $info = Updater::remote(true);
+        if ($info === null) {
+            throw new ToolException('The release information could not be read from ' . Updater::url() . ' (the site may not be able to reach it). Try again later, or update with a zip: get_upload_link {"purpose": "plugin_update"}, then update_self {"upload_id": ...}.');
+        }
+        if (!ReleaseInfo::isNewer(self::currentVersion(), $info)) {
+            throw new ToolException(sprintf('Nothing to do: this site runs Divi 5 MCP %s and the newest release is %s.', self::currentVersion(), $info['version']));
+        }
+        return $info;
+    }
+
+    /**
+     * Downloads the release zip into the private folder and checks it against the checksum of the release.
+     *
+     * @param array{version:string,download_url:string,sha256:string,changelog:string} $info
+     */
+    private static function downloadRelease(array $info, string $target): void
+    {
+        if (!function_exists('download_url')) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+        $file = download_url($info['download_url'], 300);
+        if (is_wp_error($file)) {
+            throw new ToolException('The release zip could not be downloaded from ' . $info['download_url'] . ': ' . $file->get_error_message() . ' Nothing was changed.');
+        }
+        try {
+            $size = (int) @filesize($file);
+            if ($size <= 0 || $size > PluginZip::MAX_ZIP_BYTES) {
+                throw new ToolException('The release zip is empty or larger than 20 MB; refused. Nothing was changed.');
+            }
+            if (!hash_equals($info['sha256'], (string) hash_file('sha256', $file))) {
+                throw new ToolException('The downloaded release zip does not match the checksum of the release. Nothing was changed.');
+            }
+            self::protectDir(self::privateDir());
+            if (!@copy($file, $target)) {
+                throw new ToolException('The release zip could not be stored on the server.');
+            }
+            @chmod($target, 0600);
+        } finally {
+            @unlink($file);
+        }
+    }
+
+    /**
+     * @param bool $download true for the preview (fetch the release zip now); false for the confirmed call, which
+     *                       only accepts the zip the preview fetched
+     * @return array{upload_id: string, path: string, report: array, allow_downgrade: bool, release: ?array}
+     */
+    private static function plan(array $args, bool $download = false): array
     {
         foreach (array_keys($args) as $key) {
             if (!in_array($key, ['upload_id', 'allow_downgrade'], true)) {
@@ -206,19 +280,42 @@ final class SelfUpdate
             }
         }
         self::environment();
-        $id = self::uploadId($args['upload_id'] ?? null);
         $allow = $args['allow_downgrade'] ?? false;
         if (!is_bool($allow)) {
             throw new ToolException('"allow_downgrade" must be true or false.');
         }
-        $path = self::uploadPath($id);
+        $release = null;
+        if (self::fromRelease($args)) {
+            $release = self::newestRelease();
+            $id = self::releaseId();
+            $path = self::uploadPath($id);
+            if ($download) {
+                self::downloadRelease($release, $path);
+            } elseif (!is_file($path) || !hash_equals($release['sha256'], (string) hash_file('sha256', $path))) {
+                throw new ToolException('The release zip of the preview is no longer on the server, or a newer release was published since. Nothing was changed; call update_self again for a fresh preview.');
+            }
+            $allow = false; // a release is only ever installed when it is newer
+        } else {
+            $id = self::uploadId($args['upload_id']);
+            $path = self::uploadPath($id);
+        }
         $report = PluginZip::inspect($path, self::pluginName(), self::currentVersion(), $allow);
-        return ['upload_id' => $id, 'path' => $path, 'report' => $report, 'allow_downgrade' => $allow];
+        if ($release !== null && $report['version'] !== $release['version']) {
+            throw new ToolException(sprintf('The release says version %s but its zip holds version %s; refused. Nothing was changed.', $release['version'], $report['version']));
+        }
+        return ['upload_id' => $id, 'path' => $path, 'report' => $report, 'allow_downgrade' => $allow, 'release' => $release];
     }
 
     /** Confirmation binding of update_self: the SHA-256 of the uploaded zip (remembered for the handler of this request). */
     public static function binding(array $args): string
     {
+        if (self::fromRelease($args)) {
+            // Without a zip of the user the code is bound to the checksum of the newest release.
+            $info = Updater::url() === '' ? null : Updater::remote(true);
+            $sha = $info === null ? 'no-release' : $info['sha256'];
+            self::$boundSha = $sha;
+            return $sha;
+        }
         try {
             $path = self::uploadPath(self::uploadId($args['upload_id'] ?? null));
         } catch (ToolException $e) {
@@ -232,18 +329,23 @@ final class SelfUpdate
     public static function preview(array $args): array
     {
         self::pruneUploads();
-        $plan = self::plan($args);
+        $plan = self::plan($args, true);
         $r = $plan['report'];
         $current = self::currentVersion();
+        $release = $plan['release'];
         return [
             'summary' => sprintf(
-                'REPLACE THE CODE OF THIS PLUGIN: version %s -> %s from the uploaded zip (%d files, %s unpacked, SHA-256 %s). Arbitrary PHP in this zip runs on the server with full rights; confirm only when the user made or trusts this zip.',
+                $release !== null
+                    ? 'REPLACE THE CODE OF THIS PLUGIN: version %s -> %s, the newest release, downloaded from ' . $release['download_url'] . ' and checked against the checksum of the release (%d files, %s unpacked, SHA-256 %s). This is the same update wp-admin > Plugins offers. Its PHP runs on the server with full rights.'
+                    : 'REPLACE THE CODE OF THIS PLUGIN: version %s -> %s from the uploaded zip (%d files, %s unpacked, SHA-256 %s). Arbitrary PHP in this zip runs on the server with full rights; confirm only when the user made or trusts this zip.',
                 $current,
                 $r['version'],
                 $r['files'],
                 size_format($r['bytes_uncompressed']),
                 $r['sha256']
             ),
+            'source' => $release !== null ? 'release' : 'uploaded zip',
+            'changelog' => $release !== null ? $release['changelog'] : null,
             'current_version' => $current,
             'new_version' => $r['version'],
             'files' => $r['files'],

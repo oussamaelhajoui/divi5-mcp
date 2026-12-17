@@ -127,7 +127,7 @@ final class AdminPage
             if ($dangerous) {
                 echo '<p style="color:#b32d2e"><strong>Dangerous:</strong> an AI with these tools can break or lock the site. Every change needs a confirmation step: the AI shows you a preview first and should wait for your go-ahead, but only switch this on when you need it.</p>';
                 if ($group === 'self_update') {
-                    echo '<p style="color:#b32d2e"><strong>On by default: this lets the connected AI replace this plugin\'s code. It installs a zip you upload (update_self) or the previous version (rollback_self). The zip is checked, the site is tested afterwards and a failing version is rolled back, but the code in the zip runs with full rights.</strong></p>';
+                    echo '<p style="color:#b32d2e"><strong>On by default: this lets the connected AI replace this plugin\'s code. It installs the newest release or a zip you upload (update_self), or the previous version (rollback_self). The zip is checked, the site is tested afterwards and a failing version is rolled back, but the code in the zip runs with full rights.</strong></p>';
                 }
                 if ($group === 'theme_files') {
                     echo '<p style="color:#b32d2e"><strong>The theme_files group lets the AI write functions.php and style.css of the active child theme, so it can run any PHP code. A broken functions.php is put back automatically after a failed health check.</strong></p>';

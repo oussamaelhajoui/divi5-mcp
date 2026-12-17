@@ -18,7 +18,7 @@ mkdir -p "$T/zips" "$T/updates" "$T/next" "$T/mu"
 cp "$ROOT/build/divi5-mcp.zip" "$T/zips/installed.zip"
 # Test only: an mu-plugin points the plugin at the local update server; the rest are small PHP helpers for wp-cli.
 cp "$ROOT/scripts/update-test/mu-update-test.php" "$T/mu/update-test.php"
-for helper in refresh.php details.php auto-update.php screen.php stale.php outage.php; do
+for helper in refresh.php details.php auto-update.php screen.php stale.php outage.php mcp-update.php; do
   cp "$ROOT/scripts/update-test/$helper" "$T/zips/$helper"
 done
 
@@ -140,11 +140,27 @@ wp option delete auto_updater.lock >/dev/null
 OUT="$(docker exec -u 33 divi5mcp-ut-wp php /zips/auto-update.php 2>&1)"
 [ "$(current_version)" = "$V2" ]; check $? "WordPress's automatic updater installs $V2 once auto-updates are enabled" "$OUT"
 
-publish_version "$(next_version 3)"
+# The tool update_self without a zip: the AI installs the newest release itself.
+# (The helper above runs the updater outside wp-cron, where WordPress leaves an updated plugin switched off.)
+wp plugin activate divi5-mcp >/dev/null
+V3="$(next_version 3)"
+publish_version "$V3" 0000000000000000000000000000000000000000000000000000000000000000
+clear_cache
+OUT="$(docker exec -u 33 divi5mcp-ut-wp php /zips/mcp-update.php 2>&1)"
+[ "$(current_version)" = "$V2" ] && has "$OUT" 'refused:' && has "$OUT" 'checksum'; check $? 'update_self refuses a release whose download has a wrong checksum' "$OUT"
+publish_version "$V3"
+clear_cache
+OUT="$(docker exec -u 33 divi5mcp-ut-wp php /zips/mcp-update.php 2>&1)"
+[ "$(current_version)" = "$V3" ] && has "$OUT" "preview:$V3|source:release|bound:release|updated:true|version:$V3"; check $? "update_self without a zip installs the newest release $V3" "$OUT"
+ACTIVE="$(wp plugin is-active divi5-mcp)"; check $? 'the plugin is still active after update_self' "$ACTIVE"
+OUT="$(docker exec -u 33 divi5mcp-ut-wp php /zips/mcp-update.php 2>&1)"
+[ "$(current_version)" = "$V3" ] && has "$OUT" 'refused:Nothing to do'; check $? 'update_self says so when the site already runs the newest release' "$OUT"
+
+publish_version "$(next_version 4)"
 printf '{"version":"99.0.0","download_url":"http://updates.test/divi5-mcp.zip"}' > "$T/updates/divi5-mcp.json"
 clear_cache
 LIST="$(wp plugin list --name=divi5-mcp --fields=name,version,update --format=csv)"
-has "$LIST" "divi5-mcp,$V2,none"; check $? 'a release file without a checksum is ignored' "$LIST"
+has "$LIST" "divi5-mcp,$V3,none"; check $? 'a release file without a checksum is ignored' "$LIST"
 
 if [ "$FAILED" -gt 0 ]; then echo "$FAILED check(s) failed."; exit 1; fi
 echo 'All update checks passed.'

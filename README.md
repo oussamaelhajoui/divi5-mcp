@@ -294,7 +294,7 @@ it; a description the plugin itself returns through the filter takes precedence.
 
 **Protected accounts.** The account the AI is connected with, the account of the site's administration e-mail address, and the accounts you tick under "Protected accounts" can never be deleted, demoted, edited or given a new password by the AI.
 
-**Updating the plugin through the AI.** The group `self_update` is on by default. `update_self` installs a zip you provide after showing the current and the new version; the new version must prove that the site answers and all tools load, otherwise the previous version comes back. `rollback_self` goes one version back. Whoever holds the AI's credentials can replace the code of this plugin, so treat them like an administrator password.
+**Updating the plugin through the AI.** The group `self_update` is on by default. `update_self` installs the newest release, or a zip you provide, after showing the current and the new version; the new version must prove that the site answers and all tools load, otherwise the previous version comes back. `rollback_self` goes one version back. Whoever holds the AI's credentials can replace the code of this plugin, so treat them like an administrator password.
 
 **Secrets.** Passwords, API keys, tokens and licence keys are never returned by a tool. The PageSpeed Insights key is entered on the settings page and never shown again.
 
@@ -306,7 +306,9 @@ it; a description the plugin itself returns through the filter takes precedence.
 
 ### Updating the plugin through the AI
 
-Tell the AI: "update Divi 5 MCP with this zip" and give the path to `divi5-mcp.zip`.
+Tell the AI: "update Divi 5 MCP". It looks up the newest release, the site downloads it and checks it against the checksum of the release, and after your go-ahead it is installed. No zip is needed. This works from version 0.18.0; an older version is updated once in wp-admin or with a zip.
+
+To install a zip of your own instead, say "update Divi 5 MCP with this zip" and give the path to `divi5-mcp.zip`:
 
 1. The AI asks for an upload link (`get_upload_link` with `purpose: plugin_update`) and uploads the zip.
 2. `update_self` shows the current and the new version and what is in the zip; after your go-ahead the plugin is replaced.

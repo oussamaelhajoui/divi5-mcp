@@ -36,7 +36,7 @@ function Publish-Version([string]$version, [string]$hash = '') {
 # address; the other files are small PHP helpers for wp-cli. They live in scripts/update-test and are shared with
 # scripts/sh/update-test.sh.
 Copy-Item "$root\scripts\update-test\mu-update-test.php" "$t\mu\update-test.php"
-foreach ($helper in 'refresh.php', 'details.php', 'auto-update.php', 'screen.php', 'stale.php', 'outage.php') {
+foreach ($helper in 'refresh.php', 'details.php', 'auto-update.php', 'screen.php', 'stale.php', 'outage.php', 'mcp-update.php') {
     Copy-Item "$root\scripts\update-test\$helper" "$t\zips\$helper"
 }
 
@@ -126,11 +126,29 @@ try {
     $o = (docker exec -u 33 divi5mcp-ut-wp php /zips/auto-update.php 2>&1 | ForEach-Object { "$_" }) -join "`n"
     Assert-That ((Get-Version) -eq $v2) "WordPress's automatic updater installs $v2 once auto-updates are enabled" $o
 
-    Publish-Version (Get-Next 3)
+    # The tool update_self without a zip: the AI installs the newest release itself.
+    # (The helper above runs the updater outside wp-cron, where WordPress leaves an updated plugin switched off.)
+    Invoke-Wp plugin activate divi5-mcp | Out-Null
+    $v3 = Get-Next 3
+    Publish-Version $v3 ('0' * 64)
+    Clear-Cache
+    $o = (docker exec -u 33 divi5mcp-ut-wp php /zips/mcp-update.php 2>&1 | ForEach-Object { "$_" }) -join "`n"
+    Assert-That (((Get-Version) -eq $v2) -and ($o -match 'refused:') -and ($o -match 'checksum')) 'update_self refuses a release whose download has a wrong checksum' $o
+    Publish-Version $v3
+    Clear-Cache
+    $o = (docker exec -u 33 divi5mcp-ut-wp php /zips/mcp-update.php 2>&1 | ForEach-Object { "$_" }) -join "`n"
+    $expected = "preview:$v3|source:release|bound:release|updated:true|version:$v3"
+    Assert-That (((Get-Version) -eq $v3) -and $o.Contains($expected)) "update_self without a zip installs the newest release $v3" $o
+    $active = Invoke-Wp plugin is-active divi5-mcp; $activeOk = $LASTEXITCODE -eq 0
+    Assert-That $activeOk 'the plugin is still active after update_self' $active
+    $o = (docker exec -u 33 divi5mcp-ut-wp php /zips/mcp-update.php 2>&1 | ForEach-Object { "$_" }) -join "`n"
+    Assert-That (((Get-Version) -eq $v3) -and ($o -match 'refused:Nothing to do')) 'update_self says so when the site already runs the newest release' $o
+
+    Publish-Version (Get-Next 4)
     [IO.File]::WriteAllText("$t\updates\divi5-mcp.json", '{"version":"99.0.0","download_url":"http://updates.test/divi5-mcp.zip"}', $utf8)
     Clear-Cache
     $list = Invoke-Wp plugin list --name=divi5-mcp '--fields=name,version,update' --format=csv
-    Assert-That ($list -match "divi5-mcp,$([regex]::Escape($v2)),none") 'a release file without a checksum is ignored' $list
+    Assert-That ($list -match "divi5-mcp,$([regex]::Escape($v3)),none") 'a release file without a checksum is ignored' $list
 }
 finally {
     if ($Keep) { Write-Host "Stack kept (containers $($names -join ', ')); files in $t." }

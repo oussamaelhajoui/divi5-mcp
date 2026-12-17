@@ -2,7 +2,7 @@
 
 - Requires at least: 6.5
 - Requires PHP: 7.4
-- Stable tag: 0.17.0
+- Stable tag: 0.18.0
 - License: MIT with Commons Clause (see LICENSE.txt)
 
 Lets AI assistants such as Claude Code and Codex build and manage a Divi 5 site through the Model Context Protocol.
@@ -40,6 +40,10 @@ Besides Divi 5 itself, the tools work with these plugins (the version is the one
 * Yoast SEO (29.1): Per-page SEO fields (one focus keyphrase; additional keyphrases are a Premium feature and are reported as not supported), the SEO audit, the site-wide basics and the settings of the free plugin (site features, site basics, site representation, verification codes, content types, taxonomies, archives, RSS, breadcrumbs, crawl optimization, llms.txt) with snapshots and restore. Yoast SEO Premium features are not changed and were not tested.
 
 ## Changelog
+
+### 0.18.0
+
+New: the AI can update this plugin by itself. update_self without a zip looks up the newest release, lets the site download it and check it against the checksum of the release, shows the current and the new version with the changelog, and installs it after your go-ahead, with the same health check and automatic rollback as before. It is the same update wp-admin offers; when the site is current it says so. Installing a zip of your own still works.
 
 ### 0.17.0
 

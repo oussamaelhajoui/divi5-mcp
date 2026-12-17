@@ -2,6 +2,10 @@
 
 What changed in each version of Divi 5 MCP, newest first. The same notes ship inside the plugin as `divi5-mcp/readme.md`.
 
+## 0.18.0 - 2026-12-17
+
+New: the AI can update this plugin by itself. update_self without a zip looks up the newest release, lets the site download it and check it against the checksum of the release, shows the current and the new version with the changelog, and installs it after your go-ahead, with the same health check and automatic rollback as before. It is the same update wp-admin offers; when the site is current it says so. Installing a zip of your own still works.
+
 ## 0.17.0 - 2026-12-17
 
 New: tools for the settings of Elho Modules for Divi 5. Per page the AI can read and change the plugin's SEO fields, design style, image and preload rules, with a snapshot to go back to, and it says for every SEO tag which system prints it on the front end (the plugin, the SEO plugin or WordPress) and warns when a value would be printed twice or not at all. Site-wide it can change the SEO defaults; switching on "delete all data on uninstall" is a dangerous tool with a preview of what would be lost. The plugin's code fields (head, after body, before the end of the body) are in the group site_code under the same rules as set_site_code. There is an audit with a fix for each finding and counts of the quote requests; a masked list of requests is in a group that is off by default. Safer: a write that would change the address a quote form mails its requests to is refused until the user agreed (confirm_recipient_change), whichever tool writes the layout; a plugin can declare such fields for its own modules. Fixed: the delivery check no longer reports missing alt texts for the before/after module when they are filled in.

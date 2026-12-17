@@ -494,7 +494,7 @@ Group `self_update`, dangerous. Install a new version of Divi 5 MCP from a zip, 
 | Tool | Risk | What it does |
 |---|---|---|
 | `rollback_self` | dangerous | Puts back the previous version of THIS plugin that update_self kept (the current version becomes the kept one). |
-| `update_self` | dangerous | Installs a new version of THIS plugin (Divi 5 MCP) from a zip the user gives you. |
+| `update_self` | dangerous | Installs a new version of THIS plugin (Divi 5 MCP). |
 
 ## Plugins and themes
 
