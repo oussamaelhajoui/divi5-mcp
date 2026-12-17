@@ -23,6 +23,8 @@ final class GroupInfo
         'form_entries' => ['Form entries', 'Read masked form entries. These are personal data, so this stays off unless you need it.'],
         'offerte' => ['Quote requests', 'Offerte Wizard: settings, tracking, the audit, where the wizard is placed and counts of the requests. The requests are in a separate group.'],
         'offerte_entries' => ['Quote request details', 'Read masked quote requests of Offerte Wizard. These are personal data, so this stays off unless you need it.'],
+        'elho' => ['Elho Modules settings', 'Elho Modules for Divi 5: page settings (SEO, design style, image rules), site-wide SEO defaults, the audit and counts of the quote requests. The requests are in a separate group.'],
+        'elho_entries' => ['Elho quote request details', 'Read masked quote requests of the Elho quote form. These are personal data, so this stays off unless you need it.'],
         'acf' => ['Custom fields', 'Field groups of Advanced Custom Fields and Secure Custom Fields, and binding a field to Divi.'],
         'acf_values' => ['Custom field values', 'Read and set the field values of a page. Values can hold personal data, so this is off by default.'],
         'tracking' => ['Analytics and tags', 'Site Kit by Google and GTM4WP: status, settings, and Search Console and Analytics reports.'],

@@ -199,6 +199,11 @@ final class SeoTools extends AbstractToolProvider
         } catch (\Throwable $e) {
             $out['structured_data'] = [];
         }
+        // Only on a site with Elho Modules for Divi 5 and Elho SEO values for this page: who prints which tag.
+        $elho = \Divi5Mcp\Wp\Elho\ElhoPages::seoAudit($post);
+        if ($elho !== null) {
+            $out['elho_seo'] = $elho;
+        }
         if (!$layout->isComplete()) {
             $out['warning'] = 'This page could not be parsed completely (' . (string) $layout->incompleteReason() . '), so the audit may miss content.';
         }

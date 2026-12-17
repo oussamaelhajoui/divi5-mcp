@@ -192,7 +192,7 @@ Besides Divi 5 itself, the tools work with the plugins below. The version is the
 | 301 Redirects | 2.85 | List redirects with problems (loops, chains, duplicates, dead targets, hidden pages), add, change, delete and import them with validation and table snapshots, read the 404 log without visitor data, suggest redirects from it and test whether a redirect really fires. |
 | Advanced Custom Fields | 6.8.13.1 | Lists, creates, changes, deletes and restores field groups from a checked definition; reads and sets the field values of a post (switched off by default); gives the Divi dynamic-content token for a field. |
 | All in One SEO | 5.0.6.2 | Per-page SEO fields (title, description, focus and additional keyphrases, canonical, social fields, noindex/nofollow), the SEO audit, and the site-wide basics (home title and description, organization, social profiles, default social image). |
-| Elho Modules for Divi 5 | 3.4.12 | Its Divi 5 modules are read, built and edited like Divi's own, and the server knows every module definition of the plugin: what it is for, which child module it takes, its fields with their allowed values, an example, the two children that are kept for stored layouts only, and the extra attributes the plugin stores on Divi's own sections, rows, columns and modules. Its page-level settings and its admin settings have no tools yet. |
+| Elho Modules for Divi 5 | 3.4.12 | Its Divi 5 modules are read, built and edited like Divi's own, with built-in descriptions of every module. Its settings go through the plugin's own save code, with snapshots: per page the SEO fields (saying who prints each tag), design style, image and preload rules and code; site-wide the SEO defaults. Also an audit and counts of quote requests (masked requests are off by default). A new quote recipient and "delete data on uninstall" need confirmation. |
 | Gravity Forms | 3.2.3.1 | List, read, create and change forms (fields, settings, notifications, confirmations) with snapshots, switch forms on and off, read entry counts and (in a group that is off by default) masked entries, change plugin settings from a closed list, and audit the forms. Written against the documented GFAPI and tested with a stand-in; not yet run against the real plugin. |
 | Gravity Forms Google Analytics Add-On | 2.4.1 | Show whether the add-on is connected and in which mode, list the feeds per form and create or change a feed (name, event parameters, conditional logic) with a snapshot. Connecting Google stays with the site owner. Not yet run against the real add-on. |
 | GTM4WP (Google Tag Manager for WordPress) | 2.1.1 | Reads and changes every setting of its settings screens (containers, placement, data layer, events, integrations, consent mode) through the plugin's own settings code, with snapshots to undo; environment parameters and the Google Data Manager stay with the owner. |
@@ -237,6 +237,10 @@ add_filter('divi5_mcp_module_descriptors', function ($sets) {
                     'attrs' => ['title' => ['innerContent' => ['desktop' => ['value' => 'Our work']]]],
                     'children' => [['module' => 'acme/gallery-item']],
                 ],
+                'images' => [                                            // optional, at most 10: a picture and the field of its alt text
+                    ['src' => 'cover.innerContent', 'alt' => 'coverAlt.innerContent'],
+                ],
+                'recipient_fields' => ['mailTo.innerContent'],           // optional, at most 5: fields that hold a recipient address
             ],
             'acme/old-item' => [
                 'purpose' => 'The picture child of version 1.',
@@ -259,6 +263,13 @@ An entry is ignored, with a note, when its name is not a Divi module registered 
 script, an inline event handler or an embedded frame is left out. All descriptions together may take 120 KB; what comes
 after that is dropped. A callback that throws breaks nothing: the modules still work, without notes.
 
+Two keys were added to contract version 1 later; both are optional, so an entry without them stays valid. `images`
+is for a module that keeps the alt text of a picture in a field of its own instead of inside the image value: the
+delivery check (`check_page_ready`) then reads the alt text from that field. `recipient_fields` names the fields that
+decide where a form mails its entries: `update_module`, `insert_module`, `replace_page` and `create_page` refuse a
+new value in such a field until the user agreed (`confirm_recipient_change: true`), and the refusal shows the old and
+the new address.
+
 The modules of Elho Modules for Divi 5 are described inside this plugin, so a site with that plugin needs no update of
 it; a description the plugin itself returns through the filter takes precedence.
 
@@ -279,7 +290,7 @@ it; a description the plugin itself returns through the filter takes precedence.
 | `settings` | Change general WordPress settings |
 | `theme_files` | Write `functions.php` and `style.css` of the active child theme, with a diff first, a health check afterwards and automatic rollback |
 | `transfer` | Export the design of the site and import one from another site |
-| `acf_values`, `form_entries`, `offerte_entries` | Read data that can be personal: custom field values, masked form entries and masked quote requests |
+| `acf_values`, `form_entries`, `offerte_entries`, `elho_entries` | Read data that can be personal: custom field values, masked form entries and masked quote requests |
 
 **Protected accounts.** The account the AI is connected with, the account of the site's administration e-mail address, and the accounts you tick under "Protected accounts" can never be deleted, demoted, edited or given a new password by the AI.
 

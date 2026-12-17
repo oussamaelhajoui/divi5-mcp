@@ -33,7 +33,7 @@ final class ThirdPartyModuleTools extends AbstractToolProvider
             'name' => ElhoModules::NAME,
             'slug' => ElhoModules::SLUG,
             'tested' => ElhoModules::TESTED,
-            'summary' => 'Its Divi 5 modules are read, built and edited like Divi\'s own, and the server knows every module definition of the plugin: what it is for, which child module it takes, its fields with their allowed values, an example, the two children that are kept for stored layouts only, and the extra attributes the plugin stores on Divi\'s own sections, rows, columns and modules. Its page-level settings and its admin settings have no tools yet.',
+            'summary' => 'Its Divi 5 modules are read, built and edited like Divi\'s own, with built-in descriptions of every module. Its settings go through the plugin\'s own save code, with snapshots: per page the SEO fields (saying who prints each tag), design style, image and preload rules and code; site-wide the SEO defaults. Also an audit and counts of quote requests (masked requests are off by default). A new quote recipient and "delete data on uninstall" need confirmation.',
         ]];
     }
 

@@ -8,3 +8,6 @@ build/
 .superpowers/
 docs/
 exploration/
+
+# a local copy of a private plugin zip for the integration phase "elho" (tests/integration/phases/elho.sh)
+tests/integration/local/
